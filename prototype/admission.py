@@ -60,6 +60,24 @@ class Admission:
             db.commit()
             return "reserved"
 
+    def claim_dispatch(self, principal, request_id, fingerprint):
+        """Atomically grant one dispatch attempt; unknown outcomes stay reserved.
+
+        Persist uncertainty before network I/O so a crash or a second worker
+        cannot silently trigger the same request again.
+        """
+        with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT fingerprint,state FROM requests WHERE principal=? AND request_id=?",
+                             (principal, request_id)).fetchone()
+            if row is None or row[0] != fingerprint or row[1] != "reserved":
+                db.rollback()
+                return False
+            db.execute("UPDATE requests SET state='uncertain' WHERE principal=? AND request_id=?",
+                       (principal, request_id))
+            db.commit()
+            return True
+
     def record_dispatch(self, principal, request_id, outcome, run_id=None):
         """Trusted dispatcher reconciliation, not a public API.
         rejected means proven not submitted, never a timeout or failed build.
