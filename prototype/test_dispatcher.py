@@ -27,7 +27,7 @@ class DispatcherTests(unittest.TestCase):
         if isinstance(self.response,Exception): raise self.response
         return self.response
     def dispatcher(self,enabled=True):
-        return Dispatcher(self.admission,ref="refs/tags/niuma-build-fixture",token="fixture",enabled=enabled,transport=self.transport,**self.locks)
+        return Dispatcher(self.admission,ref="refs/tags/niuma-build-fixture",token="fixture",enabled=enabled,transport=self.transport,lock_verifier=lambda *args: True,**self.locks)
     def test_disabled_default(self):
         self.reserve("a")
         self.assertEqual(self.dispatcher(False).dispatch("user","a",self.payload),{"state":"disabled"})

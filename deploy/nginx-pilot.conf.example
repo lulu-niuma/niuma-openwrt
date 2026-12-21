@@ -6,26 +6,31 @@ log_format niuma_pilot '$remote_addr $time_iso8601 $request_method $uri $status'
 
 server {
     listen 443 ssl;
-    http2 on;
     server_name pilot.example.invalid;
 
     ssl_certificate     /etc/letsencrypt/live/pilot.example.invalid/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/pilot.example.invalid/privkey.pem;
 
-    root /opt/niuma-openwrt;
+    root /srv/niuma-pilot/www;
     index index.html;
     access_log /var/log/nginx/niuma-pilot.access.log niuma_pilot;
-    error_log  /var/log/nginx/niuma-pilot.error.log;
+    error_log  /var/log/nginx/niuma-pilot.error.log crit;
 
     location /api/ {
         proxy_pass http://unix:/run/niuma-pilot/pilot.sock;
-        proxy_set_header Host $host;
+        proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Forwarded-For $remote_addr;
         client_max_body_size 16k;
     }
 
-    location / {
-        try_files $uri $uri/ =404;
+    # Serve only the explicitly staged public assets. No source, dotfiles,
+    # virtualenv, database, or deploy directory under this web root.
+    location = / { try_files /index.html =404; }
+    location = /index.html { try_files $uri =404; }
+    location = /prototype/pilot-ui.js { try_files $uri =404; }
+    location ~ ^/catalog/(devices|plugins|builds|build-policy|tyfza1-baseline-packages)\.json$ {
+        try_files $uri =404;
     }
+    location / { return 404; }
 }

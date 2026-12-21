@@ -80,6 +80,16 @@ class Application:
                 if result is None:
                     return reply("401 Unauthorized",{"state":"unauthenticated"})
                 return reply("200 OK",result)
+            if method=="GET" and path in ("/api/admin-trial","/api/admin-trial/result"):
+                if env.get("QUERY_STRING"):
+                    return reply("400 Bad Request",{"error":"invalid-request"})
+                if not self.login.identity(session,now):
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                offer=getattr(self.service,"trial_result" if path.endswith("/result") else "trial_offer",None)
+                result=offer(session,now=datetime.fromtimestamp(now,timezone.utc)) if callable(offer) else None
+                if result is None:
+                    return reply("404 Not Found",{"error":"not-found"})
+                return reply("200 OK",result)
             if method=="GET" and path=="/api/builds":
                 if env.get("QUERY_STRING"):
                     return reply("400 Bad Request",{"error":"invalid-request"})

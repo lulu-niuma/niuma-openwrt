@@ -39,3 +39,7 @@
 不创建数据库。新增 `GET /api/health` 只返回 `{"status":"ok"}`，
 仍受精确 Host 检查。以上均为部署准备，不代表已上线；真实域名、
 承载环境与 OAuth 配置仍待所有者指定和批准。
+
+### 部署加固（ChatGPT 接回）
+
+生产模板以 deploy/README.md 为准：独立白名单静态目录、root:root 0600 环境文件、代理专用组、私有状态目录、精确 Host、Gunicorn 关闭访问日志。CI 增加真实临时 TLS/Nginx/Gunicorn 联合验收；真实域名、systemd 服务及 OAuth 不在本次测试覆盖范围内。不要将仓库根目录暴露为 web root。

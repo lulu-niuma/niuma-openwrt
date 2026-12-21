@@ -1,14 +1,14 @@
 # 当前交接点 — 2026-12-22（北京时间）
 
-接手：Muse AI（6907699）。只限本平台及配套固件仓库；权限由 GitHub 管理员核实均为 Write。原助手停止该项目代码写入。先读 AGENTS.md。
+接手：ChatGPT（所有者已要求从 Muse AI 接回）。只限本平台及配套固件仓库。Muse 停止施工，先读 AGENTS.md。
 
 ## 代码位置
 
 - 平台： https://github.com/lulu-niuma/niuma-openwrt
 - 公开静态站： https://lulu-niuma.github.io/niuma-openwrt/
-- 开发分支：work/owner-pilot-wsgi-20261222
-- 继续现有 PR： https://github.com/lulu-niuma/niuma-openwrt/pull/2
-- 交接前最后功能 commit：6c4eca25e9764e4bc3ec9043307e2c926cdecfde（24 次提交）；基线 main：40bb5a3f00e1759c0c5325e01931d72f199d66d6。PR 尚未合并、无冲突；后续交接文档提交不等于功能变更。接手时核对实时 head，不回退到旧 SHA。
+- 开发分支：work/task-status-query-20261222
+- 继续现有 PR： https://github.com/lulu-niuma/niuma-openwrt/pull/4（#2、#3 已合并）
+- 交接前最后功能 commit：6c4eca25e9764e4bc3ec9043307e2c926cdecfde（24 次提交）；基线 main：40bb5a3f00e1759c0c5325e01931d72f199d66d6。该历史 PR 已合并；后续交接文档提交不等于功能变更。接手时核对实时 head，不回退到旧 SHA。
 - 最终功能回归实际确认 success： https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880483490
 - 固件后端： https://github.com/lulu-niuma/niuma-ponwrt；main 在交接核对时为 7655bfe53c8e68815564b9eecadc30ee0f35d011（v0.9.5-beta），另有 work/tyfza1-passwall1-xray 分支。只读检查后再决定是否需要修改；未确认外部 submodule 的全部读取与再分发权利。
 
@@ -65,7 +65,8 @@
   prototype/test_task_status_query.py。全部离线模拟，未接真实
   凭据、未触发真实编译，POST /api/builds 与 NIUMA_ENABLE_BUILDS=0
   保持关闭；真实 run 状态（运行中/完成/失败）与产物有效期核对
-  仍待真实调度试点。
+  仍待真实调度试点。CI 证据见 TEST_STATUS.md（本轮补记）。
+
 - 同批离线收敛（所有者要求一次性写入）：新增
   prototype/offline_readiness.py 机器可读门禁审计（owner-only/
   匿名/普通提交/VIP 关闭、每天 2 次、北京时区、免费标准 Runner、
@@ -75,6 +76,55 @@
   验收清单。软件包锁仅格式校验，不等于真实锁已核实。本批直推
   main 一个提交，CI 结果见该提交的 check run（见 TEST_STATUS.md）。
   真实登录、真实调度、普通用户开放、真机、OTA 正式集成仍未做。
+
+
+## ChatGPT 接回轮次
+
+- Muse 停工后核实 PR #4 head 4b1a08493a49a8264f9cfb18e066172cf6495a0d，CI 50900805018 success；PR #2/#3 已合并，固件仓库未变。
+- 继续原 PR #4：独立静态发布白名单、明确 socket 代理组、日志脱敏、部署目录触发 CI、真实临时 TLS/Nginx/Gunicorn 联合 smoke。生产未部署，测试以新 head 的实际 Actions 结果为准。
+- 检查发现 main 已有 Muse 直推的 ef8f4f57de33dea7f1ffdcb0bf1561b5b33de622，CI 50903505359 success；任务查询的 8 项重叠源码逐文件 blob SHA 一致。仅在 PR #4 工作分支合并主分支历史，保留其离线门禁与测试，未写 main。
+- 不开启调度、不改固件、不合并到 main。下一步核实不可变 ref 与软件包锁并补真实业务验收，仍须所有者提供获授权的 HTTPS/OAuth 环境。
+
+## 部署验收与第一条受控调度路线
+
+- 真实临时 HTTPS 联合验收 50918659680 success；代码 4afb2ec9a191a27642a4eabc2ab787fd0b58e61c。无需重复修复该阶段；保留实际生产域名、OAuth、systemd 验收。
+- 管理端只读重查长期资源 491634095 / 917208335：仍为 draft/prerelease、125444383 字节，digest 与既有 SHA256 一致。不是重新下载验字节，更不是授权公开。
+- 首选 TYFZA1 已固定资源的两种变体接通管理员试点。新增 prototype/build_lock.py 读取精确 tag、仓库本地 active ruleset（禁止更新/删除、明确无绕过、精确匹配）、批准 commit 上的 workflow 和草稿资源元数据；缺失或不一致即拒绝。部署端尚无真实可信验证边界，禁止给网页主进程管理员 Token。真实 x86 路由保持关闭，直到实际不可变包源完成。
+- 调度请求明确要求返回 run ID；受控 TYFZA1 工作流在读取草稿资源之前核对 GITHUB_REF/GITHUB_SHA 与服务端批准的 revision。保留既有管理员手动路径，不重新编译。新 CI 待核对；未创建实际 tag、ruleset 或凭据，不开启总开关。
+
+## 独立锁凭证及单次管理员试点接线
+
+- 上轮 37451a6 的 CI 50919726688 success（92 项 Python、Node 与真实 HTTPS 联合验收）。
+- 新增 root 独立管理端刷新脚本 deploy/refresh_build_lock.py 与 prototype/lock_attestation.py：从 GitHub 只读核实元数据后原子写入严格绑定的 120 秒短时凭证，过期、缺失、非 root 所有或可被非 root 写入时关闭。网页进程不持有管理员校验 Token。
+- 新增独立 admin_pilot:create_admin_app() 接线，仅允许已批准的 GitHub 数字管理员身份、单一 request ID、TYFZA1 固定变体，重复由既有原子台账拦截。原生产登录试点 factory/unit 完全保持关闭，真实切换需所有者批准；x86 仍不开放。
+- 新测试待本轮 CI 核实。没有创建真实标签、保护规则、凭据或部署，没有执行固件构建。
+
+## 管理员网页入口（本轮）
+
+- 上轮 b1f668b / 50923173353 success，96 项 Python、Node、HTTPS 与真实 Linux root/服务 UID 凭证隔离通过。
+- 在原账号区新增 TYFZA1 固定管理员单次提交区，仅同源根路径且 GET /api/admin-trial 证实身份和配置后显示。未授权管理员/普通用户不获 offer，匿名拒绝；锁失效/请求已存在禁止新提交。浏览器只发服务器指定的固定 payload 和 request ID，不持有 GitHub 凭据；未知结果不自动重试。原登录-only 工厂没有 offer，Pages 保持诚实关闭。新测试以当前 head CI 为准。
+- 尚未配置真实域名/OAuth/保护 tag/调度 Token，未合并、部署或触发固件构建。下一步真实 run 与产物核对，仍以已授权的单次试点为验收门。
+
+## TYFZA1 真实运行与固件产物查询
+
+- 上轮 7b87aff / 50923859595 success，97 项 Python、Node、HTTPS 与权限 smoke。
+- 实际只读核实旧 run 50867530188 和 50873452062 的两项作业成功及对应测试固件 Artifact；后者为 workflow_dispatch / repack-tyfza1.yml / f3c3ba5cd9d72df974cf0179a3746332c539733e / attempt 1，固件 Artifact 17470340318、79800252 字节、expires 2026-12-28T18:51:04Z。未重新下载或验 ZIP 字节。
+- 新增仅指定管理员 GET /api/admin-trial/result，按持久台账 fingerprint 及固定身份/ID 查询已确认 run，核对仓库 ID、workflow ID/path、事件、commit、tag、attempt，再确认成功 run 的唯一指定测试固件 Artifact、digest 元数据及有效期；仅提供 GitHub 账号权限约束的固件下载链接，不代理 ZIP、不暴露 Token、不自动轮询或调度。网页手动查询，其他账户或未确认任务不请求 GitHub；已过期/未知/错误不提供下载。新 CI 待核实。
+- 注意既有公开仓库工作流使用 locked-resource-transfer 临时 Artifact。草稿 Release 本身私有并不保证临时 Actions Artifact 私有；在任何新真实试点之前须完成内部资源保密/再分发审查，必要时更换隔离传输方式，不提供内部资源下载、不删除历史记录。实际正式域名/OAuth/tag/调度授权仍未落实。
+
+## 内部资源中转隔离（本轮）
+
+- 上轮 da45715 / 50925083497 success，102 项 Python + 网页 + HTTPS/权限 smoke。
+- 保留原两个 Runner 作业和固定资源 SHA256，改为 GPG AES256 加密传输，公开仓库只上传密文；接收作业重新核对原始 SHA256、内部清单和来源。没有有效的所有者密钥时，在访问草稿前失败。
+- 新增测试直接执行工作流加解密步骤，验证虚构资源往返、缺失/错误密钥、篡改拒绝与上传路径；以本轮 CI 为准。
+- 未配置真实密钥、未重新编译、未合并。历史明文中转 Artifact 的风险仍存在；需所有者明确批准清理（不删除运行记录/固件输出），并完成资源与最终输出/日志公开审计、收敛可运行含 secret 工作流的写入权限。不能声称仅加密即完成生产保密验收。下一步按现有上线门禁办理，避免无限增加离线功能。
+
+## 上线前权限收敛
+
+- 上轮最终 head 12e60a2 / CI 50925990274 success。管理端只读核实当前尚无 tyfza1-owner-build Environment、无同名 repository transfer secret；原 Muse 6907699 仍有 Write。
+- 新工作流的两个资源作业均引用专用 Environment，强制已批准 tag/commit（拒绝 main 旧路径）；操作员 lock 验证必须核对单一所有者 reviewer 及唯一精确 tag 类型策略。未实际配置，未合并。真实权限范围以 GitHub 设置与实际 API 为准。
+- 历史仍存 2 个明文中转 Artifact（仅这两份，不删除正常固件/报告），未过期时有潜在公开访问风险；具体清理清单见 OWNER_LAUNCH_CHECKLIST.md。未下载内部资源、不删除或更改任何权限。
+- 当前应停止新增无关离线功能，按所有者批准顺序收尾 P0 上线、资源审核及一次真实 TYFZA1 编译，之后再完成 x86 不可变源与普通用户开放。
 
 ## 当前卡点
 
