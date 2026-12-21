@@ -1,0 +1,72 @@
+name: Inventory existing TYFZA1 signed package bundle
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inventory-tyfza1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download and audit existing baseline firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=lulu-niuma/niuma-ponwrt
+          gh api "repos/$repo/actions/runs/50816924245" | jq -e '.head_sha == "7655bfe53c8e68815564b9eecadc30ee0f35d011" and .conclusion == "success"'
+          gh run download 50816924245 --repo "$repo" --name firmware-and-build-log --dir downloaded
+          mkdir reports
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/4b982d98541dc2a04bedfa9e1db1ffd2fc375e0b/scripts/verify_niuma_artifact.py" -o verify.py
+          python3 verify.py downloaded/release --profile baseline | tee reports/baseline.json
+      - name: Inventory the APK feeds without extracting or installing
+        run: |
+          python3 - <<'PY' | tee reports/package-catalog.json
+          import hashlib, json, pathlib, re, tarfile
+          root = pathlib.Path("downloaded/release")
+          with tarfile.open(root / "tyfza1-apk.tar.gz", "r:gz") as archive:
+              files = {}
+              for m in archive.getmembers():
+                  path = pathlib.PurePosixPath(m.name)
+                  assert not path.is_absolute() and ".." not in path.parts
+                  if m.isdir():
+                      continue
+                  assert m.isfile() and path.parts[0] == "tyfza1-apk", m.name
+                  assert m.name not in files, m.name
+                  files[m.name] = m
+              binding = archive.extractfile(files["tyfza1-apk/firmware.sha256"]).read().decode().split()[0]
+              with (root / "sysupgrade.bin").open("rb") as f:
+                  assert hashlib.file_digest(f, "sha256").hexdigest() == binding
+              feeds = {}
+              for name, m in files.items():
+                  parts = pathlib.PurePosixPath(name).parts
+                  if len(parts) == 2:
+                      assert parts[-1] in ("firmware.sha256", "repositories.list"), name
+                      continue
+                  assert len(parts) == 3 and (parts[-1].endswith(".apk") or parts[-1] == "packages.adb"), name
+                  feed = feeds.setdefault(parts[1], {"packages": [], "index": False})
+                  if parts[-1] == "packages.adb":
+                      assert m.size > 0
+                      feed["index"] = True
+                  else:
+                      feed["packages"].append({"filename": parts[-1], "bytes": m.size})
+              for name, feed in feeds.items():
+                  assert feed["index"] and feed["packages"], name
+                  feed["packages"].sort(key=lambda x:x["filename"])
+                  feed["package_count"] = len(feed["packages"])
+              assert {"target","base","luci","packages"} <= set(feeds)
+              print(json.dumps({"board":"tianyi_tyfza1", "architecture":"aarch64_cortex-a55", "source_run":50816924245, "firmware_sha256":binding, "package_count":sum(x["package_count"] for x in feeds.values()), "feeds":feeds, "index_signature_validation":"not performed by inventory", "device_installation":"not tested"}, indent=2))
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: tyfza1-baseline-package-inventory
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14
