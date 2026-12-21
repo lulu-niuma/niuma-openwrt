@@ -1,0 +1,38 @@
+name: Test device OTA preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['prototype/device/**', '.github/workflows/test-device-ota.yml']
+permissions:
+  contents: read
+jobs:
+  host-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build the exact OpenWrt JSON parser dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cmake libjson-c-dev pkg-config openssl
+          prefix="$RUNNER_TEMP/ota-host"
+          git clone --quiet https://github.com/openwrt/libubox.git "$RUNNER_TEMP/libubox"
+          git -C "$RUNNER_TEMP/libubox" checkout --detach e7608b69283d919d031d13cc8e21692503f5dbea
+          cmake -S "$RUNNER_TEMP/libubox" -B "$RUNNER_TEMP/ubox-build" -DCMAKE_INSTALL_PREFIX="$prefix" -DBUILD_LUA=OFF -DBUILD_EXAMPLES=OFF
+          cmake --build "$RUNNER_TEMP/ubox-build" -j2
+          cmake --install "$RUNNER_TEMP/ubox-build"
+          git clone --quiet https://github.com/openwrt/jsonpath.git "$RUNNER_TEMP/jsonpath"
+          git -C "$RUNNER_TEMP/jsonpath" checkout --detach b9034210bd331749673416c6bf389cccd4e23610
+          cmake -S "$RUNNER_TEMP/jsonpath" -B "$RUNNER_TEMP/jsonpath-build" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_EXE_LINKER_FLAGS="-L$prefix/lib -Wl,-rpath,$prefix/lib"
+          cmake --build "$RUNNER_TEMP/jsonpath-build" -j2
+          cmake --install "$RUNNER_TEMP/jsonpath-build"
+          ln -s "$prefix/bin/jsonpath" "$prefix/bin/jsonfilter"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
+      - name: Check POSIX shell and run integration fixtures
+        run: |
+          set -euo pipefail
+          sh -n prototype/device/niuma-ota-preflight.sh
+          python3 prototype/device/check_preflight.py
