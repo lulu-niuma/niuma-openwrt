@@ -54,3 +54,7 @@
 - 工作流锁校验新增测试以最新 PR #4 CI 为准，真实 tag/ruleset 尚未配置，不视为真实调度已通过。
 
 - TYFZA1 锁校验及原回归：[50919726688](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50919726688) success，head 37451a6a91fe6d6869b864388843fcd88fe7f6dd；92 项 Python、两项 Node、HTTPS smoke。真实 ruleset/tag 仍未配置。新凭证/单次管理员接线的结果以本轮 CI 为准。
+
+- 独立锁凭证/管理员接线：[50923173353](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50923173353) success，96 项 Python + Node + HTTPS + 实际 Linux 权限。
+- 网页管理员入口：[50923859595](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50923859595) success，97 项 Python + Node + HTTPS + 权限 smoke。
+- 本轮只读历史资源核对：50867530188 / 50873452062 两个 job success，固件产物 17465693211 / 17470340318 元数据存在；后者 expires 2026-12-28T18:51:04Z，SHA256 ZIP digest d0e4223efba4ae4112a7842b4e5ab39beb200064ab12ce857848c0db44aacdaa。未下载或验字节，不能证明当前用户可下载；新结果查询回归以本轮 CI 为准。

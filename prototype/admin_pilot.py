@@ -8,7 +8,8 @@ to this factory until the owner approves the real login and one-run trial.
 """
 import os
 import re
-from build_request import TYFZA1_DEVICE, TYFZA1_ARTIFACT_SHA256
+from build_request import TYFZA1_DEVICE, TYFZA1_ARTIFACT_SHA256, normalize
+from run_result import github_reader, inspect_run
 from dispatcher import Dispatcher
 from lock_attestation import OperatorAttestation
 from pilot_app import create_app
@@ -16,11 +17,12 @@ from github_login import github_json
 
 class TrialService:
     """Narrow the existing service without changing its identity/ledger."""
-    def __init__(self, service, request_id, variant, admin_principal):
+    def __init__(self, service, request_id, variant, admin_principal, result_reader):
         self.service = service
         self.request_id = request_id
         self.payload = dict(device=TYFZA1_DEVICE, profile=variant, extra_packages=[])
         self.admin_principal = admin_principal
+        self.result_reader = result_reader
 
     def __getattr__(self, name):
         return getattr(self.service, name)
@@ -49,6 +51,22 @@ class TrialService:
                 "variant": self.payload["profile"], "available": ready,
                 "state": existing["state"] if existing else "unused"}
 
+    def trial_result(self, session, *, now=None):
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc) if now is None else now
+        if self.service.login.identity(session,int(now.timestamp())) != (self.admin_principal,"admin"):
+            return None
+        dispatcher=self.service.routes[TYFZA1_DEVICE]
+        fingerprint=normalize(**self.payload,workflow_commit=dispatcher.workflow_commit,
+                              package_lock_sha256=dispatcher.package_lock_sha256)["fingerprint"]
+        run_id=self.service.admission.confirmed_run(self.admin_principal,self.request_id,fingerprint)
+        if run_id is None:
+            return {"run_id":None,"state":"not-confirmed","artifact":None}
+        # Still allow read-only result lookup after the submission lock expires.
+        result=inspect_run(self.result_reader,run_id,dispatcher.workflow_commit,
+                           dispatcher.ref.removeprefix("refs/tags/"),now)
+        return {"run_id":str(run_id),**result}
+
     def quota(self, session, *, now=None):
         from datetime import datetime, timezone
         now = datetime.now(timezone.utc) if now is None else now
@@ -61,7 +79,7 @@ class TrialService:
         return result
 
 def create_admin_app(environ=None, *, transport=github_json, dispatch_transport=None,
-                     verifier_factory=OperatorAttestation):
+                     verifier_factory=OperatorAttestation, result_reader=None):
     env = dict(os.environ if environ is None else environ)
     if env.get("NIUMA_ENABLE_BUILDS") != "1" or env.get("NIUMA_ADMIN_TRIAL") != "1":
         raise ValueError("Explicit administrator trial required")
@@ -93,5 +111,9 @@ def create_admin_app(environ=None, *, transport=github_json, dispatch_transport=
         raise ValueError("Unready trial dispatcher")
     svc.routes = {TYFZA1_DEVICE: dispatcher}
     svc.enabled = True
-    app.service = TrialService(svc, rid, variant, "github:" + admin)
+    status_token=env.get("NIUMA_STATUS_TOKEN")
+    if status_token and status_token in (token,env.get("NIUMA_OAUTH_CLIENT_SECRET")):
+        raise ValueError("Status credential must be independent")
+    app.service = TrialService(svc, rid, variant, "github:" + admin,
+                               result_reader or github_reader(status_token))
     return app

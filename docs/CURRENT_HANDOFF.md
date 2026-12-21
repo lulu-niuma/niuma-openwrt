@@ -105,6 +105,13 @@
 - 在原账号区新增 TYFZA1 固定管理员单次提交区，仅同源根路径且 GET /api/admin-trial 证实身份和配置后显示。未授权管理员/普通用户不获 offer，匿名拒绝；锁失效/请求已存在禁止新提交。浏览器只发服务器指定的固定 payload 和 request ID，不持有 GitHub 凭据；未知结果不自动重试。原登录-only 工厂没有 offer，Pages 保持诚实关闭。新测试以当前 head CI 为准。
 - 尚未配置真实域名/OAuth/保护 tag/调度 Token，未合并、部署或触发固件构建。下一步真实 run 与产物核对，仍以已授权的单次试点为验收门。
 
+## TYFZA1 真实运行与固件产物查询
+
+- 上轮 7b87aff / 50923859595 success，97 项 Python、Node、HTTPS 与权限 smoke。
+- 实际只读核实旧 run 50867530188 和 50873452062 的两项作业成功及对应测试固件 Artifact；后者为 workflow_dispatch / repack-tyfza1.yml / f3c3ba5cd9d72df974cf0179a3746332c539733e / attempt 1，固件 Artifact 17470340318、79800252 字节、expires 2026-12-28T18:51:04Z。未重新下载或验 ZIP 字节。
+- 新增仅指定管理员 GET /api/admin-trial/result，按持久台账 fingerprint 及固定身份/ID 查询已确认 run，核对仓库 ID、workflow ID/path、事件、commit、tag、attempt，再确认成功 run 的唯一指定测试固件 Artifact、digest 元数据及有效期；仅提供 GitHub 账号权限约束的固件下载链接，不代理 ZIP、不暴露 Token、不自动轮询或调度。网页手动查询，其他账户或未确认任务不请求 GitHub；已过期/未知/错误不提供下载。新 CI 待核实。
+- 注意既有公开仓库工作流使用 locked-resource-transfer 临时 Artifact。草稿 Release 本身私有并不保证临时 Actions Artifact 私有；在任何新真实试点之前须完成内部资源保密/再分发审查，必要时更换隔离传输方式，不提供内部资源下载、不删除历史记录。实际正式域名/OAuth/tag/调度授权仍未落实。
+
 ## 当前卡点
 
 - 正式同源 HTTPS 运行环境、受支持的生产 WSGI 服务、OAuth 应用及真实用户登录尚未配置/验收。先做部署包和配置检查，不自作主张购机或操作现有服务器。

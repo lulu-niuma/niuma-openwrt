@@ -23,3 +23,9 @@ https://docs.github.com/en/rest/actions/workflows
 ## 网页提交入口
 
 同源 GET /api/admin-trial 仅返回获批准管理员的固定 request_id、device、variant、available、state；无管理/调度 Token，无其他账号数据。登录专用工厂及其他用户返回 404，匿名 401。网页仅在根路径且 offer 合法时显示试点区域，提交按钮仅在 available=true 且 unused 时启用。实际 POST /api/builds 仍由原服务验证精确 Origin、会话、固定身份/ID/变体和当前锁。按键立即禁用，失败或结果未知只读历史，不自动重发。已提交显示为待查真实编译结果，不冒称编译完成或可下载。登录专用工厂和 systemd 仍不切换；禁止把测试通过当作实际授权。
+
+## 真实结果与下载查询
+
+指定管理员手动 GET /api/admin-trial/result；身份与配置固定，服务按已确认 fingerprint/run ID 查询，拒绝任意 run ID 参数。仅接受同仓库、指定 workflow、workflow_dispatch、批准 commit/tag、首次 attempt；状态未核实、失败或运行中不提供下载。成功时只检查唯一 tyfza1-repacked-test-only 的来源、大小、SHA256 digest 元数据和未过期时间，生成 GitHub 固件 Artifact 链接。GitHub 仍负责下载登录/授权；没有独立下载字节哈希校验、缓存豁免或真机验收。默认公共只读查询，若遇 API 限制可另配独立、最小 Actions:read 的 NIUMA_STATUS_TOKEN，不复用调度/管理员/OAuth 密钥。查询不依赖当前短时提交锁，但仍需要试点服务存活。禁止自动重试构建。
+
+**真实试点阻塞项：** 既有 repack 工作流把内部 draft 资源经 locked-resource-transfer Artifact 中转；在公开仓库中 Actions Artifact 可能被已登录用户下载。页面不展示它并不构成保密。新真实运行前必须完成资源内容/许可/秘密审计或使用受控隔离传输；不擅自删除既有证据或公开草稿。此前测试固件包仍是 test-only，不可宣称可安全刷机。

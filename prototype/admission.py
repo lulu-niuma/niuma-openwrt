@@ -126,6 +126,13 @@ class Admission:
         return {"state": row[0],
                 "run_id": row[1] if row[0] == "submitted" and type(row[1]) is int and row[1] > 0 else None}
 
+    def confirmed_run(self, principal, request_id, fingerprint):
+        """Return only the run bound to this exact approved request fingerprint."""
+        with closing(sqlite3.connect(self.path, timeout=10)) as db:
+            row=db.execute("SELECT run_id FROM requests WHERE principal=? AND request_id=? AND fingerprint=? AND state='submitted'",
+                           (principal, request_id, fingerprint)).fetchone()
+        return row[0] if row and type(row[0]) is int and 0 < row[0] <= 2**63-1 else None
+
     def claim_dispatch(self, principal, request_id, fingerprint):
         """Atomically grant one dispatch attempt; unknown outcomes stay reserved.
 

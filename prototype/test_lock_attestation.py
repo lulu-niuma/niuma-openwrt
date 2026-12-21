@@ -51,6 +51,7 @@ class AdminTrialTests(unittest.TestCase):
         self.now=datetime(2026,12,22,tzinfo=timezone.utc)
         self.current=True
         self.calls=[]
+        self.read_calls=[]
 
     def factory(self, ruleset_id):
         self.assertEqual(ruleset_id,7)
@@ -62,9 +63,20 @@ class AdminTrialTests(unittest.TestCase):
             run_url=f"https://api.github.com/repos/{REPO}/actions/runs/123",
             html_url=f"https://github.com/{REPO}/actions/runs/123")
 
+    def read_result(self,rid,artifacts=False):
+        self.read_calls.append((rid,artifacts))
+        from run_result import REPO_ID, WORKFLOW_ID, WORKFLOW_PATH, WEB
+        if artifacts:
+            return {"total_count":0,"artifacts":[]}
+        return dict(id=rid,repository={"id":REPO_ID},head_repository={"id":REPO_ID},
+            workflow_id=WORKFLOW_ID,path=WORKFLOW_PATH,event="workflow_dispatch",head_sha=COMMIT,
+            head_branch=REF.removeprefix("refs/tags/"),run_attempt=1,html_url=WEB+str(rid),
+            status="completed",conclusion="success")
+
     def app(self, env=None):
         app=create_admin_app(self.env if env is None else env,
-            dispatch_transport=self.transport,verifier_factory=self.factory)
+            dispatch_transport=self.transport,verifier_factory=self.factory,
+            result_reader=lambda rid,artifacts=False: self.read_result(rid,artifacts))
         app.login.identity=lambda session, now: {
             "owner":("github:123","admin"),"other-admin":("github:456","admin"),
             "normal":("github:789","normal")}.get(session)
@@ -123,11 +135,15 @@ class AdminTrialTests(unittest.TestCase):
             return out
         endpoint="/api/admin-trial"
         self.assertEqual(request(endpoint)["status"],401)
+        self.assertEqual(request(endpoint+"/result")["status"],401)
         for token in ("b"*43,"c"*43):
             self.assertEqual(request(endpoint,token)["status"],404)
+            self.assertEqual(request(endpoint+"/result",token)["status"],404)
         owner="a"*43
         self.assertEqual(request(endpoint,owner,query="id=x")["status"],400)
         offer=request(endpoint,owner)["data"]
+        self.assertEqual(request(endpoint+"/result",owner)["data"],dict(run_id=None,state="not-confirmed",artifact=None))
+        self.assertEqual(self.read_calls,[])
         self.assertEqual(offer,dict(request_id="trial-once",device=TYFZA1_DEVICE,
                          variant="original",available=True,state="unused"))
         self.current=False
@@ -146,6 +162,9 @@ class AdminTrialTests(unittest.TestCase):
         self.current=False
         self.assertEqual(request(endpoint,owner)["data"]["state"],"submitted")
         self.assertEqual(request("/api/builds/trial-once",owner)["data"]["run_id"],"123")
+        self.assertEqual(request(endpoint+"/result",owner)["data"],dict(run_id="123",state="success-no-artifact",artifact=None))
+        self.assertEqual(self.read_calls,[(123,False),(123,True)])
+        self.assertEqual(request(endpoint+"/result",owner,query="run_id=456")["status"],400)
 
 if __name__=="__main__":
     unittest.main()
