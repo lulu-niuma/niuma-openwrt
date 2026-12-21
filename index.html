@@ -58,6 +58,18 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <div class="notice">编译产物不等于可刷机固件。不同设备的 CPU 架构、Flash 布局、引导器、驱动和校准数据不同，严禁跨设备刷写。</div>
 <ul class="muted"><li>初期只允许仓库管理员手动触发，不接受匿名公共编译任务。</li><li>不在网页中保存 GitHub Token；编译由 GitHub Actions 执行。</li><li>第三方插件先固定上游 commit，再做依赖、容量和运行测试。</li><li>每周检查 OpenWrt 与 PassWall 上游更新；发现新版本只发待处理 Issue，不自动覆盖固件。<a href="https://github.com/lulu-niuma/niuma-openwrt/issues/1">当前 OpenWrt 更新审查单 #1</a>。</li><li>测试产物先作为短期 Artifact 保存，不自动覆盖正式 Release。</li></ul>
 </section>
+<section class="section card">
+<h2>最近编译记录</h2>
+<ul class="small">
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816638499">x86 诊断版：编译成功</a></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50817756902">x86 自选插件：编译成功（htop、iperf3、curl、DDNS）</a></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820869602">x86 tcpdump：编译验证中</a></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线：编译中</a></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray：编译中</a></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/issues/1">上游更新审查：OpenWrt 有新提交</a></li>
+</ul>
+<p class="small muted">状态为最近一次核对结果；点击链接查看 GitHub Actions 实时状态。</p>
+</section>
 <section class="section">
 <h2>项目仓库</h2>
 <div class="grid">
