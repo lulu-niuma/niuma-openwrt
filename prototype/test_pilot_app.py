@@ -70,7 +70,6 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(self.request(self.app(),"/api/me",cookies=session)["body"]["authenticated"])
     def test_quota_identity_isolation_and_beijing_midnight(self):
         from datetime import datetime, timezone
-        from admission import Admission
         import sqlite3
         app = self.app(dict(self.env,NIUMA_ADMIN_IDS="999"))
         app.clock = lambda: 1797868799
@@ -93,7 +92,7 @@ class PilotTests(unittest.TestCase):
                             ("github:456","a",q["day"],"a","submitted")])
         updated = self.request(app,"/api/quota",cookies=session)["body"]
         self.assertEqual((updated["used"],updated["remaining"]),(1,1))
-        # Explicitly cross the next Beijing midnight, keeping the session alive.
+        # Explicitly cross the next Beijing midnight.
         local = datetime.fromtimestamp(app.clock(),timezone.utc).astimezone(
             __import__("zoneinfo").ZoneInfo("Asia/Shanghai"))
         from datetime import timedelta
