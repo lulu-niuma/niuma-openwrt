@@ -13,7 +13,9 @@ TYFZA1_SOURCE_RUN = 50834093692
 TYFZA1_SOURCE_COMMIT = "e5c239339401db0de052757d65fccc63f0744dc7"
 TYFZA1_ARTIFACT_ID = 17463915612
 TYFZA1_ARTIFACT_SHA256 = "51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac"
-TYFZA1_EXPIRES_AT = "2027-01-04T17:38:41Z"
+TYFZA1_RELEASE_ID = 491634095
+TYFZA1_RELEASE_ASSET_ID = 917208335
+TYFZA1_RELEASE_TAG = "resources-tyfza1-79bc56c-e5c2393"
 BUILDER_SHA256 = "a792e29bd2233cda67a0823030bfb53c0b61fbb3836b2063e88adf89730d563b"
 REQUIRED = frozenset(("luci", "luci-i18n-base-zh-cn"))
 OPTIONAL = frozenset(("htop", "iperf3", "curl", "tcpdump", "luci-app-ddns"))
@@ -31,7 +33,9 @@ def normalize(device, profile, extra_packages, *, workflow_commit, package_lock_
         identity = dict(schema=1, device=device, version="r0-79bc56c",
                         target_profile="tianyi_tyfza1", workflow_commit=workflow_commit,
                         source_run=TYFZA1_SOURCE_RUN, source_commit=TYFZA1_SOURCE_COMMIT,
-                        artifact_id=TYFZA1_ARTIFACT_ID, artifact_sha256=TYFZA1_ARTIFACT_SHA256,
+                        source_artifact_id=TYFZA1_ARTIFACT_ID, artifact_sha256=TYFZA1_ARTIFACT_SHA256,
+                        release_id=TYFZA1_RELEASE_ID, release_asset_id=TYFZA1_RELEASE_ASSET_ID,
+                        release_tag=TYFZA1_RELEASE_TAG,
                         variant=profile)
         key = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         return {"fingerprint":key, "identity":identity,
@@ -76,11 +80,10 @@ def reserve_request(admission, principal, role, request_id, payload, now, *,
         raise ValueError("Invalid request ID")
     normalized = normalize(**payload, workflow_commit=workflow_commit,
                            package_lock_sha256=package_lock_sha256)
-    if normalized["identity"]["device"] == TYFZA1_DEVICE:
-        from datetime import datetime
-        expiry = datetime.fromisoformat(TYFZA1_EXPIRES_AT.replace("Z","+00:00"))
-        if now.utcoffset() is None or now >= expiry:
-            raise ValueError("TYFZA1 source artifact expired or invalid server time")
+    # Long-term Release bytes are verified again by the isolated fetch job.
+    # The original Artifact expiry no longer determines request eligibility.
+    if now.utcoffset() is None:
+        raise ValueError("Invalid server time")
     state = admission.reserve(principal, role, request_id,
                               normalized["fingerprint"], now, verified_cache=False)
     return {"state":state, **({"build":normalized} if state == "reserved" else {})}
