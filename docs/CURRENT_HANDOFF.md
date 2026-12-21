@@ -35,6 +35,16 @@
   CI run 50892866990 success（详见 TEST_STATUS.md）；未部署、未合并、
   未开启构建提交。下一步仍是所有者指定域名/承载/OAuth 后做真实
   登录试点验收。
+- 离线轮（所有者选择先不指定域名）：补 P1 管理员限定提交门禁缺口。
+  BuildService 新增 admin_only（默认 True）：总开关开启时普通用户仍
+  denied、匿名 unauthenticated，总开关关闭一律 disabled；Dispatcher
+  新增 ready() 并在预留前检查，未就绪（无凭据/非保护 tag）不扣额度、
+  不烧幂等键；幂等重复请求回放原结果（submitted 带 run_id、
+  uncertain 保持 uncertain 待核对），不重复调度/扣额；http 状态映射
+  补 not-claimed/rejected/cache。新增 prototype/test_admin_gate.py。
+  提交 1d182951cbccd50a74d168eaaefa00a1213cc987，CI run
+  50895745781 success。生产配置仍 NIUMA_ENABLE_BUILDS=0、POST
+  /api/builds 禁用，未接真实调度凭据、未触发真实编译。
 
 ## 当前卡点
 
