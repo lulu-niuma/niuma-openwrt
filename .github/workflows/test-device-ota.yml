@@ -25,9 +25,9 @@ jobs:
           cmake --install "$RUNNER_TEMP/ubox-build"
           git clone --quiet https://github.com/openwrt/jsonpath.git "$RUNNER_TEMP/jsonpath"
           git -C "$RUNNER_TEMP/jsonpath" checkout --detach b9034210bd331749673416c6bf389cccd4e23610
-          cmake -S "$RUNNER_TEMP/jsonpath" -B "$RUNNER_TEMP/jsonpath-build" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_EXE_LINKER_FLAGS="-L$prefix/lib -Wl,-rpath,$prefix/lib"
-          cmake --build "$RUNNER_TEMP/jsonpath-build" -j2
-          cmake --install "$RUNNER_TEMP/jsonpath-build"
+          cmake -S "$RUNNER_TEMP/jsonpath" -B "$RUNNER_TEMP/jsonpath" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_EXE_LINKER_FLAGS="-L$prefix/lib -Wl,-rpath,$prefix/lib"
+          cmake --build "$RUNNER_TEMP/jsonpath" -j2
+          cmake --install "$RUNNER_TEMP/jsonpath"
           ln -s "$prefix/bin/jsonpath" "$prefix/bin/jsonfilter"
           echo "$prefix/bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
