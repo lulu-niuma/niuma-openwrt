@@ -42,7 +42,9 @@ jobs:
           (cd exported && sha256sum -c SHA256SUMS)
           test "$(cat exported/source-commit.txt)" = e5c239339401db0de052757d65fccc63f0744dc7
           zstd -d exported/imagebuilder.tar.zst -o builder.tar
-          unsquashfs -no-progress -no-xattrs -d rootfs exported/original-rootfs.squashfs >/dev/null
+          # Firmware contains /dev/console, which an unprivileged host cannot create.
+          # Scan all other paths without creating device nodes or running firmware.
+          unsquashfs -no-progress -no-xattrs -d rootfs -excludes exported/original-rootfs.squashfs dev/console >/dev/null
           python3 - <<'PY' | tee reports/archive-audit.json
           import json, pathlib, re, tarfile, hashlib
           bad=[]
@@ -71,7 +73,7 @@ jobs:
                   inspect(str(p.relative_to("rootfs")),p.read_bytes(),"rootfs")
           result={"artifact_id":17463915612,"zip_sha256":hashlib.sha256(pathlib.Path("tyfza1-imagebuilder.zip").read_bytes()).hexdigest(),
                   "scanned_regular_files":counts,"flagged_paths":bad,
-                  "limits":"Heuristic name and key/token marker scan of regular files; compressed APK payloads, binary secrets, licensing and full redistribution rights require separate review. Draft only; no public release."}
+                  "limits":"Heuristic name and key/token marker scan of regular files (device node dev/console excluded); compressed APK payloads, binary secrets, licensing and full redistribution rights require separate review. Draft only; no public release."}
           print(json.dumps(result,indent=2))
           assert not bad,"Sensitive-file heuristic flagged paths; no archive publication"
           PY
