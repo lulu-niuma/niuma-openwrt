@@ -82,6 +82,16 @@
         "x86-64-generic"
       ],
       "status": "build-verified"
+    },
+    {
+      "id": "tcpdump",
+      "name": "tcpdump",
+      "type": "diagnostics",
+      "target_devices": [
+        "x86-64-generic"
+      ],
+      "status": "allowlisted-not-build-verified",
+      "notes": "Available in the x86 custom workflow allowlist; not included in the successful custom build yet."
     }
   ]
 }
