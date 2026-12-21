@@ -1,0 +1,2017 @@
+{
+  "board": "tianyi_tyfza1",
+  "architecture": "aarch64_cortex-a55",
+  "source_run": 50816924245,
+  "firmware_sha256": "1a42681778ca45faf4c9a25db15da8772c723fd2c9e91214d986262700c83acc",
+  "package_count": 495,
+  "feeds": {
+    "target": {
+      "packages": [
+        {
+          "filename": "base-files-1~79bc56c.apk",
+          "bytes": 75112
+        },
+        {
+          "filename": "block-mount-2026.07.25~2aa16407-r1.apk",
+          "bytes": 31385
+        },
+        {
+          "filename": "blockd-2026.07.25~2aa16407-r1.apk",
+          "bytes": 8688
+        },
+        {
+          "filename": "comgt-0.32-r38.apk",
+          "bytes": 22357
+        },
+        {
+          "filename": "comgt-ncm-0.32-r38.apk",
+          "bytes": 4639
+        },
+        {
+          "filename": "dropbear-2026.94-r2.apk",
+          "bytes": 128985
+        },
+        {
+          "filename": "fstools-2026.07.25~2aa16407-r1.apk",
+          "bytes": 21474
+        },
+        {
+          "filename": "fwtool-2025.10.03~04cd252e-r1.apk",
+          "bytes": 4689
+        },
+        {
+          "filename": "ip6tables-mod-nat-1.8.10-r3.apk",
+          "bytes": 2424
+        },
+        {
+          "filename": "ip6tables-nft-1.8.10-r3.apk",
+          "bytes": 977
+        },
+        {
+          "filename": "iptables-mod-conntrack-extra-1.8.10-r3.apk",
+          "bytes": 13056
+        },
+        {
+          "filename": "iptables-mod-extra-1.8.10-r3.apk",
+          "bytes": 10253
+        },
+        {
+          "filename": "iptables-mod-ipopt-1.8.10-r3.apk",
+          "bytes": 15684
+        },
+        {
+          "filename": "iptables-mod-ipsec-1.8.10-r3.apk",
+          "bytes": 6555
+        },
+        {
+          "filename": "iptables-mod-nat-extra-1.8.10-r3.apk",
+          "bytes": 3107
+        },
+        {
+          "filename": "iptables-mod-nflog-1.8.10-r3.apk",
+          "bytes": 2858
+        },
+        {
+          "filename": "iptables-mod-socket-1.8.10-r3.apk",
+          "bytes": 2472
+        },
+        {
+          "filename": "iptables-mod-tproxy-1.8.10-r3.apk",
+          "bytes": 2546
+        },
+        {
+          "filename": "iptables-nft-1.8.10-r3.apk",
+          "bytes": 974
+        },
+        {
+          "filename": "kernel-6.18.55~1b186edf348f4ad21a18f50670e347c7-r1.apk",
+          "bytes": 3152
+        },
+        {
+          "filename": "kmod-appletalk-6.18.55-r1.apk",
+          "bytes": 20990
+        },
+        {
+          "filename": "kmod-arptables-6.18.55-r1.apk",
+          "bytes": 10872
+        },
+        {
+          "filename": "kmod-asn1-decoder-6.18.55-r1.apk",
+          "bytes": 779
+        },
+        {
+          "filename": "kmod-atm-6.18.55-r1.apk",
+          "bytes": 35615
+        },
+        {
+          "filename": "kmod-batman-adv-6.18.55.2026.3-r1.apk",
+          "bytes": 121943
+        },
+        {
+          "filename": "kmod-bluetooth-6.18.55-r1.apk",
+          "bytes": 305210
+        },
+        {
+          "filename": "kmod-bonding-6.18.55-r1.apk",
+          "bytes": 72601
+        },
+        {
+          "filename": "kmod-br-netfilter-6.18.55-r1.apk",
+          "bytes": 11162
+        },
+        {
+          "filename": "kmod-cdrom-6.18.55-r1.apk",
+          "bytes": 17221
+        },
+        {
+          "filename": "kmod-crypto-acompress-6.18.55-r1.apk",
+          "bytes": 922
+        },
+        {
+          "filename": "kmod-crypto-aead-6.18.55-r1.apk",
+          "bytes": 977
+        },
+        {
+          "filename": "kmod-crypto-authenc-6.18.55-r1.apk",
+          "bytes": 6442
+        },
+        {
+          "filename": "kmod-crypto-blake2b-6.18.55-r1.apk",
+          "bytes": 5178
+        },
+        {
+          "filename": "kmod-crypto-cbc-6.18.55-r1.apk",
+          "bytes": 2626
+        },
+        {
+          "filename": "kmod-crypto-ccm-6.18.55-r1.apk",
+          "bytes": 946
+        },
+        {
+          "filename": "kmod-crypto-chacha20poly1305-6.18.55-r1.apk",
+          "bytes": 4659
+        },
+        {
+          "filename": "kmod-crypto-cmac-6.18.55-r1.apk",
+          "bytes": 946
+        },
+        {
+          "filename": "kmod-crypto-crc32-6.18.55-r1.apk",
+          "bytes": 2060
+        },
+        {
+          "filename": "kmod-crypto-crc32c-6.18.55-r1.apk",
+          "bytes": 2088
+        },
+        {
+          "filename": "kmod-crypto-ctr-6.18.55-r1.apk",
+          "bytes": 936
+        },
+        {
+          "filename": "kmod-crypto-cts-6.18.55-r1.apk",
+          "bytes": 3925
+        },
+        {
+          "filename": "kmod-crypto-deflate-6.18.55-r1.apk",
+          "bytes": 957
+        },
+        {
+          "filename": "kmod-crypto-des-6.18.55-r1.apk",
+          "bytes": 10184
+        },
+        {
+          "filename": "kmod-crypto-ecb-6.18.55-r1.apk",
+          "bytes": 927
+        },
+        {
+          "filename": "kmod-crypto-ecdh-6.18.55-r1.apk",
+          "bytes": 15338
+        },
+        {
+          "filename": "kmod-crypto-echainiv-6.18.55-r1.apk",
+          "bytes": 2440
+        },
+        {
+          "filename": "kmod-crypto-fcrypt-6.18.55-r1.apk",
+          "bytes": 5000
+        },
+        {
+          "filename": "kmod-crypto-gcm-6.18.55-r1.apk",
+          "bytes": 945
+        },
+        {
+          "filename": "kmod-crypto-geniv-6.18.55-r1.apk",
+          "bytes": 2563
+        },
+        {
+          "filename": "kmod-crypto-gf128-6.18.55-r1.apk",
+          "bytes": 929
+        },
+        {
+          "filename": "kmod-crypto-ghash-6.18.55-r1.apk",
+          "bytes": 942
+        },
+        {
+          "filename": "kmod-crypto-hash-6.18.55-r1.apk",
+          "bytes": 959
+        },
+        {
+          "filename": "kmod-crypto-hmac-6.18.55-r1.apk",
+          "bytes": 4999
+        },
+        {
+          "filename": "kmod-crypto-kpp-6.18.55-r1.apk",
+          "bytes": 914
+        },
+        {
+          "filename": "kmod-crypto-lib-chacha20-6.18.55-r1.apk",
+          "bytes": 4356
+        },
+        {
+          "filename": "kmod-crypto-lib-chacha20poly1305-6.18.55-r1.apk",
+          "bytes": 4270
+        },
+        {
+          "filename": "kmod-crypto-lib-curve25519-6.18.55-r1.apk",
+          "bytes": 19215
+        },
+        {
+          "filename": "kmod-crypto-lib-poly1305-6.18.55-r1.apk",
+          "bytes": 4510
+        },
+        {
+          "filename": "kmod-crypto-manager-6.18.55-r1.apk",
+          "bytes": 995
+        },
+        {
+          "filename": "kmod-crypto-md5-6.18.55-r1.apk",
+          "bytes": 6925
+        },
+        {
+          "filename": "kmod-crypto-null-6.18.55-r1.apk",
+          "bytes": 914
+        },
+        {
+          "filename": "kmod-crypto-pcbc-6.18.55-r1.apk",
+          "bytes": 2518
+        },
+        {
+          "filename": "kmod-crypto-rng-6.18.55-r1.apk",
+          "bytes": 10151
+        },
+        {
+          "filename": "kmod-crypto-seqiv-6.18.55-r1.apk",
+          "bytes": 2643
+        },
+        {
+          "filename": "kmod-crypto-sha1-6.18.55-r1.apk",
+          "bytes": 2712
+        },
+        {
+          "filename": "kmod-crypto-sha256-6.18.55-r1.apk",
+          "bytes": 936
+        },
+        {
+          "filename": "kmod-crypto-sha3-6.18.55-r1.apk",
+          "bytes": 3326
+        },
+        {
+          "filename": "kmod-crypto-sha512-6.18.55-r1.apk",
+          "bytes": 10865
+        },
+        {
+          "filename": "kmod-crypto-user-6.18.55-r1.apk",
+          "bytes": 22130
+        },
+        {
+          "filename": "kmod-crypto-xcbc-6.18.55-r1.apk",
+          "bytes": 2926
+        },
+        {
+          "filename": "kmod-crypto-xxhash-6.18.55-r1.apk",
+          "bytes": 2057
+        },
+        {
+          "filename": "kmod-cryptodev-6.18.55.1.14-r2.apk",
+          "bytes": 23081
+        },
+        {
+          "filename": "kmod-dax-6.18.55-r1.apk",
+          "bytes": 14643
+        },
+        {
+          "filename": "kmod-dm-6.18.55-r1.apk",
+          "bytes": 106071
+        },
+        {
+          "filename": "kmod-dnsresolver-6.18.55-r1.apk",
+          "bytes": 5800
+        },
+        {
+          "filename": "kmod-dummy-6.18.55-r1.apk",
+          "bytes": 3094
+        },
+        {
+          "filename": "kmod-ebtables-6.18.55-r1.apk",
+          "bytes": 23499
+        },
+        {
+          "filename": "kmod-fs-afs-6.18.55-r1.apk",
+          "bytes": 106818
+        },
+        {
+          "filename": "kmod-fs-autofs4-6.18.55-r1.apk",
+          "bytes": 18402
+        },
+        {
+          "filename": "kmod-fs-btrfs-6.18.55-r1.apk",
+          "bytes": 626636
+        },
+        {
+          "filename": "kmod-fs-cifs-6.18.55-r1.apk",
+          "bytes": 286822
+        },
+        {
+          "filename": "kmod-fs-exfat-6.18.55-r1.apk",
+          "bytes": 44004
+        },
+        {
+          "filename": "kmod-fs-exportfs-6.18.55-r1.apk",
+          "bytes": 971
+        },
+        {
+          "filename": "kmod-fs-ext4-6.18.55-r1.apk",
+          "bytes": 323628
+        },
+        {
+          "filename": "kmod-fs-f2fs-6.18.55-r1.apk",
+          "bytes": 243688
+        },
+        {
+          "filename": "kmod-fs-hfsplus-6.18.55-r1.apk",
+          "bytes": 59033
+        },
+        {
+          "filename": "kmod-fs-isofs-6.18.55-r1.apk",
+          "bytes": 17299
+        },
+        {
+          "filename": "kmod-fs-ksmbd-6.18.55-r1.apk",
+          "bytes": 123355
+        },
+        {
+          "filename": "kmod-fs-netfs-6.18.55-r1.apk",
+          "bytes": 55025
+        },
+        {
+          "filename": "kmod-fs-nfs-6.18.55-r1.apk",
+          "bytes": 101477
+        },
+        {
+          "filename": "kmod-fs-nfs-common-6.18.55-r1.apk",
+          "bytes": 178548
+        },
+        {
+          "filename": "kmod-fs-nfs-common-rpcsec-6.18.55-r1.apk",
+          "bytes": 40052
+        },
+        {
+          "filename": "kmod-fs-nfs-v4-6.18.55-r1.apk",
+          "bytes": 198395
+        },
+        {
+          "filename": "kmod-fs-nfsd-6.18.55-r1.apk",
+          "bytes": 170910
+        },
+        {
+          "filename": "kmod-fs-ntfs3-6.18.55-r1.apk",
+          "bytes": 123189
+        },
+        {
+          "filename": "kmod-fs-smbfs-common-6.18.55-r1.apk",
+          "bytes": 3529
+        },
+        {
+          "filename": "kmod-fs-squashfs-6.18.55-r1.apk",
+          "bytes": 973
+        },
+        {
+          "filename": "kmod-fs-vfat-6.18.55-r1.apk",
+          "bytes": 47620
+        },
+        {
+          "filename": "kmod-fs-xfs-6.18.55-r1.apk",
+          "bytes": 417658
+        },
+        {
+          "filename": "kmod-fuse-6.18.55-r1.apk",
+          "bytes": 69587
+        },
+        {
+          "filename": "kmod-gpio-button-hotplug-6.18.55-r7.apk",
+          "bytes": 6913
+        },
+        {
+          "filename": "kmod-gre-6.18.55-r1.apk",
+          "bytes": 15293
+        },
+        {
+          "filename": "kmod-gre6-6.18.55-r1.apk",
+          "bytes": 16494
+        },
+        {
+          "filename": "kmod-hci-uart-6.18.55-r1.apk",
+          "bytes": 11709
+        },
+        {
+          "filename": "kmod-hid-6.18.55-r1.apk",
+          "bytes": 86571
+        },
+        {
+          "filename": "kmod-hid-generic-6.18.55-r1.apk",
+          "bytes": 2151
+        },
+        {
+          "filename": "kmod-hwmon-core-6.18.55-r1.apk",
+          "bytes": 9228
+        },
+        {
+          "filename": "kmod-i2c-core-6.18.55-r1.apk",
+          "bytes": 909
+        },
+        {
+          "filename": "kmod-ifb-6.18.55-r1.apk",
+          "bytes": 4736
+        },
+        {
+          "filename": "kmod-inet-diag-6.18.55-r1.apk",
+          "bytes": 14380
+        },
+        {
+          "filename": "kmod-input-core-6.18.55-r1.apk",
+          "bytes": 26501
+        },
+        {
+          "filename": "kmod-input-evdev-6.18.55-r1.apk",
+          "bytes": 10536
+        },
+        {
+          "filename": "kmod-ip-vti-6.18.55-r1.apk",
+          "bytes": 6903
+        },
+        {
+          "filename": "kmod-ip6-tunnel-6.18.55-r1.apk",
+          "bytes": 20581
+        },
+        {
+          "filename": "kmod-ip6-vti-6.18.55-r1.apk",
+          "bytes": 9877
+        },
+        {
+          "filename": "kmod-ip6tables-6.18.55-r1.apk",
+          "bytes": 4370
+        },
+        {
+          "filename": "kmod-ip6tables-extra-6.18.55-r1.apk",
+          "bytes": 6592
+        },
+        {
+          "filename": "kmod-ipip-6.18.55-r1.apk",
+          "bytes": 5546
+        },
+        {
+          "filename": "kmod-ipsec-6.18.55-r1.apk",
+          "bytes": 44024
+        },
+        {
+          "filename": "kmod-ipsec4-6.18.55-r1.apk",
+          "bytes": 15659
+        },
+        {
+          "filename": "kmod-ipsec6-6.18.55-r1.apk",
+          "bytes": 17738
+        },
+        {
+          "filename": "kmod-ipt-account-6.18.55.3.30-r1.apk",
+          "bytes": 8404
+        },
+        {
+          "filename": "kmod-ipt-asn-6.18.55.3.30-r1.apk",
+          "bytes": 4163
+        },
+        {
+          "filename": "kmod-ipt-chaos-6.18.55.3.30-r1.apk",
+          "bytes": 3061
+        },
+        {
+          "filename": "kmod-ipt-condition-6.18.55.3.30-r1.apk",
+          "bytes": 3879
+        },
+        {
+          "filename": "kmod-ipt-conntrack-6.18.55-r1.apk",
+          "bytes": 6348
+        },
+        {
+          "filename": "kmod-ipt-conntrack-extra-6.18.55-r1.apk",
+          "bytes": 13114
+        },
+        {
+          "filename": "kmod-ipt-core-6.18.55-r1.apk",
+          "bytes": 14280
+        },
+        {
+          "filename": "kmod-ipt-delude-6.18.55.3.30-r1.apk",
+          "bytes": 2926
+        },
+        {
+          "filename": "kmod-ipt-dhcpmac-6.18.55.3.30-r1.apk",
+          "bytes": 2615
+        },
+        {
+          "filename": "kmod-ipt-dnetmap-6.18.55.3.30-r1.apk",
+          "bytes": 9817
+        },
+        {
+          "filename": "kmod-ipt-extra-6.18.55-r1.apk",
+          "bytes": 7779
+        },
+        {
+          "filename": "kmod-ipt-fuzzy-6.18.55.3.30-r1.apk",
+          "bytes": 2234
+        },
+        {
+          "filename": "kmod-ipt-geoip-6.18.55.3.30-r1.apk",
+          "bytes": 4208
+        },
+        {
+          "filename": "kmod-ipt-iface-6.18.55.3.30-r1.apk",
+          "bytes": 2142
+        },
+        {
+          "filename": "kmod-ipt-ipmark-6.18.55.3.30-r1.apk",
+          "bytes": 2030
+        },
+        {
+          "filename": "kmod-ipt-ipopt-6.18.55-r1.apk",
+          "bytes": 9197
+        },
+        {
+          "filename": "kmod-ipt-ipp2p-6.18.55.3.30-r1.apk",
+          "bytes": 8569
+        },
+        {
+          "filename": "kmod-ipt-iprange-6.18.55-r1.apk",
+          "bytes": 2129
+        },
+        {
+          "filename": "kmod-ipt-ipsec-6.18.55-r1.apk",
+          "bytes": 4130
+        },
+        {
+          "filename": "kmod-ipt-ipset-6.18.55-r1.apk",
+          "bytes": 232204
+        },
+        {
+          "filename": "kmod-ipt-ipv4options-6.18.55.3.30-r1.apk",
+          "bytes": 1905
+        },
+        {
+          "filename": "kmod-ipt-length2-6.18.55.3.30-r1.apk",
+          "bytes": 2957
+        },
+        {
+          "filename": "kmod-ipt-logmark-6.18.55.3.30-r1.apk",
+          "bytes": 2782
+        },
+        {
+          "filename": "kmod-ipt-lscan-6.18.55.3.30-r1.apk",
+          "bytes": 3144
+        },
+        {
+          "filename": "kmod-ipt-lua-6.18.55.3.30-r1.apk",
+          "bytes": 79637
+        },
+        {
+          "filename": "kmod-ipt-nat-6.18.55-r1.apk",
+          "bytes": 5745
+        },
+        {
+          "filename": "kmod-ipt-nat-extra-6.18.55-r1.apk",
+          "bytes": 2597
+        },
+        {
+          "filename": "kmod-ipt-nat6-6.18.55-r1.apk",
+          "bytes": 4529
+        },
+        {
+          "filename": "kmod-ipt-nflog-6.18.55-r1.apk",
+          "bytes": 2250
+        },
+        {
+          "filename": "kmod-ipt-offload-6.18.55-r1.apk",
+          "bytes": 6519
+        },
+        {
+          "filename": "kmod-ipt-physdev-6.18.55-r1.apk",
+          "bytes": 2554
+        },
+        {
+          "filename": "kmod-ipt-proto-6.18.55.3.30-r1.apk",
+          "bytes": 2727
+        },
+        {
+          "filename": "kmod-ipt-psd-6.18.55.3.30-r1.apk",
+          "bytes": 3947
+        },
+        {
+          "filename": "kmod-ipt-quota2-6.18.55.3.30-r1.apk",
+          "bytes": 5106
+        },
+        {
+          "filename": "kmod-ipt-raw-6.18.55-r1.apk",
+          "bytes": 2505
+        },
+        {
+          "filename": "kmod-ipt-socket-6.18.55-r1.apk",
+          "bytes": 3189
+        },
+        {
+          "filename": "kmod-ipt-sysrq-6.18.55.3.30-r1.apk",
+          "bytes": 4251
+        },
+        {
+          "filename": "kmod-ipt-tarpit-6.18.55.3.30-r1.apk",
+          "bytes": 4852
+        },
+        {
+          "filename": "kmod-ipt-tproxy-6.18.55-r1.apk",
+          "bytes": 3411
+        },
+        {
+          "filename": "kmod-iptables-6.18.55-r1.apk",
+          "bytes": 22013
+        },
+        {
+          "filename": "kmod-iptunnel-6.18.55-r1.apk",
+          "bytes": 13494
+        },
+        {
+          "filename": "kmod-iptunnel4-6.18.55-r1.apk",
+          "bytes": 3230
+        },
+        {
+          "filename": "kmod-iptunnel6-6.18.55-r1.apk",
+          "bytes": 3401
+        },
+        {
+          "filename": "kmod-ipvlan-6.18.55-r1.apk",
+          "bytes": 15463
+        },
+        {
+          "filename": "kmod-iscsi-initiator-6.18.55-r1.apk",
+          "bytes": 81660
+        },
+        {
+          "filename": "kmod-keys-encrypted-6.18.55-r1.apk",
+          "bytes": 8446
+        },
+        {
+          "filename": "kmod-keys-trusted-6.18.55-r1.apk",
+          "bytes": 3943
+        },
+        {
+          "filename": "kmod-l2tp-6.18.55-r1.apk",
+          "bytes": 18547
+        },
+        {
+          "filename": "kmod-l2tp-eth-6.18.55-r1.apk",
+          "bytes": 4164
+        },
+        {
+          "filename": "kmod-l2tp-ip-6.18.55-r1.apk",
+          "bytes": 12849
+        },
+        {
+          "filename": "kmod-leds-uleds-6.18.55-r1.apk",
+          "bytes": 3422
+        },
+        {
+          "filename": "kmod-lib-crc-ccitt-6.18.55-r1.apk",
+          "bytes": 2217
+        },
+        {
+          "filename": "kmod-lib-crc16-6.18.55-r1.apk",
+          "bytes": 964
+        },
+        {
+          "filename": "kmod-lib-lzo-6.18.55-r1.apk",
+          "bytes": 945
+        },
+        {
+          "filename": "kmod-lib-raid6-6.18.55-r1.apk",
+          "bytes": 81298
+        },
+        {
+          "filename": "kmod-lib-textsearch-6.18.55-r1.apk",
+          "bytes": 5621
+        },
+        {
+          "filename": "kmod-lib-xor-6.18.55-r1.apk",
+          "bytes": 4811
+        },
+        {
+          "filename": "kmod-lib-xxhash-6.18.55-r1.apk",
+          "bytes": 769
+        },
+        {
+          "filename": "kmod-lib-zlib-deflate-6.18.55-r1.apk",
+          "bytes": 892
+        },
+        {
+          "filename": "kmod-lib-zlib-inflate-6.18.55-r1.apk",
+          "bytes": 894
+        },
+        {
+          "filename": "kmod-lib-zstd-6.18.55-r1.apk",
+          "bytes": 959
+        },
+        {
+          "filename": "kmod-libphy-6.18.55-r1.apk",
+          "bytes": 954
+        },
+        {
+          "filename": "kmod-loop-6.18.55-r1.apk",
+          "bytes": 15054
+        },
+        {
+          "filename": "kmod-macvlan-6.18.55-r1.apk",
+          "bytes": 12060
+        },
+        {
+          "filename": "kmod-md-mod-6.18.55-r1.apk",
+          "bytes": 66230
+        },
+        {
+          "filename": "kmod-md-raid0-6.18.55-r1.apk",
+          "bytes": 6657
+        },
+        {
+          "filename": "kmod-md-raid1-6.18.55-r1.apk",
+          "bytes": 25196
+        },
+        {
+          "filename": "kmod-md-raid10-6.18.55-r1.apk",
+          "bytes": 32343
+        },
+        {
+          "filename": "kmod-mdio-devres-6.18.55-r1.apk",
+          "bytes": 923
+        },
+        {
+          "filename": "kmod-mdio-netlink-6.18.55.1.3.2-r1.apk",
+          "bytes": 3988
+        },
+        {
+          "filename": "kmod-mii-6.18.55-r1.apk",
+          "bytes": 4424
+        },
+        {
+          "filename": "kmod-mpls-6.18.55-r1.apk",
+          "bytes": 19896
+        },
+        {
+          "filename": "kmod-mppe-6.18.55-r1.apk",
+          "bytes": 4539
+        },
+        {
+          "filename": "kmod-nat46-6.18.55.2025.11.04~adb2f72e-r1.apk",
+          "bytes": 17061
+        },
+        {
+          "filename": "kmod-nbd-6.18.55-r1.apk",
+          "bytes": 20910
+        },
+        {
+          "filename": "kmod-net-selftests-6.18.55-r1.apk",
+          "bytes": 934
+        },
+        {
+          "filename": "kmod-netatop-6.18.55.3.1-r1.apk",
+          "bytes": 9644
+        },
+        {
+          "filename": "kmod-netlink-diag-6.18.55-r1.apk",
+          "bytes": 3464
+        },
+        {
+          "filename": "kmod-nf-conncount-6.18.55-r1.apk",
+          "bytes": 7678
+        },
+        {
+          "filename": "kmod-nf-conntrack-6.18.55-r1.apk",
+          "bytes": 62449
+        },
+        {
+          "filename": "kmod-nf-conntrack-netlink-6.18.55-r1.apk",
+          "bytes": 18541
+        },
+        {
+          "filename": "kmod-nf-dup-inet-6.18.55-r1.apk",
+          "bytes": 2825
+        },
+        {
+          "filename": "kmod-nf-flow-6.18.55-r1.apk",
+          "bytes": 22979
+        },
+        {
+          "filename": "kmod-nf-ipt-6.18.55-r1.apk",
+          "bytes": 22029
+        },
+        {
+          "filename": "kmod-nf-ipt6-6.18.55-r1.apk",
+          "bytes": 9302
+        },
+        {
+          "filename": "kmod-nf-ipvs-6.18.55-r1.apk",
+          "bytes": 95441
+        },
+        {
+          "filename": "kmod-nf-log-6.18.55-r1.apk",
+          "bytes": 8782
+        },
+        {
+          "filename": "kmod-nf-log6-6.18.55-r1.apk",
+          "bytes": 793
+        },
+        {
+          "filename": "kmod-nf-nat-6.18.55-r1.apk",
+          "bytes": 18233
+        },
+        {
+          "filename": "kmod-nf-nat6-6.18.55-r1.apk",
+          "bytes": 789
+        },
+        {
+          "filename": "kmod-nf-nathelper-6.18.55-r1.apk",
+          "bytes": 6710
+        },
+        {
+          "filename": "kmod-nf-nathelper-amanda-6.18.55-r1.apk",
+          "bytes": 4417
+        },
+        {
+          "filename": "kmod-nf-nathelper-broadcast-6.18.55-r1.apk",
+          "bytes": 1970
+        },
+        {
+          "filename": "kmod-nf-nathelper-extra-6.18.55-r1.apk",
+          "bytes": 1063
+        },
+        {
+          "filename": "kmod-nf-nathelper-h323-6.18.55-r1.apk",
+          "bytes": 20055
+        },
+        {
+          "filename": "kmod-nf-nathelper-irc-6.18.55-r1.apk",
+          "bytes": 5559
+        },
+        {
+          "filename": "kmod-nf-nathelper-netbios-6.18.55-r1.apk",
+          "bytes": 2012
+        },
+        {
+          "filename": "kmod-nf-nathelper-pptp-6.18.55-r1.apk",
+          "bytes": 5854
+        },
+        {
+          "filename": "kmod-nf-nathelper-rtsp-6.18.55.3.30-r1.apk",
+          "bytes": 10200
+        },
+        {
+          "filename": "kmod-nf-nathelper-sane-6.18.55-r1.apk",
+          "bytes": 2948
+        },
+        {
+          "filename": "kmod-nf-nathelper-sip-6.18.55-r1.apk",
+          "bytes": 18511
+        },
+        {
+          "filename": "kmod-nf-nathelper-snmp-6.18.55-r1.apk",
+          "bytes": 4080
+        },
+        {
+          "filename": "kmod-nf-nathelper-tftp-6.18.55-r1.apk",
+          "bytes": 3739
+        },
+        {
+          "filename": "kmod-nf-reject-6.18.55-r1.apk",
+          "bytes": 4321
+        },
+        {
+          "filename": "kmod-nf-reject6-6.18.55-r1.apk",
+          "bytes": 4722
+        },
+        {
+          "filename": "kmod-nf-socket-6.18.55-r1.apk",
+          "bytes": 3598
+        },
+        {
+          "filename": "kmod-nf-tproxy-6.18.55-r1.apk",
+          "bytes": 4000
+        },
+        {
+          "filename": "kmod-nfnetlink-6.18.55-r1.apk",
+          "bytes": 6555
+        },
+        {
+          "filename": "kmod-nfnetlink-log-6.18.55-r1.apk",
+          "bytes": 8620
+        },
+        {
+          "filename": "kmod-nfnetlink-queue-6.18.55-r1.apk",
+          "bytes": 12474
+        },
+        {
+          "filename": "kmod-nft-arp-6.18.55-r1.apk",
+          "bytes": 800
+        },
+        {
+          "filename": "kmod-nft-bridge-6.18.55-r1.apk",
+          "bytes": 7418
+        },
+        {
+          "filename": "kmod-nft-compat-6.18.55-r1.apk",
+          "bytes": 6037
+        },
+        {
+          "filename": "kmod-nft-connlimit-6.18.55-r1.apk",
+          "bytes": 2956
+        },
+        {
+          "filename": "kmod-nft-core-6.18.55-r1.apk",
+          "bytes": 136783
+        },
+        {
+          "filename": "kmod-nft-dup-inet-6.18.55-r1.apk",
+          "bytes": 2483
+        },
+        {
+          "filename": "kmod-nft-fib-6.18.55-r1.apk",
+          "bytes": 7059
+        },
+        {
+          "filename": "kmod-nft-nat-6.18.55-r1.apk",
+          "bytes": 5651
+        },
+        {
+          "filename": "kmod-nft-netdev-6.18.55-r1.apk",
+          "bytes": 4568
+        },
+        {
+          "filename": "kmod-nft-offload-6.18.55-r1.apk",
+          "bytes": 4383
+        },
+        {
+          "filename": "kmod-nft-queue-6.18.55-r1.apk",
+          "bytes": 3261
+        },
+        {
+          "filename": "kmod-nft-socket-6.18.55-r1.apk",
+          "bytes": 3198
+        },
+        {
+          "filename": "kmod-nft-tproxy-6.18.55-r1.apk",
+          "bytes": 3587
+        },
+        {
+          "filename": "kmod-nft-xfrm-6.18.55-r1.apk",
+          "bytes": 3090
+        },
+        {
+          "filename": "kmod-nls-base-6.18.55-r1.apk",
+          "bytes": 4574
+        },
+        {
+          "filename": "kmod-nls-cp437-6.18.55-r1.apk",
+          "bytes": 3050
+        },
+        {
+          "filename": "kmod-nls-iso8859-1-6.18.55-r1.apk",
+          "bytes": 2717
+        },
+        {
+          "filename": "kmod-nls-ucs2-utils-6.18.55-r1.apk",
+          "bytes": 1725
+        },
+        {
+          "filename": "kmod-nls-utf8-6.18.55-r1.apk",
+          "bytes": 1985
+        },
+        {
+          "filename": "kmod-nsh-6.18.55-r1.apk",
+          "bytes": 3127
+        },
+        {
+          "filename": "kmod-oid-registry-6.18.55-r1.apk",
+          "bytes": 911
+        },
+        {
+          "filename": "kmod-openvswitch-6.18.55.2.17.9-r3.apk",
+          "bytes": 73967
+        },
+        {
+          "filename": "kmod-ovpn-backports-6.18.55.7.2.0.2026082800-r1.apk",
+          "bytes": 32944
+        },
+        {
+          "filename": "kmod-pf-ring-6.18.55.9.2.0-r1.apk",
+          "bytes": 64586
+        },
+        {
+          "filename": "kmod-phy-ax88796b-6.18.55-r1.apk",
+          "bytes": 2405
+        },
+        {
+          "filename": "kmod-phy-realtek-6.18.55-r1.apk",
+          "bytes": 1002
+        },
+        {
+          "filename": "kmod-phylink-6.18.55-r1.apk",
+          "bytes": 22345
+        },
+        {
+          "filename": "kmod-ppp-6.18.55-r1.apk",
+          "bytes": 29658
+        },
+        {
+          "filename": "kmod-pppoa-6.18.55-r1.apk",
+          "bytes": 4902
+        },
+        {
+          "filename": "kmod-pppoe-6.18.55-r1.apk",
+          "bytes": 9721
+        },
+        {
+          "filename": "kmod-pppol2tp-6.18.55-r1.apk",
+          "bytes": 10849
+        },
+        {
+          "filename": "kmod-pppox-6.18.55-r1.apk",
+          "bytes": 2920
+        },
+        {
+          "filename": "kmod-pptp-6.18.55-r1.apk",
+          "bytes": 6773
+        },
+        {
+          "filename": "kmod-random-core-6.18.55-r1.apk",
+          "bytes": 8063
+        },
+        {
+          "filename": "kmod-regmap-core-6.18.55-r1.apk",
+          "bytes": 783
+        },
+        {
+          "filename": "kmod-rtl-ax-ap-6.18.55-r1.apk",
+          "bytes": 731942
+        },
+        {
+          "filename": "kmod-rxrpc-6.18.55-r1.apk",
+          "bytes": 75717
+        },
+        {
+          "filename": "kmod-sched-6.18.55-r1.apk",
+          "bytes": 62491
+        },
+        {
+          "filename": "kmod-sched-act-sample-6.18.55-r1.apk",
+          "bytes": 8624
+        },
+        {
+          "filename": "kmod-sched-act-vlan-6.18.55-r1.apk",
+          "bytes": 5259
+        },
+        {
+          "filename": "kmod-sched-bpf-6.18.55-r1.apk",
+          "bytes": 10461
+        },
+        {
+          "filename": "kmod-sched-cake-6.18.55-r1.apk",
+          "bytes": 18674
+        },
+        {
+          "filename": "kmod-sched-connmark-6.18.55-r1.apk",
+          "bytes": 4558
+        },
+        {
+          "filename": "kmod-sched-core-6.18.55-r1.apk",
+          "bytes": 74283
+        },
+        {
+          "filename": "kmod-sched-ctinfo-6.18.55-r1.apk",
+          "bytes": 5615
+        },
+        {
+          "filename": "kmod-sched-flower-6.18.55-r1.apk",
+          "bytes": 25309
+        },
+        {
+          "filename": "kmod-scsi-core-6.18.55-r1.apk",
+          "bytes": 100881
+        },
+        {
+          "filename": "kmod-scsi-generic-6.18.55-r1.apk",
+          "bytes": 20958
+        },
+        {
+          "filename": "kmod-sctp-6.18.55-r1.apk",
+          "bytes": 160139
+        },
+        {
+          "filename": "kmod-sit-6.18.55-r1.apk",
+          "bytes": 14285
+        },
+        {
+          "filename": "kmod-slhc-6.18.55-r1.apk",
+          "bytes": 4529
+        },
+        {
+          "filename": "kmod-solos-pci-6.18.55-r1.apk",
+          "bytes": 15305
+        },
+        {
+          "filename": "kmod-sound-core-6.18.55-r1.apk",
+          "bytes": 174053
+        },
+        {
+          "filename": "kmod-spi-dev-6.18.55-r1.apk",
+          "bytes": 7509
+        },
+        {
+          "filename": "kmod-team-6.18.55-r1.apk",
+          "bytes": 19208
+        },
+        {
+          "filename": "kmod-team-mode-activebackup-6.18.55-r1.apk",
+          "bytes": 2255
+        },
+        {
+          "filename": "kmod-team-mode-broadcast-6.18.55-r1.apk",
+          "bytes": 2057
+        },
+        {
+          "filename": "kmod-team-mode-loadbalance-6.18.55-r1.apk",
+          "bytes": 5111
+        },
+        {
+          "filename": "kmod-team-mode-random-6.18.55-r1.apk",
+          "bytes": 2115
+        },
+        {
+          "filename": "kmod-team-mode-roundrobin-6.18.55-r1.apk",
+          "bytes": 2107
+        },
+        {
+          "filename": "kmod-tpm-6.18.55-r1.apk",
+          "bytes": 28053
+        },
+        {
+          "filename": "kmod-tun-6.18.55-r1.apk",
+          "bytes": 28934
+        },
+        {
+          "filename": "kmod-tyfza1-usb-led-6.18.55-r1.apk",
+          "bytes": 2591
+        },
+        {
+          "filename": "kmod-udptunnel4-6.18.55-r1.apk",
+          "bytes": 9680
+        },
+        {
+          "filename": "kmod-udptunnel6-6.18.55-r1.apk",
+          "bytes": 3840
+        },
+        {
+          "filename": "kmod-usb-acm-6.18.55-r1.apk",
+          "bytes": 13477
+        },
+        {
+          "filename": "kmod-usb-common-6.18.55-r1.apk",
+          "bytes": 4652
+        },
+        {
+          "filename": "kmod-usb-core-6.18.55-r1.apk",
+          "bytes": 107592
+        },
+        {
+          "filename": "kmod-usb-hid-6.18.55-r1.apk",
+          "bytes": 18328
+        },
+        {
+          "filename": "kmod-usb-ledtrig-usbport-6.18.55-r1.apk",
+          "bytes": 4095
+        },
+        {
+          "filename": "kmod-usb-net-6.18.55-r1.apk",
+          "bytes": 15310
+        },
+        {
+          "filename": "kmod-usb-net-asix-6.18.55-r1.apk",
+          "bytes": 15013
+        },
+        {
+          "filename": "kmod-usb-net-asix-ax88179-6.18.55-r1.apk",
+          "bytes": 10494
+        },
+        {
+          "filename": "kmod-usb-net-cdc-ether-6.18.55-r1.apk",
+          "bytes": 5385
+        },
+        {
+          "filename": "kmod-usb-net-cdc-mbim-6.18.55-r1.apk",
+          "bytes": 5306
+        },
+        {
+          "filename": "kmod-usb-net-cdc-ncm-6.18.55-r1.apk",
+          "bytes": 12358
+        },
+        {
+          "filename": "kmod-usb-net-huawei-cdc-ncm-6.18.55-r1.apk",
+          "bytes": 2845
+        },
+        {
+          "filename": "kmod-usb-net-ipheth-6.18.55-r1.apk",
+          "bytes": 5825
+        },
+        {
+          "filename": "kmod-usb-net-qmi-wwan-6.18.55-r1.apk",
+          "bytes": 12441
+        },
+        {
+          "filename": "kmod-usb-net-rndis-6.18.55-r1.apk",
+          "bytes": 5600
+        },
+        {
+          "filename": "kmod-usb-net-rtl8152-6.18.55-r1.apk",
+          "bytes": 48806
+        },
+        {
+          "filename": "kmod-usb-serial-6.18.55-r1.apk",
+          "bytes": 16686
+        },
+        {
+          "filename": "kmod-usb-serial-ch341-6.18.55-r1.apk",
+          "bytes": 6043
+        },
+        {
+          "filename": "kmod-usb-serial-cp210x-6.18.55-r1.apk",
+          "bytes": 9863
+        },
+        {
+          "filename": "kmod-usb-serial-ftdi-6.18.55-r1.apk",
+          "bytes": 17399
+        },
+        {
+          "filename": "kmod-usb-serial-option-6.18.55-r1.apk",
+          "bytes": 14050
+        },
+        {
+          "filename": "kmod-usb-serial-pl2303-6.18.55-r1.apk",
+          "bytes": 8127
+        },
+        {
+          "filename": "kmod-usb-serial-wwan-6.18.55-r1.apk",
+          "bytes": 4963
+        },
+        {
+          "filename": "kmod-usb-storage-6.18.55-r1.apk",
+          "bytes": 30661
+        },
+        {
+          "filename": "kmod-usb-storage-uas-6.18.55-r1.apk",
+          "bytes": 11029
+        },
+        {
+          "filename": "kmod-usb-wdm-6.18.55-r1.apk",
+          "bytes": 9455
+        },
+        {
+          "filename": "kmod-usb-xhci-hcd-6.18.55-r1.apk",
+          "bytes": 73714
+        },
+        {
+          "filename": "kmod-usb3-6.18.55-r1.apk",
+          "bytes": 9263
+        },
+        {
+          "filename": "kmod-usbip-6.18.55-r1.apk",
+          "bytes": 6296
+        },
+        {
+          "filename": "kmod-usbip-client-6.18.55-r1.apk",
+          "bytes": 15322
+        },
+        {
+          "filename": "kmod-usbip-server-6.18.55-r1.apk",
+          "bytes": 13626
+        },
+        {
+          "filename": "kmod-veth-6.18.55-r1.apk",
+          "bytes": 13695
+        },
+        {
+          "filename": "kmod-vxlan-6.18.55-r1.apk",
+          "bytes": 55486
+        },
+        {
+          "filename": "kmod-wireguard-6.18.55-r1.apk",
+          "bytes": 38485
+        },
+        {
+          "filename": "kmod-xfrm-interface-6.18.55-r1.apk",
+          "bytes": 9593
+        },
+        {
+          "filename": "kmod-zram-6.18.55-r1.apk",
+          "bytes": 20969
+        },
+        {
+          "filename": "libatomic1-14.4.0-r5.apk",
+          "bytes": 7936
+        },
+        {
+          "filename": "libc-1.2.6-r5.apk",
+          "bytes": 298833
+        },
+        {
+          "filename": "libgcc1-14.4.0-r5.apk",
+          "bytes": 50199
+        },
+        {
+          "filename": "libip4tc2-1.8.10-r3.apk",
+          "bytes": 11697
+        },
+        {
+          "filename": "libip6tc2-1.8.10-r3.apk",
+          "bytes": 11921
+        },
+        {
+          "filename": "libiptext-nft0-1.8.10-r3.apk",
+          "bytes": 3595
+        },
+        {
+          "filename": "libiptext0-1.8.10-r3.apk",
+          "bytes": 36389
+        },
+        {
+          "filename": "libiptext6-0-1.8.10-r3.apk",
+          "bytes": 4810
+        },
+        {
+          "filename": "libpthread-1.2.6-r5.apk",
+          "bytes": 767
+        },
+        {
+          "filename": "librt-1.2.6-r5.apk",
+          "bytes": 780
+        },
+        {
+          "filename": "libstdcpp6-14.4.0-r5.apk",
+          "bytes": 643200
+        },
+        {
+          "filename": "libxtables12-1.8.10-r3.apk",
+          "bytes": 23803
+        },
+        {
+          "filename": "mtd-29.apk",
+          "bytes": 11175
+        },
+        {
+          "filename": "nand-utils-2.3.1-r1.apk",
+          "bytes": 55611
+        },
+        {
+          "filename": "procd-ujail-2026.09.27~675942be-r1.apk",
+          "bytes": 86533
+        },
+        {
+          "filename": "qosify-2026.06.22~beeb87ec-r1.apk",
+          "bytes": 29610
+        },
+        {
+          "filename": "ubi-utils-2.3.1-r1.apk",
+          "bytes": 88938
+        },
+        {
+          "filename": "uboot-envtools-2026.07-r5.apk",
+          "bytes": 16063
+        },
+        {
+          "filename": "umbim-2025.10.04~2939b7d0-r1.apk",
+          "bytes": 15484
+        },
+        {
+          "filename": "uqmi-2025.07.30~7914da43-r2.apk",
+          "bytes": 59126
+        },
+        {
+          "filename": "xtables-legacy-1.8.10-r3.apk",
+          "bytes": 26031
+        },
+        {
+          "filename": "xtables-nft-1.8.10-r3.apk",
+          "bytes": 79261
+        }
+      ],
+      "index": true,
+      "package_count": 354
+    },
+    "luci": {
+      "packages": [
+        {
+          "filename": "liblucihttp-lua-2023.03.15~9b5b683f-r1.apk",
+          "bytes": 4016
+        },
+        {
+          "filename": "liblucihttp-ucode-2023.03.15~9b5b683f-r1.apk",
+          "bytes": 4527
+        },
+        {
+          "filename": "liblucihttp0-2023.03.15~9b5b683f-r1.apk",
+          "bytes": 8522
+        },
+        {
+          "filename": "luci-26.280.51432~86d1549.apk",
+          "bytes": 907
+        },
+        {
+          "filename": "luci-app-firewall-26.280.51432~86d1549.apk",
+          "bytes": 18864
+        },
+        {
+          "filename": "luci-app-package-manager-26.280.51432~86d1549.apk",
+          "bytes": 12461
+        },
+        {
+          "filename": "luci-app-samba4-26.280.51432~86d1549.apk",
+          "bytes": 3307
+        },
+        {
+          "filename": "luci-base-26.280.51432~86d1549.apk",
+          "bytes": 163468
+        },
+        {
+          "filename": "luci-compat-26.280.51432~86d1549.apk",
+          "bytes": 48359
+        },
+        {
+          "filename": "luci-i18n-base-zh-cn-26.280.51432~86d1549.apk",
+          "bytes": 73482
+        },
+        {
+          "filename": "luci-i18n-firewall-zh-cn-26.280.51432~86d1549.apk",
+          "bytes": 8642
+        },
+        {
+          "filename": "luci-i18n-package-manager-zh-cn-26.280.51432~86d1549.apk",
+          "bytes": 3547
+        },
+        {
+          "filename": "luci-i18n-samba4-zh-cn-26.280.51432~86d1549.apk",
+          "bytes": 2359
+        },
+        {
+          "filename": "luci-lib-base-26.280.51432~86d1549.apk",
+          "bytes": 10600
+        },
+        {
+          "filename": "luci-lib-ip-26.280.51432~86d1549.apk",
+          "bytes": 12644
+        },
+        {
+          "filename": "luci-lib-jsonc-26.280.51432~86d1549.apk",
+          "bytes": 5042
+        },
+        {
+          "filename": "luci-lib-nixio-26.280.51432~86d1549.apk",
+          "bytes": 33516
+        },
+        {
+          "filename": "luci-lib-uqr-26.280.51432~86d1549.apk",
+          "bytes": 5594
+        },
+        {
+          "filename": "luci-light-26.280.51432~86d1549.apk",
+          "bytes": 997
+        },
+        {
+          "filename": "luci-lua-runtime-26.280.51432~86d1549.apk",
+          "bytes": 31280
+        },
+        {
+          "filename": "luci-mod-admin-full-26.280.51432~86d1549.apk",
+          "bytes": 928
+        },
+        {
+          "filename": "luci-mod-network-26.280.51432~86d1549.apk",
+          "bytes": 88509
+        },
+        {
+          "filename": "luci-mod-status-26.280.51432~86d1549.apk",
+          "bytes": 46598
+        },
+        {
+          "filename": "luci-mod-system-26.280.51432~86d1549.apk",
+          "bytes": 23697
+        },
+        {
+          "filename": "luci-proto-ipv6-26.280.51432~86d1549.apk",
+          "bytes": 4382
+        },
+        {
+          "filename": "luci-proto-ppp-26.280.51432~86d1549.apk",
+          "bytes": 3419
+        },
+        {
+          "filename": "luci-theme-bootstrap-26.280.51432~86d1549.apk",
+          "bytes": 20780
+        },
+        {
+          "filename": "rpcd-mod-luci-20240305-r1.apk",
+          "bytes": 15639
+        },
+        {
+          "filename": "rpcd-mod-rrdns-20170710.apk",
+          "bytes": 4695
+        },
+        {
+          "filename": "ucode-mod-html-1.apk",
+          "bytes": 22802
+        },
+        {
+          "filename": "ucode-mod-lua-1.apk",
+          "bytes": 9670
+        }
+      ],
+      "index": true,
+      "package_count": 31
+    },
+    "packages": {
+      "packages": [
+        {
+          "filename": "attr-2.5.2-r3.apk",
+          "bytes": 13453
+        },
+        {
+          "filename": "batctl-default-2026.3-r1.apk",
+          "bytes": 47235
+        },
+        {
+          "filename": "cgi-io-2026.07.21~31cb3c89-r1.apk",
+          "bytes": 10269
+        },
+        {
+          "filename": "libattr-2.5.2-r3.apk",
+          "bytes": 7442
+        },
+        {
+          "filename": "libgnutls-3.8.10-r2.apk",
+          "bytes": 869403
+        },
+        {
+          "filename": "libtasn1-4.19.0-r2.apk",
+          "bytes": 32203
+        },
+        {
+          "filename": "libtirpc-1.3.7-r2.apk",
+          "bytes": 65983
+        },
+        {
+          "filename": "liburing-2.14-r1.apk",
+          "bytes": 10413
+        },
+        {
+          "filename": "libuv1-1.48.0-r1.apk",
+          "bytes": 75656
+        },
+        {
+          "filename": "libwebsockets-full-4.5.8-r1.apk",
+          "bytes": 281689
+        },
+        {
+          "filename": "openssh-sftp-server-10.5_p1-r1.apk",
+          "bytes": 61792
+        },
+        {
+          "filename": "samba4-libs-4.24.5-r2.apk",
+          "bytes": 8543476
+        },
+        {
+          "filename": "samba4-server-4.24.5-r2.apk",
+          "bytes": 73545
+        },
+        {
+          "filename": "ttyd-1.7.7-r2.apk",
+          "bytes": 417819
+        },
+        {
+          "filename": "wsdd2-2023.12.21~b676d8ac-r2.apk",
+          "bytes": 20454
+        }
+      ],
+      "index": true,
+      "package_count": 15
+    },
+    "base": {
+      "packages": [
+        {
+          "filename": "apk-mbedtls-3.0.5-r4.apk",
+          "bytes": 127284
+        },
+        {
+          "filename": "audio-support-2.apk",
+          "bytes": 1249
+        },
+        {
+          "filename": "busybox-1.38.0-r3.apk",
+          "bytes": 242230
+        },
+        {
+          "filename": "ca-bundle-20260816-r1.apk",
+          "bytes": 107479
+        },
+        {
+          "filename": "chat-2.5.3-r2.apk",
+          "bytes": 10553
+        },
+        {
+          "filename": "dnsmasq-full-2.93-r4.apk",
+          "bytes": 215365
+        },
+        {
+          "filename": "firewall4-2025.03.17~b6e51575-r2.apk",
+          "bytes": 31096
+        },
+        {
+          "filename": "getrandom-2025.10.30~6f78fa49-r1.apk",
+          "bytes": 2261
+        },
+        {
+          "filename": "hostapd-common-2026.08.07~831364bf-r4.apk",
+          "bytes": 1866
+        },
+        {
+          "filename": "input-support-2.apk",
+          "bytes": 1134
+        },
+        {
+          "filename": "ip-full-6.18.0-r2.apk",
+          "bytes": 239757
+        },
+        {
+          "filename": "iw-6.17-r1.apk",
+          "bytes": 57175
+        },
+        {
+          "filename": "jansson4-2.15.0-r1.apk",
+          "bytes": 49251
+        },
+        {
+          "filename": "jshn-2026.07.21~e7608b69-r1.apk",
+          "bytes": 7578
+        },
+        {
+          "filename": "jsonfilter-2026.03.16~b9034210-r1.apk",
+          "bytes": 11132
+        },
+        {
+          "filename": "libblobmsg-json20260721-2026.07.21~e7608b69-r1.apk",
+          "bytes": 4804
+        },
+        {
+          "filename": "libbpf1-1.7.0-r1.apk",
+          "bytes": 170288
+        },
+        {
+          "filename": "libcap-2.69-r1.apk",
+          "bytes": 16271
+        },
+        {
+          "filename": "libelf1-0.196-r1.apk",
+          "bytes": 42631
+        },
+        {
+          "filename": "libgmp10-6.3.0-r2.apk",
+          "bytes": 222140
+        },
+        {
+          "filename": "libiwinfo-data-2026.05.26~66bdd1a0-r1.apk",
+          "bytes": 3931
+        },
+        {
+          "filename": "libiwinfo20230701-2026.05.26~66bdd1a0-r1.apk",
+          "bytes": 29851
+        },
+        {
+          "filename": "libjson-c5-0.18-r1.apk",
+          "bytes": 32968
+        },
+        {
+          "filename": "libjson-script20260721-2026.07.21~e7608b69-r1.apk",
+          "bytes": 5981
+        },
+        {
+          "filename": "liblua5.1.5-5.1.5-r11.apk",
+          "bytes": 75860
+        },
+        {
+          "filename": "libmbedtls21-3.6.7-r1.apk",
+          "bytes": 342656
+        },
+        {
+          "filename": "libmnl0-1.0.5-r2.apk",
+          "bytes": 8329
+        },
+        {
+          "filename": "libncurses6-6.6.20260801-r2.apk",
+          "bytes": 180638
+        },
+        {
+          "filename": "libnetfilter-conntrack3-1.1.0-r1.apk",
+          "bytes": 40154
+        },
+        {
+          "filename": "libnettle8-3.10.2-r1.apk",
+          "bytes": 356317
+        },
+        {
+          "filename": "libnfnetlink0-1.0.2-r1.apk",
+          "bytes": 11201
+        },
+        {
+          "filename": "libnftnl11-1.3.1-r1.apk",
+          "bytes": 64278
+        },
+        {
+          "filename": "libnl-tiny1-2025.12.02~40493a65-r1.apk",
+          "bytes": 17126
+        },
+        {
+          "filename": "libopenssl3-3.5.9-r1.apk",
+          "bytes": 2022139
+        },
+        {
+          "filename": "libpcap1-1.10.7-r1.apk",
+          "bytes": 104670
+        },
+        {
+          "filename": "libpopt0-1.19-r1.apk",
+          "bytes": 20373
+        },
+        {
+          "filename": "libreadline8-8.3-r1.apk",
+          "bytes": 148033
+        },
+        {
+          "filename": "libubox20260721-2026.07.21~e7608b69-r1.apk",
+          "bytes": 33486
+        },
+        {
+          "filename": "libubus-lua-2026.09.25~414c60a2-r1.apk",
+          "bytes": 7902
+        },
+        {
+          "filename": "libubus20260925-2026.09.25~414c60a2-r1.apk",
+          "bytes": 13200
+        },
+        {
+          "filename": "libuci20250120-2025.12.02~66127cd7-r1.apk",
+          "bytes": 19680
+        },
+        {
+          "filename": "libuclient20201210-2026.06.07~daad21fa-r1.apk",
+          "bytes": 12473
+        },
+        {
+          "filename": "libucode20230711-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 81507
+        },
+        {
+          "filename": "libudebug-2026.09.25~6726e98a.apk",
+          "bytes": 5087
+        },
+        {
+          "filename": "libustream-mbedtls20201210-2026.03.01~99f1c0db-r1.apk",
+          "bytes": 6665
+        },
+        {
+          "filename": "libuuid1-2.42.2-r1.apk",
+          "bytes": 14861
+        },
+        {
+          "filename": "logd-2025.10.30~6f78fa49-r1.apk",
+          "bytes": 12961
+        },
+        {
+          "filename": "lua-5.1.5-r11.apk",
+          "bytes": 5712
+        },
+        {
+          "filename": "luci-app-tyfza1-pon-0.8.4_beta.apk",
+          "bytes": 27480
+        },
+        {
+          "filename": "luci-i18n-argon-config-zh-cn-3.0.0-r20261016.apk",
+          "bytes": 3264
+        },
+        {
+          "filename": "luci-theme-argon-3.0.0-r20261016.apk",
+          "bytes": 285210
+        },
+        {
+          "filename": "netifd-2026.09.11~06d06c86-r1.apk",
+          "bytes": 128038
+        },
+        {
+          "filename": "nftables-json-1.1.6-r4.apk",
+          "bytes": 326197
+        },
+        {
+          "filename": "odhcp6c-2026.06.27~10a52220-r3.apk",
+          "bytes": 41480
+        },
+        {
+          "filename": "odhcpd-ipv6only-2026.06.28~68f38269-r2.apk",
+          "bytes": 56702
+        },
+        {
+          "filename": "openwrt-keyring-2025.12.10~f0670054-r1.apk",
+          "bytes": 1105
+        },
+        {
+          "filename": "ppp-2.5.3-r2.apk",
+          "bytes": 146117
+        },
+        {
+          "filename": "ppp-mod-pppoe-2.5.3-r2.apk",
+          "bytes": 13357
+        },
+        {
+          "filename": "procd-2026.09.27~675942be-r1.apk",
+          "bytes": 64364
+        },
+        {
+          "filename": "procd-seccomp-2026.09.27~675942be-r1.apk",
+          "bytes": 2122
+        },
+        {
+          "filename": "r8152-firmware-20260910-r2.apk",
+          "bytes": 11023
+        },
+        {
+          "filename": "rpcd-2026.10.04~d99f703e-r1.apk",
+          "bytes": 27788
+        },
+        {
+          "filename": "rpcd-mod-file-2026.10.04~d99f703e-r1.apk",
+          "bytes": 9244
+        },
+        {
+          "filename": "rpcd-mod-iwinfo-2026.10.04~d99f703e-r1.apk",
+          "bytes": 9481
+        },
+        {
+          "filename": "rpcd-mod-ucode-2026.10.04~d99f703e-r1.apk",
+          "bytes": 8850
+        },
+        {
+          "filename": "tc-tiny-6.18.0-r2.apk",
+          "bytes": 171110
+        },
+        {
+          "filename": "tcpdump-4.99.7-r1.apk",
+          "bytes": 364067
+        },
+        {
+          "filename": "terminfo-6.6.20260801-r2.apk",
+          "bytes": 9545
+        },
+        {
+          "filename": "tyfza1-pon-control-0.8.4_beta.apk",
+          "bytes": 240476
+        },
+        {
+          "filename": "tyfza1-storage-1-r2.apk",
+          "bytes": 6158
+        },
+        {
+          "filename": "ubox-2025.10.30~6f78fa49-r1.apk",
+          "bytes": 19263
+        },
+        {
+          "filename": "ubus-2026.09.25~414c60a2-r1.apk",
+          "bytes": 7049
+        },
+        {
+          "filename": "ubusd-2026.09.25~414c60a2-r1.apk",
+          "bytes": 14894
+        },
+        {
+          "filename": "uci-2025.12.02~66127cd7-r1.apk",
+          "bytes": 7762
+        },
+        {
+          "filename": "uclient-fetch-2026.06.07~daad21fa-r1.apk",
+          "bytes": 9238
+        },
+        {
+          "filename": "ucode-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 7517
+        },
+        {
+          "filename": "ucode-mod-digest-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 17455
+        },
+        {
+          "filename": "ucode-mod-fs-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 12865
+        },
+        {
+          "filename": "ucode-mod-log-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 4898
+        },
+        {
+          "filename": "ucode-mod-math-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 4944
+        },
+        {
+          "filename": "ucode-mod-nl80211-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 22348
+        },
+        {
+          "filename": "ucode-mod-rtnl-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 25968
+        },
+        {
+          "filename": "ucode-mod-ubus-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 18808
+        },
+        {
+          "filename": "ucode-mod-uci-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 8751
+        },
+        {
+          "filename": "ucode-mod-uloop-2026.07.09~b885dd0f-r1.apk",
+          "bytes": 10071
+        },
+        {
+          "filename": "uhttpd-2026.08.24~373145f7-r1.apk",
+          "bytes": 32509
+        },
+        {
+          "filename": "uhttpd-mod-ubus-2026.08.24~373145f7-r1.apk",
+          "bytes": 9251
+        },
+        {
+          "filename": "urandom-seed-3.apk",
+          "bytes": 1540
+        },
+        {
+          "filename": "urngd-2025.10.03~f17e33d9-r1.apk",
+          "bytes": 8487
+        },
+        {
+          "filename": "usign-2025.10.03~c4c72b1b-r1.apk",
+          "bytes": 11049
+        },
+        {
+          "filename": "wifi-scripts-1.0-r2.apk",
+          "bytes": 72324
+        },
+        {
+          "filename": "wireless-regdb-2026.09.03-r1.apk",
+          "bytes": 4555
+        },
+        {
+          "filename": "wpad-mbedtls-2026.08.07~831364bf-r4.apk",
+          "bytes": 948682
+        },
+        {
+          "filename": "wwan-2019.04.29-r7.apk",
+          "bytes": 22422
+        },
+        {
+          "filename": "zlib-2.3.3-r2.apk",
+          "bytes": 61677
+        }
+      ],
+      "index": true,
+      "package_count": 95
+    }
+  },
+  "index_signature_validation": "not performed by inventory",
+  "device_installation": "not tested",
+  "inventory_run": 50831695480,
+  "note": "APK filenames from actual baseline artifact, not a user-selectable plugin list; signature and installation verification pending."
+}
