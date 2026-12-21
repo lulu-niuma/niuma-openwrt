@@ -1,0 +1,55 @@
+name: Check firmware upstream updates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Compare pinned firmware sources with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/lulu-niuma/niuma-ponwrt.git "$RUNNER_TEMP/niuma-ponwrt"
+          feeds="$RUNNER_TEMP/niuma-ponwrt/configs/feeds.conf"
+          lock="$RUNNER_TEMP/niuma-ponwrt/port/sources.lock.json"
+          body="$RUNNER_TEMP/upstream-updates.md"
+          : > "$body"
+          echo '## Detected upstream changes' >> "$body"
+          check_repo() {
+            label="$1"; repo="$2"; pinned="$3"
+            branch=$(gh api "repos/$repo" --jq .default_branch)
+            latest=$(gh api "repos/$repo/commits/$branch" --jq .sha)
+            if [ "$pinned" != "$latest" ]; then
+              printf '\n- **%s** (`%s`): pinned `%s`, upstream `%s`\n' "$label" "$repo" "$pinned" "$latest" >> "$body"
+            fi
+          }
+          for feed in passwall_luci passwall_packages; do
+            url=$(awk -v name="$feed" '$2 == name {print $3}' "$feeds")
+            test -n "$url"
+            pinned="${url##*^}"
+            remote="${url%%^*}"
+            repo="${remote#https://github.com/}"
+            repo="${repo%.git}"
+            check_repo "$feed" "$repo" "$pinned"
+          done
+          openwrt_pin=$(jq -r '.openwrt.commit' "$lock")
+          check_repo "OpenWrt source" "openwrt/openwrt" "$openwrt_pin"
+          if [ "$(wc -l < "$body")" -gt 1 ]; then
+            title='Upstream firmware updates available'
+            existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+            if [ -n "$existing" ]; then
+              echo "An upstream-update issue is already open: #$existing"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
+            fi
+          else
+            echo 'Pinned upstream commits are current.'
+          fi
