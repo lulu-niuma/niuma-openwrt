@@ -10,6 +10,7 @@
 main{max-width:1000px;margin:auto;padding:32px 18px 64px}.hero{padding:24px 0 28px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:13px}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:720px;margin:12px 0 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);font-size:12px;margin:8px 6px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.card{min-width:0;overflow-wrap:anywhere;background:linear-gradient(180deg,#142237,var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 32px #0003}.card h2{font-size:22px;margin:0 0 8px}.muted{color:var(--muted)}.status{display:inline-block;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;background:#173d35;color:var(--accent)}.status.pending{background:#3b2f17;color:var(--warn)}
 label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}input{accent-color:#6ee7b7;width:17px;height:17px}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#06241b;border:0;border-radius:10px;padding:11px 15px;font-weight:800;text-decoration:none;cursor:pointer;margin-top:12px}button.secondary,.button.secondary{background:#243a55;color:var(--text);border:1px solid #38516f}.actions{display:flex;gap:10px;flex-wrap:wrap}.section{margin-top:24px}.section h2{font-size:23px}.notice{border-left:3px solid var(--warn);padding:10px 14px;background:#30271655;border-radius:0 10px 10px 0;color:#f7dfaa}.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#07101d;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-wrap:anywhere}.small{font-size:13px}.footer{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;color:var(--muted);font-size:13px}a{color:var(--blue)}.inventory-search{width:100%;min-width:0;max-width:100%;height:auto;padding:10px;background:#07101d;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit}.inventory-results{max-height:320px;overflow:auto;padding:0;margin:10px 0;list-style:none}.inventory-results li{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}@media(max-width:480px){main{padding:22px 14px 48px}.checks{grid-template-columns:1fr}.card{padding:16px}}
+#pilot-account[hidden],#pilot-account [hidden]{display:none!important}
 </style>
 </head>
 <body><main>
@@ -19,6 +20,13 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <p>统一管理设备、插件与编译任务。先从 x86/64 和 TYFZA1 开始，后续逐步接入更多 OpenWrt 设备。</p>
 <span class="tag">公开源码</span><span class="tag">GitHub Actions 标准 Runner</span><span class="tag">管理员手动触发</span>
 </header>
+<section class="card" id="pilot-account" hidden>
+<h2>用户登录</h2>
+<p id="pilot-account-status" role="status" class="muted">正在核对登录状态</p>
+<div class="actions"><a class="button" id="pilot-login" href="/api/login" hidden>GitHub 登录</a><button type="button" class="secondary" id="pilot-logout" hidden>退出登录</button></div>
+<p class="small muted">普通用户每天计划 2 次新编译；当前仅登录试点，编译提交暂未开放。</p>
+<div id="pilot-history" hidden><h3>我的编译记录</h3><button type="button" class="secondary" id="pilot-history-refresh">刷新记录</button><p class="small muted" id="pilot-history-status" role="status"></p><ul id="pilot-history-list" class="inventory-results"></ul><p class="small muted">已提交仅表示 GitHub 已接收任务。请在对应运行页面查看实际编译结果及可下载产物。</p></div>
+</section>
 <div class="grid">
 <section class="card">
 <h2>x86 / 64 软路由</h2><p class="muted">官方 OpenWrt 25.12.6 ImageBuilder。适用于通用 x86/64 测试设备，不适用于 TYFZA1。</p>
@@ -178,4 +186,4 @@ async function loadInventory(){
 }
 inventoryFilter.addEventListener('input',renderInventory);
 loadInventory();
-</script></body></html>
+</script><script src="./prototype/pilot-ui.js" defer></script></body></html>

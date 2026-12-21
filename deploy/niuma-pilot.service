@@ -1,0 +1,35 @@
+[Unit]
+Description=NiuMa OpenWrt login-only pilot (build submission disabled)
+After=network.target
+
+[Service]
+Type=exec
+User=niuma-pilot
+Group=niuma-pilot
+WorkingDirectory=/opt/niuma-openwrt/prototype
+EnvironmentFile=/etc/niuma-pilot/pilot.env
+# Preflight prints error codes only, never configured values.
+ExecStartPre=/opt/niuma-openwrt/.venv/bin/python deploy_preflight.py
+# Single worker for the pilot: SQLite state, first-init safety.
+ExecStart=/opt/niuma-openwrt/.venv/bin/gunicorn --workers 1 --bind unix:/run/niuma-pilot/pilot.sock --umask 0007 --timeout 30 --access-logfile - --error-logfile - "pilot_app:create_app()"
+RuntimeDirectory=niuma-pilot
+RuntimeDirectoryMode=0750
+StateDirectory=niuma-pilot/state
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/niuma-pilot/state /run/niuma-pilot
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

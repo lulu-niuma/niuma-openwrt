@@ -60,6 +60,41 @@ class Admission:
             db.commit()
             return "reserved"
 
+    def quota(self, principal, role, now):
+        """Read the current Beijing-day quota without admitting a request."""
+        if not principal or role not in self.access["planned_roles"] or now.utcoffset() is None:
+            raise ValueError("Invalid trusted quota inputs")
+        limit = self.access["planned_roles"][role]["daily_new_build_requests"]
+        day = now.astimezone(ZoneInfo(self.access["proposed_quota_day_timezone"])).date().isoformat()
+        with closing(sqlite3.connect(self.path, timeout=10)) as db:
+            used = db.execute("SELECT COUNT(*) FROM requests WHERE principal=? AND day=? AND state != 'rejected'",
+                              (principal, day)).fetchone()[0]
+        return {"day": day, "timezone": self.access["proposed_quota_day_timezone"],
+                "limit": limit, "used": used,
+                "remaining": None if limit is None else max(0, limit-used)}
+
+    def recent_requests(self, principal):
+        """Read only this principal's latest 50 ledger entries."""
+        if not principal:
+            raise ValueError("Missing trusted principal")
+        with closing(sqlite3.connect(self.path, timeout=10)) as db:
+            rows = db.execute(
+                "SELECT request_id,day,state,run_id FROM requests WHERE principal=? ORDER BY rowid DESC LIMIT 50",
+                (principal,)).fetchall()
+        return [{"request_id": rid, "day": day, "state": state,
+                 "run_id": str(run_id) if state == "submitted" and type(run_id) is int and run_id > 0 else None}
+                for rid, day, state, run_id in rows]
+
+    def request_state(self, principal, request_id):
+        """Read one ledger entry's state for idempotent-replay reporting."""
+        with closing(sqlite3.connect(self.path, timeout=10)) as db:
+            row = db.execute("SELECT state,run_id FROM requests WHERE principal=? AND request_id=?",
+                             (principal, request_id)).fetchone()
+        if row is None:
+            return None
+        return {"state": row[0],
+                "run_id": row[1] if row[0] == "submitted" and type(row[1]) is int and row[1] > 0 else None}
+
     def claim_dispatch(self, principal, request_id, fingerprint):
         """Atomically grant one dispatch attempt; unknown outcomes stay reserved.
 

@@ -42,11 +42,18 @@ class Dispatcher:
         self.device=device
         self.transport=transport or (lambda ref, inputs, token: github_dispatch(ref, inputs, token, device=device))
 
+    def ready(self):
+        """True only when enabled with a credential and protected tag ref.
+
+        Checked before admission so an unready dispatcher never consumes
+        quota or an idempotency key for a request it cannot submit.
+        """
+        return bool(self.enabled and self.token and isinstance(self.ref,str)
+                    and re.fullmatch(r"refs/tags/niuma-build-[A-Za-z0-9._-]+",self.ref))
+
     def dispatch(self, principal, request_id, payload):
-        if not self.enabled:
+        if not self.ready():
             return {"state":"disabled"}
-        if not self.token or not isinstance(self.ref,str) or not re.fullmatch(r"refs/tags/niuma-build-[A-Za-z0-9._-]+",self.ref):
-            raise ValueError("Server-owned build credentials and protected tag required")
         if not isinstance(payload,dict) or set(payload)!={"device","profile","extra_packages"} or payload.get("device") != self.device:
             raise ValueError("Request does not match server-owned device workflow binding")
         build=normalize(**payload,workflow_commit=self.workflow_commit,

@@ -58,6 +58,10 @@ class Application:
         now=int(self.clock())
         session=cookie_value(env,SESSION)
         try:
+            if method=="GET" and path=="/api/health":
+                if env.get("QUERY_STRING"):
+                    return reply("400 Bad Request",{"error":"invalid-request"})
+                return reply("200 OK",{"status":"ok"})
             if method=="GET" and path=="/api/login":
                 result=self.login.start(now)
                 return reply("303 See Other",extra=[("Location",result["url"]),cookie(STATE,result["browser_cookie"],600)])
@@ -71,6 +75,18 @@ class Application:
             if method=="GET" and path=="/api/me":
                 identity=self.login.identity(session,now)
                 return reply("200 OK",{"authenticated":bool(identity),"role":identity[1] if identity else None})
+            if method=="GET" and path=="/api/quota":
+                result=self.service.quota(session,now=datetime.fromtimestamp(now,timezone.utc))
+                if result is None:
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                return reply("200 OK",result)
+            if method=="GET" and path=="/api/builds":
+                if env.get("QUERY_STRING"):
+                    return reply("400 Bad Request",{"error":"invalid-request"})
+                result=self.service.recent_requests(session,now=datetime.fromtimestamp(now,timezone.utc))
+                if result is None:
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                return reply("200 OK",result)
             if method=="POST" and path in ("/api/logout","/api/builds"):
                 if env.get("HTTP_ORIGIN")!=self.origin or env.get("HTTP_SEC_FETCH_SITE") not in (None,"same-origin"):
                     return reply("403 Forbidden",{"error":"invalid-origin"})
@@ -95,7 +111,9 @@ class Application:
                 status={"submitted":"202 Accepted","duplicate":"200 OK","conflict":"409 Conflict",
                         "quota-exceeded":"429 Too Many Requests","denied":"403 Forbidden",
                         "unauthenticated":"401 Unauthorized","disabled":"503 Service Unavailable",
-                        "device-disabled":"503 Service Unavailable","uncertain":"202 Accepted"}.get(state,"409 Conflict")
+                        "device-disabled":"503 Service Unavailable","uncertain":"202 Accepted",
+                        "not-claimed":"202 Accepted","rejected":"503 Service Unavailable",
+                        "cache":"200 OK"}.get(state,"409 Conflict")
                 return reply(status,result)
             return reply("404 Not Found",{"error":"not-found"})
         except (ValueError,TypeError,KeyError):
