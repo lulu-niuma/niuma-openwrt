@@ -88,7 +88,7 @@ class PublicGateMatrixTests(unittest.TestCase):
             admission, device=DEVICE,
             ref="refs/tags/niuma-build-fixture" if ready else "main",
             workflow_commit="a" * 40, package_lock_sha256="b" * 64,
-            token="fixture", enabled=True, transport=transport)
+            token="fixture", enabled=True, transport=transport, lock_verifier=lambda *args: True)
         return BuildService(LoginFixture(), admission, {DEVICE: dispatcher},
                             enabled=enabled, admin_only=admin_only)
 

@@ -10,6 +10,10 @@ on:
         description: Exact 40-character commit SHA of that run
         required: true
         type: string
+      expected_workflow_commit:
+        description: Exact approved workflow commit for managed dispatch; mandatory on niuma-build tags
+        type: string
+        default: ''
       variant:
         description: Controlled test selection; all board-critical components remain mandatory
         required: true
@@ -36,8 +40,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.source_run }}
           SOURCE_COMMIT: ${{ inputs.source_commit }}
+          EXPECTED_WORKFLOW_COMMIT: ${{ inputs.expected_workflow_commit }}
         run: |
           set -euo pipefail
+          # Ref/commit guard runs before access to the internal draft asset.
+          if [[ "$GITHUB_REF" == refs/tags/niuma-build-* || -n "$EXPECTED_WORKFLOW_COMMIT" ]]; then
+            [[ "$GITHUB_REF" == refs/tags/niuma-build-* ]]
+            [[ "$EXPECTED_WORKFLOW_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+            test "$GITHUB_SHA" = "$EXPECTED_WORKFLOW_COMMIT"
+          fi
           test "$SOURCE_RUN" = 50834093692
           test "$SOURCE_COMMIT" = e5c239339401db0de052757d65fccc63f0744dc7
           repo=lulu-niuma/niuma-openwrt

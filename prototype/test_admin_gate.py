@@ -41,7 +41,7 @@ class AdminGateTests(unittest.TestCase):
         self.dispatcher = Dispatcher(
             self.admission, device=DEVICE, ref="refs/tags/niuma-build-fixture",
             workflow_commit="a" * 40, package_lock_sha256="b" * 64,
-            token="fixture", enabled=True, transport=transport)
+            token="fixture", enabled=True, transport=transport, lock_verifier=lambda *args: True)
         self.routes = {DEVICE: self.dispatcher}
         self.payload = dict(device=DEVICE, profile="custom",
                             extra_packages=["curl"])

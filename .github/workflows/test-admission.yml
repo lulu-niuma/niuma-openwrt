@@ -2,10 +2,10 @@ name: Test offline build quota admission
 on:
   push:
     branches: [main]
-    paths: ['prototype/**', 'deploy/**', 'catalog/devices.json', 'catalog/plugins.json', 'catalog/builds.json', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
+    paths: ['prototype/**', 'deploy/**', 'catalog/devices.json', 'catalog/plugins.json', 'catalog/builds.json', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml', '.github/workflows/repack-tyfza1.yml']
   pull_request:
     branches: [main]
-    paths: ['prototype/**', 'deploy/**', 'catalog/devices.json', 'catalog/plugins.json', 'catalog/builds.json', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
+    paths: ['prototype/**', 'deploy/**', 'catalog/devices.json', 'catalog/plugins.json', 'catalog/builds.json', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml', '.github/workflows/repack-tyfza1.yml']
   workflow_dispatch:
 permissions:
   contents: read

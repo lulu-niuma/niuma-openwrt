@@ -15,7 +15,7 @@ WORKFLOWS = {DEVICE:"build-x86.yml", TYFZA1_DEVICE:"repack-tyfza1.yml"}
 
 def github_dispatch(ref, inputs, token, *, device=DEVICE):
     endpoint = "https://api.github.com/repos/"+REPO+"/actions/workflows/"+WORKFLOWS[device]+"/dispatches"
-    body = json.dumps({"ref":ref,"inputs":inputs}).encode("utf-8")
+    body = json.dumps({"ref":ref,"inputs":inputs,"return_run_details":True}).encode("utf-8")
     req = urllib.request.Request(endpoint,data=body,method="POST",headers={
         "Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
         "Content-Type":"application/json","X-GitHub-Api-Version":"2026-03-10",
@@ -30,26 +30,39 @@ def github_dispatch(ref, inputs, token, *, device=DEVICE):
 
 class Dispatcher:
     def __init__(self, admission, *, ref, workflow_commit, package_lock_sha256,
-                 token, enabled=False, transport=None, device=DEVICE):
+                 token, enabled=False, transport=None, device=DEVICE, lock_verifier=None):
         self.admission=admission
         self.ref=ref
         self.workflow_commit=workflow_commit
         self.package_lock_sha256=package_lock_sha256
         self.token=token
         self.enabled=enabled
+        self.lock_verifier=lock_verifier
+        self.simulated_transport=transport is not None
         if device not in WORKFLOWS:
             raise ValueError("Unsupported dispatch device")
         self.device=device
         self.transport=transport or (lambda ref, inputs, token: github_dispatch(ref, inputs, token, device=device))
 
     def ready(self):
-        """True only when enabled with a credential and protected tag ref.
-
-        Checked before admission so an unready dispatcher never consumes
-        quota or an idempotency key for a request it cannot submit.
-        """
-        return bool(self.enabled and self.token and isinstance(self.ref,str)
-                    and re.fullmatch(r"refs/tags/niuma-build-[A-Za-z0-9._-]+",self.ref))
+        """Check trusted live lock evidence, not merely a tag name/hash shape."""
+        if not (self.enabled and self.token and isinstance(self.ref,str)
+                and re.fullmatch(r"refs/tags/niuma-build-[A-Za-z0-9._-]+",self.ref)
+                and isinstance(self.workflow_commit,str)
+                and re.fullmatch(r"[a-f0-9]{40}",self.workflow_commit)
+                and isinstance(self.package_lock_sha256,str)
+                and re.fullmatch(r"[a-f0-9]{64}",self.package_lock_sha256)
+                and callable(self.lock_verifier)):
+            return False
+        # x86 remote feeds are still mutable. Only injected test transports
+        # can exercise that route until an immutable package source exists.
+        if not self.simulated_transport and self.device != TYFZA1_DEVICE:
+            return False
+        try:
+            return self.lock_verifier(self.device,self.ref,self.workflow_commit,
+                                      self.package_lock_sha256) is True
+        except Exception:
+            return False
 
     def dispatch(self, principal, request_id, payload):
         if not self.ready():
@@ -63,7 +76,10 @@ class Dispatcher:
         # No automatic retry, including 4xx, 5xx, timeout or malformed responses.
         # A trusted operator must reconcile uncertainty independently.
         try:
-            response=self.transport(self.ref,build["workflow_inputs"],self.token)
+            inputs=dict(build["workflow_inputs"])
+            if self.device==TYFZA1_DEVICE:
+                inputs["expected_workflow_commit"]=self.workflow_commit
+            response=self.transport(self.ref,inputs,self.token)
             run_id=response["workflow_run_id"]
             if type(run_id) is not int or run_id<=0 or run_id>2**63-1:
                 return {"state":"uncertain"}
