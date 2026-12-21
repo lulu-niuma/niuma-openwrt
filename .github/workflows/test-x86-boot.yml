@@ -1,0 +1,83 @@
+name: Boot-test existing x86 firmware
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-x86-boot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Download verified existing custom image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/50817756902" | jq -e '.head_sha == "984cc603634e2646202e17c653bafd1acfe9a66d" and .conclusion == "success"'
+          gh run download 50817756902 --repo "$GITHUB_REPOSITORY" --name x86-64-test-firmware --dir image
+          cd image
+          sha256sum -c SHA256SUMS
+          gzip -dc openwrt-25.12.6-x86-64-generic-ext4-combined.img.gz > disk.img
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 python3-pexpect
+      - name: Boot fresh BIOS image and verify installed services
+        run: |
+          mkdir -p reports
+          /usr/bin/python3 - <<'PY'
+          import pexpect, pathlib, time, http.client
+          with open("reports/serial.log", "w", encoding="utf-8") as log:
+              guest = pexpect.spawn("qemu-system-x86_64", [
+                  "-accel", "tcg", "-m", "512", "-smp", "2",
+                  "-drive", "file=image/disk.img,format=raw,if=virtio",
+                  "-snapshot", "-display", "none", "-serial", "stdio",
+                  "-monitor", "none", "-no-reboot",
+                  "-nic", "user,model=e1000,restrict=on,net=192.168.1.0/24,host=192.168.1.254,hostfwd=tcp:127.0.0.1:18080-192.168.1.1:80"
+              ], encoding="utf-8", codec_errors="replace", timeout=180)
+              guest.logfile_read = log
+              try:
+                  prompt = r"root@[^:\r\n]+:[^\r\n]*# "
+                  idx = guest.expect([r"Please press Enter to activate this console", prompt, pexpect.EOF, pexpect.TIMEOUT])
+                  if idx == 0:
+                      guest.sendline("")
+                      guest.expect(prompt, timeout=60)
+                  elif idx != 1:
+                      raise RuntimeError("OpenWrt serial shell did not start")
+                  guest.sendline("ubus call system board; ok=1; for p in luci luci-i18n-base-zh-cn htop iperf3 curl luci-app-ddns; do apk info -e \"$p\" || ok=0; done; if [ \"$ok\" = 1 ] && command -v htop && command -v iperf3 && command -v curl; then printf '\\nNIUMA_%s\\n' PACKAGES_OK; else printf '\\nNIUMA_%s\\n' PACKAGES_FAIL; fi")
+                  idx = guest.expect([r"\r?\nNIUMA_PACKAGES_OK\r?\n", r"\r?\nNIUMA_PACKAGES_FAIL\r?\n"], timeout=60)
+                  if idx != 0:
+                      raise RuntimeError("Missing requested packages in running guest")
+                  # Default LAN IP is only reachable through a loopback-only forwarding port.
+                  for attempt in range(30):
+                      try:
+                          conn = http.client.HTTPConnection("127.0.0.1", 18080, timeout=3)
+                          conn.request("GET", "/cgi-bin/luci/")
+                          resp = conn.getresponse()
+                          body = resp.read(200000).lower()
+                          location = resp.getheader("Location", "").lower()
+                          status = resp.status
+                          conn.close()
+                          if (status == 200 and b"luci" in body) or (status in (301,302,303,307,308) and ("luci" in location or location.startswith("https://"))):
+                              pathlib.Path("reports/result.txt").write_text(f"BIOS ext4 boot passed; package checks passed; LuCI HTTP {status}\n")
+                              print("BIOS ext4 boot passed; package checks passed; LuCI HTTP", status)
+                              break
+                      except (OSError, http.client.HTTPException):
+                          pass
+                      time.sleep(2)
+                  else:
+                      raise RuntimeError("LuCI did not respond on guest LAN")
+              finally:
+                  guest.close(force=True)
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: x86-boot-report
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 7
