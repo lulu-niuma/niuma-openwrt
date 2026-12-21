@@ -6,7 +6,7 @@ as build credentials. All network uncertainty is retained for reconciliation.
 """
 import json
 import urllib.request
-from build_request import normalize
+from build_request import normalize, DEVICE
 from github_login import NoRedirect
 
 REPO = "lulu-niuma/niuma-openwrt"
@@ -42,6 +42,8 @@ class Dispatcher:
             return {"state":"disabled"}
         if not self.token or not isinstance(self.ref,str) or not self.ref.startswith("refs/tags/niuma-build-"):
             raise ValueError("Server-owned build credentials and protected tag required")
+        if payload.get("device") != DEVICE:
+            raise ValueError("Only x86 dispatch is wired; TYFZA1 requires its own protected workflow binding")
         build=normalize(**payload,workflow_commit=self.workflow_commit,
                         package_lock_sha256=self.package_lock_sha256)
         if not self.admission.claim_dispatch(principal,request_id,build["fingerprint"]):
