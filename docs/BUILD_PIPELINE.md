@@ -24,3 +24,8 @@ PassWall 前端及核心仓库均固定到 commit：
 - 不修改 U-Boot、PON 光口校准、原厂身份或射频校准。
 - 公开仓库不接收匿名编译任务，不在静态网页保存访问令牌。
 - 任何插件标记为 build-verified 仅代表编译/manifest 验证，不代表真机运行验证。
+
+## 上游更新监控（2026-12-21）
+- PassWall LuCI 与 PassWall packages 两个固定 commit 均与其上游默认分支最新提交一致。
+- OpenWrt 主仓已有新提交，当前固件仍固定在 79bc56cb7483bc716da07c369530b792631904b4；更新审查单见 https://github.com/lulu-niuma/niuma-openwrt/issues/1 。
+- 发现更新只通知，不自动改源码锁定、不自动合并。先在独立分支跑完整 TYFZA1 回归，再决定是否升级。
