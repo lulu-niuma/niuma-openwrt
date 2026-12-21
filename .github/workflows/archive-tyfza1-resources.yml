@@ -1,0 +1,114 @@
+name: Audit and archive TYFZA1 build resources
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: archive-tyfza1-50834093692
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download and verify exact source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=lulu-niuma/niuma-ponwrt
+          gh api "repos/$repo/actions/runs/50834093692" | jq -e '.head_sha=="e5c239339401db0de052757d65fccc63f0744dc7" and .conclusion=="success"'
+          gh api "repos/$repo/actions/artifacts/17463915612" | jq -e '.name=="tyfza1-imagebuilder-test" and .expired==false and .workflow_run.id==50834093692 and .digest=="sha256:51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac"'
+          gh api "repos/$repo/actions/artifacts/17463915612/zip" > tyfza1-imagebuilder.zip
+          echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | sha256sum -c -
+      - name: Inspect archive and rootfs without executing builder
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools zstd
+          mkdir exported reports
+          python3 - <<'PY'
+          import zipfile, pathlib, stat
+          names={"archive-members.txt","imagebuilder.tar.zst","original.manifest",
+                 "original-kernel.itb","original-rootfs.squashfs","common-runtime.tar.gz",
+                 "source-commit.txt","SHA256SUMS"}
+          with zipfile.ZipFile("tyfza1-imagebuilder.zip") as z:
+              assert set(z.namelist())==names and len(z.infolist())==len(names)
+              for member in z.infolist():
+                  assert not stat.S_ISLNK(member.external_attr >> 16)
+              z.extractall("exported")
+          PY
+          (cd exported && sha256sum -c SHA256SUMS)
+          test "$(cat exported/source-commit.txt)" = e5c239339401db0de052757d65fccc63f0744dc7
+          zstd -d exported/imagebuilder.tar.zst -o builder.tar
+          unsquashfs -no-progress -no-xattrs -d rootfs exported/original-rootfs.squashfs >/dev/null
+          python3 - <<'PY' | tee reports/archive-audit.json
+          import json, pathlib, re, tarfile, hashlib
+          bad=[]
+          counts={}
+          key_pattern=re.compile(rb'-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{16,}')
+          secret_pattern=re.compile(rb'(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{70,}|gh[ousr]_[A-Za-z0-9]{36})')
+          def inspect(name,data,scope):
+              counts[scope]=counts.get(scope,0)+1
+              base=pathlib.PurePosixPath(name).name.lower()
+              if (base.endswith((".key",".p12",".pfx")) or base in {"id_rsa","id_ed25519","id_ecdsa","key-build","key-build.pem","local-private-key.pem",".netrc",".git-credentials","shadow-","calibration.bin","factory.bin","full-nand.bin"}
+                  or "private-key" in base or key_pattern.search(data) or secret_pattern.search(data)):
+                  bad.append({"scope":scope,"path":name})
+          def check_tar(path,scope):
+              seen=set()
+              with tarfile.open(path,"r:*") as t:
+                  for m in t:
+                      p=pathlib.PurePosixPath(m.name)
+                      assert not p.is_absolute() and ".." not in p.parts and m.name not in seen
+                      seen.add(m.name)
+                      if m.isfile():
+                          inspect(m.name,t.extractfile(m).read(),scope)
+          check_tar("builder.tar","builder")
+          check_tar("exported/common-runtime.tar.gz","common-runtime")
+          for p in pathlib.Path("rootfs").rglob("*"):
+              if p.is_file() and not p.is_symlink():
+                  inspect(str(p.relative_to("rootfs")),p.read_bytes(),"rootfs")
+          result={"artifact_id":17463915612,"zip_sha256":hashlib.sha256(pathlib.Path("tyfza1-imagebuilder.zip").read_bytes()).hexdigest(),
+                  "scanned_regular_files":counts,"flagged_paths":bad,
+                  "limits":"Heuristic name and key/token marker scan of regular files; compressed APK payloads, binary secrets, licensing and full redistribution rights require separate review. Draft only; no public release."}
+          print(json.dumps(result,indent=2))
+          assert not bad,"Sensitive-file heuristic flagged paths; no archive publication"
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: resource-audit-report
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: audited-resource-for-draft
+          path: tyfza1-imagebuilder.zip
+          if-no-files-found: error
+          retention-days: 3
+  archive:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Preserve exact audited resource in nonpublic draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=resources-tyfza1-79bc56c-e5c2393
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name audited-resource-for-draft
+          echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | tee SHA256SUMS | sha256sum -c -
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Existing archive release: refusing to overwrite or republish' >&2
+            exit 1
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "TYFZA1 build resources (internal draft; NOT firmware release)" --notes "Exact source artifact 17463915612 from lulu-niuma/niuma-ponwrt run 50834093692, source e5c239339401db0de052757d65fccc63f0744dc7. Offline repack runs 50861088502 and 50862220575 passed. Internal build input; never flash. Publication blocked pending nested-package and redistribution review. Do not use as stable OTA."
+          gh release upload "$tag" tyfza1-imagebuilder.zip SHA256SUMS --repo "$GITHUB_REPOSITORY"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets --jq 'select(.isDraft and .isPrerelease) | {tagName,isDraft,assets:[.assets[]|{name,size,digest}]}'
