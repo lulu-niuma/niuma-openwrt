@@ -7,9 +7,9 @@
 ## 当前验证
 - x86 首轮基础/诊断构建：成功。
 - x86 自选包构建（htop、iperf3、curl、luci-app-ddns、tcpdump）：成功；工作流检查每个输出 manifest 中包含请求包。
-- TYFZA1 原版 build_only：进行中。
+- TYFZA1 原版 build_only：完成；30,300,474 字节 sysupgrade，离线验收通过，495 个 APK 已盘点。
 - TYFZA1 PassWall 1 + Xray-only profile：在 `work/tyfza1-passwall1-xray` 分支进行中。
-- 尚未完成 x86 真机启动或 TYFZA1 真机刷机验收。
+- x86 QEMU BIOS/ext4 启动、六个软件包及虚拟机内部 LuCI 已验证；宿主转发 HTTP 403，真机未验收。TYFZA1 真机未验收。
 
 ## PassWall 试验配置
 PassWall 前端及核心仓库均固定到 commit：
@@ -29,3 +29,7 @@ PassWall 前端及核心仓库均固定到 commit：
 - PassWall LuCI 与 PassWall packages 两个固定 commit 均与其上游默认分支最新提交一致。
 - OpenWrt 主仓已有新提交，当前固件仍固定在 79bc56cb7483bc716da07c369530b792631904b4；更新审查单见 https://github.com/lulu-niuma/niuma-openwrt/issues/1 。
 - 发现更新只通知，不自动改源码锁定、不自动合并。先在独立分支跑完整 TYFZA1 回归，再决定是否升级。
+
+## 用户额度与任务一致性
+
+所有构建和测试使用 GitHub 标准托管 Runner；普通用户计划每天 3 次，北京时间零点重置，缓存不扣额度。`prototype/admission.py` 为离线事务原型，不是已部署的用户 API。任务申请先预留额度；确知未被 GitHub 接受时才能释放；超时或未知结果保持预留，必须核对 run ID，禁止盲目重发。正式用户身份、持久化后端、可信调度器、实际缓存验证尚未接入，当前仅管理员提交，VIP 收费未开放。
