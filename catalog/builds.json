@@ -116,7 +116,7 @@
       "id": 50828733570,
       "project": "x86-64-generic",
       "profile": "custom-bios-ext4-qemu-boot",
-      "status": "running",
+      "status": "failure",
       "packages": [
         "luci",
         "luci-i18n-base-zh-cn",
@@ -126,7 +126,7 @@
         "luci-app-ddns"
       ],
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50828733570",
-      "notes": "Existing artifact 17443724709; QEMU boot and guest package/LuCI checks, no firmware rebuild. Not physical hardware or UEFI validation."
+      "notes": "Serial log proves OpenWrt 25.12.6 BIOS/ext4 boot and all six package checks succeeded. Test harness timed out on CRCRLF marker; LuCI HTTP not checked. Corrected test in df88a78e2e9710417496397e33721992565efe94."
     },
     {
       "id": 50831695480,
@@ -144,6 +144,22 @@
       "branch": "work/tyfza1-passwall1-xray",
       "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692",
       "notes": "Distinct build to export standalone ImageBuilder; concurrency serialized behind 50819566336; requires prior build success. No release."
+    },
+    {
+      "id": 50834798999,
+      "project": "x86-64-generic",
+      "profile": "custom-bios-ext4-qemu-boot-retest",
+      "status": "running",
+      "packages": [
+        "luci",
+        "luci-i18n-base-zh-cn",
+        "htop",
+        "iperf3",
+        "curl",
+        "luci-app-ddns"
+      ],
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50834798999",
+      "notes": "Corrected serial newline matcher; same original compiled artifact, no rebuild."
     }
   ]
 }
