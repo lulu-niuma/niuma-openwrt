@@ -48,6 +48,15 @@ jobs:
           test ! -e builder/keys/local-private-key.pem
           test -s exported/original-kernel.itb
           test -s exported/original.manifest
+          # Full source build injects a board-local signed APK repository after
+          # package installation. Standalone ImageBuilder does not reproduce
+          # that source-build hook. Carry over only the exact matching repository.
+          test ! -e runtime/usr/share/tyfza1/kmods
+          unsquashfs -no-progress -no-xattrs -d original-local-repo exported/original-rootfs.squashfs usr/share/tyfza1/kmods
+          test -s original-local-repo/usr/share/tyfza1/kmods/packages.adb
+          mkdir -p runtime/usr/share/tyfza1
+          cp -a original-local-repo/usr/share/tyfza1/kmods runtime/usr/share/tyfza1/
+          test -s runtime/usr/share/tyfza1/kmods/packages.adb
           python3 - <<'PY' > reports/requested-packages.txt
           from pathlib import Path
           import re
@@ -92,7 +101,7 @@ jobs:
               if path.is_file():
                   actual = subprocess.check_output(["unsquashfs","-cat",str(out/"rootfs.squashfs"),str(path.relative_to("runtime"))])
                   assert actual == path.read_bytes(), str(path)
-          print(json.dumps({"result":"repack-offline-passed","kernel_unchanged":True,"manifest_unchanged":True,"runtime_files_unchanged":True,"rootfs_bytes":(out/"rootfs.squashfs").stat().st_size,"sysupgrade_bytes":(out/"sysupgrade.bin").stat().st_size,"hardware_test":"pending","signature_authenticity":"not independently verified"},indent=2))
+          print(json.dumps({"result":"repack-structure-passed-board-files-pending","kernel_unchanged":True,"manifest_unchanged":True,"runtime_files_unchanged":True,"rootfs_bytes":(out/"rootfs.squashfs").stat().st_size,"sysupgrade_bytes":(out/"sysupgrade.bin").stat().st_size,"hardware_test":"pending","signature_authenticity":"not independently verified"},indent=2))
           PY
           # Compare the original build's board-critical files against the repack.
           # A matching package manifest alone does not prove that local kmods,
