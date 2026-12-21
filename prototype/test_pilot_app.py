@@ -104,6 +104,36 @@ class PilotTests(unittest.TestCase):
         self.assertNotEqual(reset["day"],q["day"])
         self.assertIsNone(app.service.admission.quota("github:999","admin",midnight)["limit"])
 
+    def test_recent_requests_are_private_bounded_and_read_only(self):
+        import sqlite3
+        app = self.app()
+        start = self.request(app,"/api/login")
+        state = parse_qs(urlsplit(dict(start["headers"])["Location"]).query)["state"][0]
+        callback = self.request(app,"/api/login/callback",
+                                query=urlencode(dict(state=state,code="fixture-code")),
+                                cookies=self.cookie(start,STATE))
+        session = self.cookie(callback,SESSION)
+        self.assertEqual(self.request(app,"/api/builds")["status"],401)
+        self.assertEqual(self.request(app,"/api/builds",cookies=session)["body"],{"requests":[],"limit":50})
+        dbpath = Path(self.tmp.name)/"pilot.sqlite3"
+        with sqlite3.connect(dbpath) as db:
+            db.executemany("INSERT INTO requests(principal,request_id,day,fingerprint,state,run_id) VALUES(?,?,?,?,?,?)",
+                [("github:123","old"+str(i),"2026-12-21","private-fingerprint","reserved",None) for i in range(52)]
+                + [("github:123","confirmed","2026-12-22","private-fingerprint","submitted",9007199254740993),
+                   ("github:123","unknown","2026-12-22","private-fingerprint","uncertain",None),
+                   ("github:456","other-user","2026-12-22","private-fingerprint","submitted",321)])
+        r = self.request(app,"/api/builds",cookies=session)
+        self.assertEqual(r["status"],200)
+        self.assertEqual(len(r["body"]["requests"]),50)
+        self.assertEqual(r["body"]["requests"][0],{"request_id":"unknown","day":"2026-12-22","state":"uncertain","run_id":None})
+        self.assertEqual(r["body"]["requests"][1]["run_id"],"9007199254740993")
+        self.assertNotIn("other-user",str(r["body"]))
+        self.assertNotIn("private-fingerprint",str(r["body"]))
+        self.assertEqual(self.request(app,"/api/builds",query="principal=github:456",cookies=session)["status"],400)
+        self.assertEqual(len(self.calls),2)
+        self.assertEqual(self.request(app,"/api/logout",method="POST",cookies=session)["status"],200)
+        self.assertEqual(self.request(app,"/api/builds",cookies=session)["status"],401)
+
     def test_missing_configuration_and_build_enable_fail_closed(self):
         for key in self.env:
             env = dict(self.env)
