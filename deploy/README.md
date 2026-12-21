@@ -1,0 +1,39 @@
+# HTTPS 登录试点部署包（无秘密模板）
+
+本目录只提供模板和预检，不包含真实域名、OAuth 凭据或服务器信息，
+也不代表已部署。生产部署须经所有者批准，并由所有者指定已授权域名
+与承载环境后，按 docs/OWNER_PILOT_DEPLOYMENT.md 的验收顺序执行。
+
+## 组成
+
+- `requirements.txt`：固定版本 Gunicorn（生产 WSGI 服务）。
+- `pilot.env.example`：环境变量模板，真实值只放服务器
+  `/etc/niuma-pilot/pilot.env`（root:niuma-pilot，0640），不进仓库。
+- `niuma-pilot.service`：systemd 单元。专用非 root 账户、单 worker、
+  Unix socket、启动前预检、文件系统加固；构建提交保持禁用。
+- `nginx-pilot.conf.example`：同源 HTTPS 反向代理模板。静态站与
+  `/api/` 同源；访问日志不记录查询字符串，避免 OAuth 回调参数落盘。
+- `prototype/deploy_preflight.py`：无秘密预检。只输出错误代码，
+  不打印任何配置值，不创建数据库，不联系外部服务。
+
+## 部署顺序（所有者批准后）
+
+1. 在承载机建专用账户 `niuma-pilot`，代码放 `/opt/niuma-openwrt`，
+   用 `deploy/requirements.txt` 建 `.venv`（固定版本）。
+2. 预建状态目录 `/var/lib/niuma-pilot/state`（属主服务账户，0700）。
+3. 按模板写 `/etc/niuma-pilot/pilot.env`，OAuth 回调固定为
+   `NIUMA_ORIGIN` + `/api/login/callback`；`NIUMA_ENABLE_BUILDS=0`。
+4. 以服务账户运行预检：`python3 prototype/deploy_preflight.py`，
+   必须输出 `preflight-ok` 才继续。
+5. 安装 systemd 单元与 nginx 配置（换成已授权域名与证书），
+   先 `nginx -t`，再启动服务。
+6. 健康检查：`curl -fsS https://<已授权域名>/api/health`
+   应返回 `{"status":"ok"}`；该接口不返回账号、额度或任务信息。
+7. 真实登录验收（登录、刷新、重启、退出、角色、跨账号隔离）
+   按 docs/OWNER_PILOT_DEPLOYMENT.md 执行，构建提交保持禁用。
+
+## 回滚
+
+停止 `niuma-pilot` 服务、撤销 nginx 的 `/api/` 路由与测试 OAuth
+凭据即可下线试点；状态数据库按敏感数据保留审计，不直接删除。
+静态站、管理员手工 Actions 与长期资源不受影响。

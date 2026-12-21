@@ -21,6 +21,20 @@
 5. 调度：prototype/build_request.py、admission.py、build_service.py、dispatcher.py 已实现允许列表、设备隔离、原子额度、一次性认领、不确定结果保留与模拟调度。真实调度没有开启。任务台账的 submitted 仅表示已提交，不是编译成功；当前不是自动产物交付。
 6. OTA：已有离线校验原型和 11 项主机集成测试，未内置正式固件，stable 不发布。真机启动、PON、Wi-Fi、LAN、升级与恢复尚待实际设备验收。
 
+## 2026-12-22 接手轮次（Muse）
+
+- 核实交接 head 为 7ca1431898345f1a6360dd9d395bfb93bfddc433，
+  PR #2 无冲突，交接后 CI run 50886704405 为 success。
+- 按 ROADMAP P0 完成无秘密 HTTPS 部署包：deploy/ 模板
+  （Gunicorn 固定版本、systemd、nginx、env 模板）、
+  prototype/deploy_preflight.py 预检、GET /api/health、
+  prototype/test_deploy_package.py 自动测试。注：CI 路径加入
+  deploy/** 需 workflows 权限，本轮未改 workflow 文件，待权限
+  具备后补；本轮 prototype/** 变更仍会触发 PR CI。
+- 本轮提交的 CI 结果见 TEST_STATUS.md 追加条目；未部署、未合并、
+  未开启构建提交。下一步仍是所有者指定域名/承载/OAuth 后做真实
+  登录试点验收。
+
 ## 当前卡点
 
 - 正式同源 HTTPS 运行环境、受支持的生产 WSGI 服务、OAuth 应用及真实用户登录尚未配置/验收。先做部署包和配置检查，不自作主张购机或操作现有服务器。

@@ -1,0 +1,31 @@
+# Same-origin HTTPS front end. Replace the example host and certificate
+# paths with the owner-authorized domain before use. The application
+# itself rejects any Host that does not match NIUMA_ORIGIN exactly.
+# Log format deliberately omits the query string (OAuth callback safety).
+log_format niuma_pilot '$remote_addr $time_iso8601 $request_method $uri $status';
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name pilot.example.invalid;
+
+    ssl_certificate     /etc/letsencrypt/live/pilot.example.invalid/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pilot.example.invalid/privkey.pem;
+
+    root /opt/niuma-openwrt;
+    index index.html;
+    access_log /var/log/nginx/niuma-pilot.access.log niuma_pilot;
+    error_log  /var/log/nginx/niuma-pilot.error.log;
+
+    location /api/ {
+        proxy_pass http://unix:/run/niuma-pilot/pilot.sock;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        client_max_body_size 16k;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

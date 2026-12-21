@@ -58,6 +58,10 @@ class Application:
         now=int(self.clock())
         session=cookie_value(env,SESSION)
         try:
+            if method=="GET" and path=="/api/health":
+                if env.get("QUERY_STRING"):
+                    return reply("400 Bad Request",{"error":"invalid-request"})
+                return reply("200 OK",{"status":"ok"})
             if method=="GET" and path=="/api/login":
                 result=self.login.start(now)
                 return reply("303 See Other",extra=[("Location",result["url"]),cookie(STATE,result["browser_cookie"],600)])
