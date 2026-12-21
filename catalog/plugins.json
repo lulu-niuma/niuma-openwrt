@@ -12,7 +12,8 @@
       "default_core": "xray-core",
       "feed": "passwall_luci",
       "feed_commit": "ed2cd8f461e1b120384430ebd9b7d6f10979b5fc",
-      "notes": "Only enabled in the TYFZA1 test branch; not yet included in a released firmware."
+      "notes": "Only enabled in the TYFZA1 test branch; not yet included in a released firmware.",
+      "version": "26.12.13-r1"
     },
     {
       "id": "xray-core",
@@ -25,7 +26,8 @@
       "feed": "passwall_packages",
       "feed_commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5",
       "default_for": "luci-app-passwall",
-      "notes": "Single default proxy core in the test profile."
+      "notes": "Single default proxy core in the test profile.",
+      "version": "26.11.9"
     },
     {
       "id": "sing-box",
@@ -35,7 +37,8 @@
         "tyfza1-2p5g"
       ],
       "status": "optional-not-default",
-      "notes": "Deliberately disabled in the minimal PassWall 1 profile to avoid duplicate cores; may be added as a separate variant after testing."
+      "notes": "Deliberately disabled in the minimal PassWall 1 profile to avoid duplicate cores; may be added as a separate variant after testing.",
+      "version": "1.14.10"
     },
     {
       "id": "smartdns",
