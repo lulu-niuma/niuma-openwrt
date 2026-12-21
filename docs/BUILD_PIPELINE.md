@@ -43,3 +43,7 @@ GitHub Pages 实际 HTTP 页面、495 个 APK 目录与额度规则文件已通�
 仅完成五项：TYFZA1 定制版验收、专用 ImageBuilder 快速打包、在线平台设备/插件/下载流程、用户系统（普通用户每天 3 次）、在线升级（检测、下载、校验、用户确认）。其他功能暂缓。所有构建继续使用 GitHub 标准托管 Runner。OTA 原型已通过自动测试，但尚未内置固件；stable 清单为空，不得将测试 Artifact 作为正式 OTA 更新。真机验收先由用户备份并执行只读型号、容量及 `sysupgrade -T` 检查，不自动刷机。
 
 定制版产物：https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336/artifacts/17452834715 （限期测试 Artifact）；独立验收：https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788 。
+
+## OTA 设备端校验进度
+
+`prototype/device/niuma-ota-preflight.sh` 已在 GitHub Runner 通过真实固定版本 OpenWrt jsonfilter 与 OpenSSL 的 11 项主机集成测试（50843549029）。sysupgrade 为严格限定 `-T` 的测试替身，不代表真机验收。尚未验证目标设备 openssl 命令依赖、密钥部署和下载/UI；不执行刷机，stable 清单保持禁用。当前 ImageBuilder 编译不变更。
