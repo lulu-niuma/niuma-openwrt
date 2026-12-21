@@ -1,14 +1,25 @@
 # 牛马 OpenWrt 编译平台
 
-仅管理员手动触发，使用 GitHub 公开仓库标准 ubuntu-24.04 Runner。禁止付费 Runner、公开匿名任务队列及自动刷机。仅供测试的产物默认保留 7 天，不自动发布正式版本。
+**在线入口：** https://lulu-niuma.github.io/niuma-openwrt/
 
-| 设备 | 编译后端 | 当前阶段 |
-|---|---|---|
-| x86/64 generic | OpenWrt 25.12.6 官方 ImageBuilder，锁定 SHA256 | 测试工作流 |
-| TYFZA1 2.5G | [niuma-ponwrt](https://github.com/lulu-niuma/niuma-ponwrt) 的原生源码构建 | 基线编译，定制依赖待验证 |
+本项目为管理员自用的 OpenWrt 固件编译平台，先支持 x86/64 官方 ImageBuilder 与 TYFZA1 专用 PonWRT 源码后端。当前通过 GitHub Actions 手动编译，不在浏览器保存 GitHub Token，也不接受匿名编译任务。
 
-x86 首次验证固定使用已核实下载文件的 25.12.6，不宣称为最新版；更新时先验证官方版本与校验值。Actions → Build OpenWrt x86 test image → Run workflow → base 或 diagnostics。输出仅用于 x86/64，严禁刷入光猫。
+## 仓库结构
 
-TYFZA1：在 niuma-ponwrt 的 Actions → Build TYFZA1 firmware 手动选择 build_only=true；保持原作者 main 同步，后续定制在独立分支。不得修改光猫校准、U-Boot、光口驱动、运营商配置。PassWall 1、Xray、Sing-box 等须通过兼容性与容量验证后再加入。基线成功不代表定制成功或真机验收通过。
+- `catalog/devices.json`：设备、编译后端及验证状态。
+- `catalog/plugins.json`：插件目录及兼容状态。
+- `index.html`：中文静态平台入口。
+- `.github/workflows/build-x86.yml`：x86/64 ImageBuilder 工作流。
+- `docs/BUILD_PIPELINE.md`：编译架构、插件试验及安全规则。
 
-后续：设备目录、插件兼容矩阵、上游更新检查、中文页面。网页不保存访问令牌，不直接接受匿名编译。
+TYFZA1 的底层驱动、PON/ONU、原厂数据与专用构建脚本保留在独立仓库：[lulu-niuma/niuma-ponwrt](https://github.com/lulu-niuma/niuma-ponwrt)。
+
+## 当前状态
+
+- x86/64 OpenWrt 25.12.6：基础及诊断配置构建通过；自选软件包构建及 manifest 校验通过。
+- TYFZA1：原版基线构建与 PassWall 1 + Xray-only 测试分支独立验证中。
+- 所有构建产物均为测试用途；编译通过不等于设备启动、网络性能或光口验收通过。
+
+## 安全边界
+
+不自动刷机、不自动覆盖正式 Release、不跨设备使用固件、不修改 U-Boot 或 PON/射频校准数据。第三方 feed 固定到具体 commit；软件包在完成依赖、容量、签名和真机测试前，不标记为正式支持。
