@@ -51,7 +51,8 @@
   登录试点区块默认可见，后端不可用时显示“登录试点准备中：后端
   尚未上线，编译提交未开放”且不提供登录按钮；pilot-ui.js 路径
   放宽到 / 与 /niuma-openwrt(/)，后端同源可用时行为不变。
-  CI run ID 待本轮 PR 检查后补记 TEST_STATUS.md。
+  提交 23f5838dced435980698180d4c59945e7f7acbbd，PR #3，
+  CI run 50897626531 success（见 TEST_STATUS.md）。
 
 ## 当前卡点
 
