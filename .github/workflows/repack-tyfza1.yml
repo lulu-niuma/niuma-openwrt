@@ -23,25 +23,48 @@ concurrency:
   group: tyfza1-repack-test
   cancel-in-progress: false
 jobs:
-  repack:
+  fetch-resource:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
+    # GitHub draft Release visibility requires elevated contents access.
+    # This isolated job only downloads the exact locked bytes; never runs them.
+    permissions:
+      contents: write
     steps:
-      - name: Obtain exact build resources from long-term draft Release
+      - name: Fetch exact private draft asset by numeric ID
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.source_run }}
           SOURCE_COMMIT: ${{ inputs.source_commit }}
         run: |
           set -euo pipefail
-          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          # Locked internal resource Release. Never fall back to expiring artifacts.
           test "$SOURCE_RUN" = 50834093692
           test "$SOURCE_COMMIT" = e5c239339401db0de052757d65fccc63f0744dc7
-          tag=resources-tyfza1-79bc56c-e5c2393
           repo=lulu-niuma/niuma-openwrt
-          gh release view "$tag" --repo "$repo" --json tagName,isDraft,isPrerelease,assets | jq -e --arg tag "$tag" '.tagName==$tag and .isDraft and .isPrerelease and ([.assets[]|select(.name=="tyfza1-imagebuilder.zip" and .size==125444383 and .digest=="sha256:51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac")]|length==1)'
-          gh release download "$tag" --repo "$repo" --pattern tyfza1-imagebuilder.zip
+          gh api "repos/$repo/releases/491634095" | jq -e '.tag_name=="resources-tyfza1-79bc56c-e5c2393" and .draft and .prerelease and ([.assets[]|select(.id==917208335 and .name=="tyfza1-imagebuilder.zip" and .size==125444383 and .digest=="sha256:51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac")]|length==1)'
+          gh api "repos/$repo/releases/assets/917208335" -H 'Accept: application/octet-stream' > tyfza1-imagebuilder.zip
+          echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | sha256sum -c -
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: locked-resource-transfer
+          path: tyfza1-imagebuilder.zip
+          if-no-files-found: error
+          retention-days: 1
+  repack:
+    needs: fetch-resource
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Verify transferred bytes from long-term Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name locked-resource-transfer
           echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | sha256sum -c -
           mkdir exported
           unzip -q tyfza1-imagebuilder.zip -d exported
