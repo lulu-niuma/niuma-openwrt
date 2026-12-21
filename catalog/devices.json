@@ -39,7 +39,7 @@
       "label": "天邑 TYFZA1 2.5G 光猫",
       "backend": "ponwrt-source",
       "workflow": "https://github.com/lulu-niuma/niuma-ponwrt/actions/workflows/build-release.yml",
-      "status": "baseline-build-running",
+      "status": "baseline-offline-verified",
       "boot_test": "pending",
       "packages": {
         "required": [],
@@ -50,10 +50,13 @@
           "luci-app-passwall",
           "xray-core"
         ],
-        "note": "PassWall 1 + Xray-only profile is building in an isolated test branch. Sing-box remains optional and is disabled by default. No TYFZA1 firmware has passed device boot testing yet."
+        "note": "Baseline artifact and APK inventory verified offline. PassWall 1 + Xray-only profile is building. The standalone ImageBuilder export is prepared for a future build, not generated or tested. No device boot test."
       },
       "test_profile_branch": "work/tyfza1-passwall1-xray",
-      "test_profile_status": "build-running"
+      "test_profile_status": "build-running",
+      "imagebuilder_status": "export-implemented-awaiting-build",
+      "baseline_package_count": 495,
+      "baseline_inventory_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480"
     }
   ]
 }
