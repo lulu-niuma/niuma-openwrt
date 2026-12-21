@@ -29,6 +29,15 @@ class BuildService:
         result["submission_enabled"] = bool(self.enabled and permitted and any(r.enabled for r in self.routes.values()))
         return result
 
+    def recent_requests(self, session, *, now=None):
+        now = datetime.now(timezone.utc) if now is None else now
+        if now.utcoffset() is None:
+            raise ValueError("Invalid server time")
+        identity = self.login.identity(session, int(now.timestamp()))
+        if identity is None:
+            return None
+        return {"requests": self.admission.recent_requests(identity[0]), "limit": 50}
+
     def submit(self, session, request_id, payload, *, now=None):
         if not self.enabled:
             return {"state":"disabled"}
