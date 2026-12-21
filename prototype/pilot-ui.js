@@ -8,7 +8,57 @@
     const login = document.getElementById("pilot-login");
     const logout = document.getElementById("pilot-logout");
     if (!panel || !status || !login || !logout) return;
+    const history = document.getElementById("pilot-history");
+    const historyStatus = document.getElementById("pilot-history-status");
+    const historyList = document.getElementById("pilot-history-list");
+    const historyRefresh = document.getElementById("pilot-history-refresh");
     const options = {credentials:"same-origin", cache:"no-store", redirect:"error"};
+    let generation = 0;
+    function clearHistory() {
+      generation++;
+      if (history) history.hidden = true;
+      if (historyList) historyList.replaceChildren();
+      if (historyStatus) historyStatus.textContent = "";
+    }
+    async function refreshHistory() {
+      if (!history || !historyStatus || !historyList || !historyRefresh || history.hidden) return;
+      const current = ++generation;
+      historyRefresh.disabled = true;
+      historyList.replaceChildren();
+      historyStatus.textContent = "正在查询";
+      try {
+        const response = await fetch("/api/builds", options);
+        if (!response.ok || !/^application\/json(?:;|$)/i.test(response.headers.get("content-type") || ""))
+          throw new Error("Build history unavailable");
+        const data = await response.json();
+        const labels = {reserved:"已预留",uncertain:"提交结果待核实",rejected:"未提交",submitted:"已提交 · 待查实际编译结果"};
+        if (data.limit !== 50 || !Array.isArray(data.requests) || data.requests.length > 50)
+          throw new Error("Invalid history");
+        const entries = data.requests.map(r => {
+          if (!/^[A-Za-z0-9_-]{1,128}$/.test(r.request_id) || typeof r.request_id !== "string" ||
+              typeof r.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.day) ||
+              !Object.prototype.hasOwnProperty.call(labels,r.state) ||
+              (r.state === "submitted" ? typeof r.run_id !== "string" || !/^[1-9]\d{0,18}$/.test(r.run_id) :
+               r.run_id !== null)) throw new Error("Invalid history row");
+          const li = document.createElement("li");
+          li.textContent = r.day + " · " + r.request_id + " · " + labels[r.state];
+          if (r.state === "submitted") {
+            const a = document.createElement("a");
+            a.href = "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/" + r.run_id;
+            a.textContent = " 查看运行及产物";
+            li.appendChild(a);
+          }
+          return li;
+        });
+        if (current !== generation || history.hidden) return;
+        historyList.replaceChildren(...entries);
+        historyStatus.textContent = entries.length ? "最近 " + entries.length + " 条记录" : "暂无编译记录";
+      } catch (_) {
+        if (current === generation) historyStatus.textContent = "记录暂不可查询";
+      } finally {
+        if (current === generation) historyRefresh.disabled = false;
+      }
+    }
     function render(me) {
       if (!me || typeof me.authenticated !== "boolean" ||
           (me.authenticated ? !["admin","normal"].includes(me.role) : me.role !== null))
@@ -19,6 +69,11 @@
       login.hidden = me.authenticated;
       logout.hidden = !me.authenticated;
       panel.hidden = false;
+      clearHistory();
+      if (me.authenticated && history && historyRefresh) {
+        history.hidden = false;
+        historyRefresh.disabled = false;
+      }
     }
     async function refresh() {
       const response = await fetch("/api/me", options);
@@ -44,10 +99,13 @@
         } catch (_) {
           status.textContent += " · 额度暂不可查询";
         }
+        await refreshHistory();
       }
     }
     try { await refresh(); } catch (_) { return; }
+    if (historyRefresh) historyRefresh.addEventListener("click", refreshHistory);
     logout.addEventListener("click", async () => {
+      clearHistory();
       logout.disabled = true;
       try {
         const response = await fetch("/api/logout", {...options, method:"POST"});
