@@ -31,10 +31,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # GitHub draft Release visibility requires elevated contents access.
-    # This isolated job only downloads the exact locked bytes; never runs them.
+    # This isolated job downloads and encrypts the exact locked bytes; never runs them.
     permissions:
       contents: write
     steps:
+      - name: Require owner-provisioned transfer key
+        env:
+          TRANSFER_KEY: ${{ secrets.NIUMA_TYFZA1_TRANSFER_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "${TRANSFER_KEY:-}" =~ ^[a-f0-9]{64}$ ]] || { echo 'Encrypted resource transfer is not configured'; exit 1; }
       - name: Fetch exact private draft asset by numeric ID
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,10 +61,21 @@ jobs:
           gh api "repos/$repo/releases/491634095" | jq -e '.tag_name=="resources-tyfza1-79bc56c-e5c2393" and .draft and .prerelease and ([.assets[]|select(.id==917208335 and .name=="tyfza1-imagebuilder.zip" and .size==125444383 and .digest=="sha256:51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac")]|length==1)'
           gh api "repos/$repo/releases/assets/917208335" -H 'Accept: application/octet-stream' > tyfza1-imagebuilder.zip
           echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | sha256sum -c -
+      - name: Encrypt resource for transfer
+        env:
+          TRANSFER_KEY: ${{ secrets.NIUMA_TYFZA1_TRANSFER_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "${TRANSFER_KEY:-}" =~ ^[a-f0-9]{64}$ ]]
+          home=$(mktemp -d)
+          trap 'gpgconf --homedir "$home" --kill all >/dev/null 2>&1 || true; rm -rf -- "$home"; rm -f -- tyfza1-imagebuilder.zip' EXIT
+          printf '%s\n' "$TRANSFER_KEY" | gpg --homedir "$home" --batch --no-tty --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --compress-algo none --symmetric --output tyfza1-imagebuilder.zip.gpg tyfza1-imagebuilder.zip
+          test -s tyfza1-imagebuilder.zip.gpg
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: locked-resource-transfer
-          path: tyfza1-imagebuilder.zip
+          name: locked-resource-transfer-encrypted
+          path: tyfza1-imagebuilder.zip.gpg
           if-no-files-found: error
           retention-days: 1
   repack:
@@ -69,13 +86,31 @@ jobs:
       contents: read
       actions: read
     steps:
-      - name: Verify transferred bytes from long-term Release
+      - name: Download encrypted transfer
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name locked-resource-transfer-encrypted
+          test -s tyfza1-imagebuilder.zip.gpg
+      - name: Decrypt resource for verification
+        env:
+          TRANSFER_KEY: ${{ secrets.NIUMA_TYFZA1_TRANSFER_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "${TRANSFER_KEY:-}" =~ ^[a-f0-9]{64}$ ]]
+          home=$(mktemp -d)
+          tmp=$(mktemp)
+          trap 'gpgconf --homedir "$home" --kill all >/dev/null 2>&1 || true; rm -rf -- "$home"; rm -f -- "$tmp" tyfza1-imagebuilder.zip.gpg' EXIT
+          printf '%s\n' "$TRANSFER_KEY" | gpg --homedir "$home" --batch --yes --no-tty --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 --output "$tmp" --decrypt tyfza1-imagebuilder.zip.gpg
+          test -s "$tmp"
+          mv -- "$tmp" tyfza1-imagebuilder.zip
+      - name: Verify decrypted bytes from long-term Release
+        env:
           SOURCE_COMMIT: ${{ inputs.source_commit }}
         run: |
           set -euo pipefail
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name locked-resource-transfer
           echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | sha256sum -c -
           mkdir exported
           unzip -q tyfza1-imagebuilder.zip -d exported
