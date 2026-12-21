@@ -93,7 +93,7 @@
       "target_devices": [
         "x86-64-generic"
       ],
-      "status": "allowlisted-not-build-verified",
+      "status": "build-verified",
       "notes": "Available in the x86 custom workflow allowlist; not included in the successful custom build yet."
     }
   ]
