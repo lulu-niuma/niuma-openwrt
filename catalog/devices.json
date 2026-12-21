@@ -52,11 +52,11 @@
           "luci-app-passwall",
           "xray-core"
         ],
-        "note": "Original baseline and PassWall 1 + Xray-only custom firmware passed offline artifact checks; physical device capacity, boot, PON and network tests and independent FIT signature verification are pending. ImageBuilder export build running. No stable OTA release."
+        "note": "Original baseline and PassWall 1 + Xray-only custom firmware passed offline artifact checks; physical device capacity, boot, PON and network tests and independent FIT signature verification are pending. ImageBuilder export succeeded; standalone repack acceptance running. No stable OTA release."
       },
       "test_profile_branch": "work/tyfza1-passwall1-xray",
       "test_profile_status": "offline-verified-hardware-pending",
-      "imagebuilder_status": "export-build-running",
+      "imagebuilder_status": "export-success-repack-test-running",
       "baseline_package_count": 495,
       "baseline_inventory_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480",
       "imagebuilder_preflight_run": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325",
@@ -65,7 +65,10 @@
       "test_profile_audit_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788",
       "test_profile_sysupgrade_bytes": 40192314,
       "test_profile_sysupgrade_sha256": "91c416e8488e17c1dfa7ad734f6f0109a32024cf5c36d3520bdc814fd3f810ac",
-      "ota_status": "stable-channel-disabled-prototype"
+      "ota_status": "stable-channel-disabled-prototype",
+      "imagebuilder_export_run": 50834093692,
+      "imagebuilder_export_artifact": 17463915612,
+      "imagebuilder_repack_run": 50860615238
     }
   ]
 }
