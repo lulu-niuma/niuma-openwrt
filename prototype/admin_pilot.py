@@ -36,6 +36,19 @@ class TrialService:
             return {"state":"denied"}
         return self.service.submit(session, request_id, payload, now=now)
 
+    def trial_offer(self, session, *, now=None):
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc) if now is None else now
+        identity = self.service.login.identity(session, int(now.timestamp()))
+        if identity != (self.admin_principal, "admin"):
+            return None
+        existing = self.service.admission.request_state(self.admin_principal, self.request_id)
+        quota = self.service.quota(session, now=now)
+        ready = bool(existing is None and quota and quota["submission_enabled"])
+        return {"request_id": self.request_id, "device": TYFZA1_DEVICE,
+                "variant": self.payload["profile"], "available": ready,
+                "state": existing["state"] if existing else "unused"}
+
     def quota(self, session, *, now=None):
         from datetime import datetime, timezone
         now = datetime.now(timezone.utc) if now is None else now
@@ -43,7 +56,8 @@ class TrialService:
         if result is not None:
             identity = self.service.login.identity(session, int(now.timestamp()))
             result["submission_enabled"] = bool(result["submission_enabled"]
-                and identity == (self.admin_principal, "admin"))
+                and identity == (self.admin_principal, "admin")
+                and self.service.admission.request_state(self.admin_principal, self.request_id) is None)
         return result
 
 def create_admin_app(environ=None, *, transport=github_json, dispatch_transport=None,

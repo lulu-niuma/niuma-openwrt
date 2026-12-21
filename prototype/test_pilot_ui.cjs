@@ -5,18 +5,29 @@ function fixture(pathname="/",protocol="https:") {
     replaceChildren(...items){this.children=items;},appendChild(item){this.children.push(item);},
     addEventListener(name,fn){this[name]=fn;}});
   const nodes = new Map(["pilot-account","pilot-account-status","pilot-login","pilot-logout",
-    "pilot-history","pilot-history-status","pilot-history-list","pilot-history-refresh"].map(id=>[id,element()]));
+    "pilot-history","pilot-history-status","pilot-history-list","pilot-history-refresh","pilot-trial","pilot-trial-status","pilot-trial-submit"].map(id=>[id,element()]));
   let authenticated = false, role = "normal", valid = true, unavailable = false;
   const calls = [];
-  let malformed = false;
+  let malformed = false, trial = null, failSubmit = false, posts = 0;
   const ctx = {location:{pathname,protocol},document:{getElementById:id=>nodes.get(id),createElement:element},fetch:async(url,options)=>{
     calls.push({url,options});
     assert.equal(options.credentials,"same-origin");
     assert.equal(options.redirect,"error");
     if(url==="/api/logout"){assert.equal(options.method,"POST");authenticated=false;return {ok:true};}
+    if(url==="/api/admin-trial"){
+      assert.equal(role,"admin");assert.equal(authenticated,true);
+      return {ok:!!trial,headers:{get:()=>"application/json"},json:async()=>trial};
+    }
+    if(url==="/api/builds" && options.method==="POST"){
+      posts++;assert.deepEqual(JSON.parse(options.body),{request_id:"trial-once",payload:{
+        device:"tyfza1-2p5g",profile:"original",extra_packages:[]}});
+      assert.equal(options.headers["Content-Type"],"application/json");
+      if(failSubmit) throw new Error("network");
+      return {ok:true,headers:{get:()=>"application/json"},json:async()=>({state:"submitted",run_id:123})};
+    }
     if(url==="/api/quota"){
       assert.equal(authenticated,true);
-      return {ok:true,headers:{get:()=>"application/json"},json:async()=>({day:"2026-12-22",timezone:"Asia/Shanghai",used:1,limit:role==="admin"?null:2,remaining:role==="admin"?null:1,submission_enabled:false})};
+      return {ok:true,headers:{get:()=>"application/json"},json:async()=>({day:"2026-12-22",timezone:"Asia/Shanghai",used:1,limit:role==="admin"?null:2,remaining:role==="admin"?null:1,submission_enabled:!!trial && trial.available})};
     }
     if(url==="/api/builds"){
       assert.equal(authenticated,true);
@@ -29,7 +40,7 @@ function fixture(pathname="/",protocol="https:") {
     if(unavailable) return {ok:false,status:404,headers:{get:()=>"text/html"},json:async()=>({})};
     return {ok:true,headers:{get:()=>valid?"application/json; charset=utf-8":"text/html"},json:async()=>({authenticated,role:authenticated?role:null})};
   }};
-  return {nodes,calls,ctx,login(r="normal"){authenticated=true;role=r;},invalid(){valid=false;},malformed(){malformed=true;},unavailable(){unavailable=true;}};
+  return {nodes,calls,ctx,posts:()=>posts,trial(v=true){trial={request_id:"trial-once",device:"tyfza1-2p5g",variant:"original",available:v,state:"unused"};},failSubmit(){failSubmit=true;},login(r="normal"){authenticated=true;role=r;},invalid(){valid=false;},malformed(){malformed=true;},unavailable(){unavailable=true;}};
 }
 (async()=>{
   for(const f of [fixture("/other/"),fixture("/","http:")]){
@@ -70,7 +81,22 @@ function fixture(pathname="/",protocol="https:") {
     await f.nodes.get("pilot-logout").click();
     assert.equal(f.nodes.get("pilot-login").hidden,false);assert.equal(f.nodes.get("pilot-logout").hidden,true);
     assert.equal(f.nodes.get("pilot-history").hidden,true);assert.equal(list.children.length,0);
-    assert.equal(f.calls.length,6);
+    assert.equal(f.calls.length,role==="admin"?7:6);
   }
+  for(const fail of [false,true]){
+    const f=fixture();f.login("admin");f.trial();if(fail)f.failSubmit();
+    await connect(f.ctx);
+    const btn=f.nodes.get("pilot-trial-submit"), panel=f.nodes.get("pilot-trial");
+    assert.equal(panel.hidden,false);assert.equal(btn.hidden,false);
+    await Promise.all([btn.click(),btn.click()]);
+    assert.equal(f.posts(),1);assert.equal(btn.hidden,true);
+    assert.match(f.nodes.get("pilot-trial-status").textContent,fail?/未知.*请勿重试/:/已接收/);
+    await f.nodes.get("pilot-logout").click();assert.equal(panel.hidden,true);
+  }
+  const locked=fixture();locked.login("admin");locked.trial(false);await connect(locked.ctx);
+  assert.equal(locked.nodes.get("pilot-trial-submit").hidden,true);
+  assert.match(locked.nodes.get("pilot-trial-status").textContent,/未就绪/);
+  const normal=fixture();normal.login();normal.trial();await connect(normal.ctx);
+  assert.equal(normal.nodes.get("pilot-trial").hidden,true);assert.equal(normal.posts(),0);
   console.log("PASS: pilot UI login, quota, private history, validated run links, logout and Pages isolation (mocked)");
 })().catch(e=>{console.error(e);process.exitCode=1;});

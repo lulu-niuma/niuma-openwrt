@@ -19,3 +19,7 @@ https://docs.github.com/en/rest/actions/workflows
 - 凭证是短时本地受信任快照，不是实时 GitHub 规则订阅。规则修改可能在 120 秒窗内尚未反映；任何管理变更必须先停试点/撤销凭证，工作流仍检查批准 commit。当前不自动刷新、不创建定时任务、不持久化管理员令牌。真实元数据校验和单次调度仍待正式环境验收。
 
 - 管理端脚本及其 import 的部署代码必须由 root 拥有且不可被网页用户/普通用户改写；仅执行经所有者审核的固定版本，不以 root 运行可变 checkout。临时 GitHub Runner 的 ci-lock-smoke.py 使用虚构 metadata 测试 root 与实际服务 UID 间的文件边界，不使用真实 Token。
+
+## 网页提交入口
+
+同源 GET /api/admin-trial 仅返回获批准管理员的固定 request_id、device、variant、available、state；无管理/调度 Token，无其他账号数据。登录专用工厂及其他用户返回 404，匿名 401。网页仅在根路径且 offer 合法时显示试点区域，提交按钮仅在 available=true 且 unused 时启用。实际 POST /api/builds 仍由原服务验证精确 Origin、会话、固定身份/ID/变体和当前锁。按键立即禁用，失败或结果未知只读历史，不自动重发。已提交显示为待查真实编译结果，不冒称编译完成或可下载。登录专用工厂和 systemd 仍不切换；禁止把测试通过当作实际授权。

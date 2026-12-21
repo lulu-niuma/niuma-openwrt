@@ -101,5 +101,51 @@ class AdminTrialTests(unittest.TestCase):
         self.assertEqual(self.calls[0][1]["expected_workflow_commit"],COMMIT)
         self.assertEqual(self.calls[0][2],"dispatch-fixture")
 
+    def test_http_offer_and_submission_boundary(self):
+        import io
+        from http_api import SESSION
+        app=self.app()
+        identities={"a"*43:("github:123","admin"),"b"*43:("github:456","admin"),
+                    "c"*43:("github:789","normal")}
+        app.login.identity=lambda session, now: identities.get(session)
+        app.clock=lambda: int(self.now.timestamp())
+        def request(path,token=None,method="GET",body=None,origin=self.env["NIUMA_ORIGIN"],query=""):
+            raw=json.dumps(body).encode() if body is not None else b""
+            env=dict(REQUEST_METHOD=method,PATH_INFO=path,QUERY_STRING=query,
+                     HTTP_HOST="pilot.example.invalid",HTTP_ORIGIN=origin,
+                     HTTP_COOKIE=SESSION+"="+token if token else "",
+                     CONTENT_TYPE="application/json",CONTENT_LENGTH=str(len(raw)))
+            env["wsgi.input"]=io.BytesIO(raw)
+            out={}
+            def start(status,headers):
+                out["status"]=int(status.split()[0])
+            out["data"]=json.loads(b"".join(app(env,start)))
+            return out
+        endpoint="/api/admin-trial"
+        self.assertEqual(request(endpoint)["status"],401)
+        for token in ("b"*43,"c"*43):
+            self.assertEqual(request(endpoint,token)["status"],404)
+        owner="a"*43
+        self.assertEqual(request(endpoint,owner,query="id=x")["status"],400)
+        offer=request(endpoint,owner)["data"]
+        self.assertEqual(offer,dict(request_id="trial-once",device=TYFZA1_DEVICE,
+                         variant="original",available=True,state="unused"))
+        self.current=False
+        self.assertFalse(request(endpoint,owner)["data"]["available"])
+        self.current=True
+        body=dict(request_id=offer["request_id"],payload=dict(device=offer["device"],
+                  profile=offer["variant"],extra_packages=[]))
+        self.assertEqual(request("/api/builds",owner,"POST",body,origin="https://other.invalid")["status"],403)
+        self.assertEqual(request("/api/builds","b"*43,"POST",body)["status"],403)
+        self.assertEqual(request("/api/builds",owner,"POST",body)["status"],202)
+        self.assertEqual(request("/api/builds",owner,"POST",body)["data"]["state"],"duplicate")
+        self.assertEqual(len(self.calls),1)
+        self.assertEqual(request(endpoint,owner)["data"]["state"],"submitted")
+        self.assertFalse(request(endpoint,owner)["data"]["available"])
+        self.assertFalse(request("/api/quota",owner)["data"]["submission_enabled"])
+        self.current=False
+        self.assertEqual(request(endpoint,owner)["data"]["state"],"submitted")
+        self.assertEqual(request("/api/builds/trial-once",owner)["data"]["run_id"],"123")
+
 if __name__=="__main__":
     unittest.main()

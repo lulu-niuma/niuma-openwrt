@@ -1,4 +1,4 @@
-/* Login-only pilot UI. No credentials or build dispatch in browser. */
+/* Same-origin account and explicitly approved one-run trial. No GitHub credentials in browser. */
 (function () {
   "use strict";
   async function connect({location, document, fetch}) {
@@ -15,6 +15,71 @@
     const historyRefresh = document.getElementById("pilot-history-refresh");
     const options = {credentials:"same-origin", cache:"no-store", redirect:"error"};
     let generation = 0;
+    const trial = document.getElementById("pilot-trial");
+    const trialStatus = document.getElementById("pilot-trial-status");
+    const trialSubmit = document.getElementById("pilot-trial-submit");
+    let trialGeneration = 0, offer = null, attempted = false;
+    const trialStates = {unused:"尚未提交",reserved:"已预留，待管理员核实",
+      uncertain:"提交结果待核实，请勿重试",rejected:"未提交，请核对原因",
+      submitted:"GitHub 已接收，实际编译结果待查"};
+    function clearTrial() {
+      trialGeneration++;
+      offer = null;
+      if (trial) trial.hidden = true;
+      if (trialStatus) trialStatus.textContent = "";
+      if (trialSubmit) {trialSubmit.hidden = true; trialSubmit.disabled = true;}
+    }
+    async function refreshTrial() {
+      if (!trial || !trialStatus || !trialSubmit || location.pathname !== "/") return;
+      const current = ++trialGeneration;
+      try {
+        const res = await fetch("/api/admin-trial",options);
+        if (!res.ok || !/^application\/json(?:;|$)/i.test(res.headers.get("content-type") || "")) return;
+        const data = await res.json();
+        if (!data || typeof data.request_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(data.request_id)
+            || data.device !== "tyfza1-2p5g" || !["original","without-tcpdump"].includes(data.variant)
+            || typeof data.available !== "boolean" || !Object.prototype.hasOwnProperty.call(trialStates,data.state)
+            || (data.available && data.state !== "unused")) return;
+        if (current !== trialGeneration) return;
+        trial.hidden = false;
+        offer = data;
+        const variant = data.variant === "original" ? "保留 tcpdump" : "不含 tcpdump";
+        trialStatus.textContent = variant + " · " + trialStates[data.state] +
+          (data.state === "unused" && !data.available ? " · 编译锁未就绪" : "");
+        trialSubmit.hidden = !data.available || attempted;
+        trialSubmit.disabled = trialSubmit.hidden;
+      } catch (_) { /* No offer means no submission. */ }
+    }
+    if (trialSubmit) trialSubmit.addEventListener("click", async () => {
+      if (!offer || !offer.available || attempted || trialSubmit.disabled) return;
+      const selected = offer;
+      const current = trialGeneration;
+      attempted = true;
+      trialSubmit.disabled = true;
+      trialSubmit.hidden = true;
+      trialStatus.textContent = "正在提交一次试点，请勿重复操作";
+      try {
+        const res = await fetch("/api/builds",{...options,method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({request_id:selected.request_id,payload:{
+            device:selected.device,profile:selected.variant,extra_packages:[]}})});
+        if (!/^application\/json(?:;|$)/i.test(res.headers.get("content-type") || "")) throw new Error("unknown");
+        const result = await res.json();
+        const messages = {submitted:"GitHub 已接收，实际编译结果待查",
+          duplicate:"已有请求，请核对历史记录，不会重复提交",
+          uncertain:"提交结果待核实，请勿重试", "not-claimed":"请求待核实，请勿重试",
+          disabled:"编译关闭，请联系管理员", "device-disabled":"编译锁未就绪，请联系管理员",
+          denied:"请求未获授权", unauthenticated:"登录已失效", rejected:"请求未提交，请核对原因",
+          conflict:"请求冲突，请勿重试"};
+        if (!result || !Object.prototype.hasOwnProperty.call(messages,result.state)) throw new Error("unknown");
+        if (current !== trialGeneration) return;
+        trialStatus.textContent = messages[result.state];
+      } catch (_) {
+        if (current !== trialGeneration) return;
+        trialStatus.textContent = "提交结果未知，请勿重试；先查询任务记录。";
+      }
+      if (current === trialGeneration) await refreshHistory();
+    });
     function clearHistory() {
       generation++;
       if (history) history.hidden = true;
@@ -81,6 +146,7 @@
       logout.hidden = !me.authenticated;
       panel.hidden = false;
       clearHistory();
+      clearTrial();
       if (me.authenticated && history && historyRefresh) {
         history.hidden = false;
         historyRefresh.disabled = false;
@@ -111,12 +177,14 @@
           status.textContent += " · 额度暂不可查询";
         }
         await refreshHistory();
+        if (me.role === "admin") await refreshTrial();
       }
     }
     try { await refresh(); } catch (_) {
       // Static hosting (e.g. GitHub Pages) has no same-origin backend yet:
       // show the panel honestly instead of hiding progress, with no login.
       clearHistory();
+      clearTrial();
       status.textContent = "登录试点准备中：后端尚未上线，编译提交未开放";
       login.hidden = true;
       logout.hidden = true;
@@ -126,6 +194,7 @@
     if (historyRefresh) historyRefresh.addEventListener("click", refreshHistory);
     logout.addEventListener("click", async () => {
       clearHistory();
+      clearTrial();
       logout.disabled = true;
       try {
         const response = await fetch("/api/logout", {...options, method:"POST"});
