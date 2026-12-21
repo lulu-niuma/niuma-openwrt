@@ -2,7 +2,7 @@ name: Test offline build quota admission
 on:
   push:
     branches: [main]
-    paths: ['prototype/**', 'catalog/build-policy.json', '.github/workflows/test-admission.yml']
+    paths: ['prototype/**', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,3 +13,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python3 -m unittest discover -s prototype -v
+
+      - run: node prototype/test_platform.cjs
