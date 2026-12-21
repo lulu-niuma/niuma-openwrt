@@ -54,9 +54,12 @@
       },
       "test_profile_branch": "work/tyfza1-passwall1-xray",
       "test_profile_status": "build-running",
-      "imagebuilder_status": "export-implemented-awaiting-build",
+      "imagebuilder_status": "config-verified-export-and-repack-implemented-awaiting-build",
       "baseline_package_count": 495,
-      "baseline_inventory_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480"
+      "baseline_inventory_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480",
+      "imagebuilder_preflight_run": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325",
+      "imagebuilder_workflow": "https://github.com/lulu-niuma/niuma-openwrt/actions/workflows/repack-tyfza1.yml",
+      "baseline_inventory": "./tyfza1-baseline-packages.json"
     }
   ]
 }
