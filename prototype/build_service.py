@@ -15,6 +15,20 @@ class BuildService:
         for device, dispatcher in self.routes.items():
             if device not in (DEVICE,TYFZA1_DEVICE) or dispatcher.device!=device or dispatcher.admission is not admission:
                 raise ValueError("Invalid device routing or mismatched quota database")
+    def quota(self, session, *, now=None):
+        now = datetime.now(timezone.utc) if now is None else now
+        if now.utcoffset() is None:
+            raise ValueError("Invalid server time")
+        identity = self.login.identity(session, int(now.timestamp()))
+        if identity is None:
+            return None
+        principal, role = identity
+        result = self.admission.quota(principal, role, now)
+        access = self.admission.access
+        permitted = role == "admin" or (role == "normal" and access["public_submission_enabled"])
+        result["submission_enabled"] = bool(self.enabled and permitted and any(r.enabled for r in self.routes.values()))
+        return result
+
     def submit(self, session, request_id, payload, *, now=None):
         if not self.enabled:
             return {"state":"disabled"}
