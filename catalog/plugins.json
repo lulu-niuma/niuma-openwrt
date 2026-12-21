@@ -8,13 +8,14 @@
       "target_devices": [
         "tyfza1-2p5g"
       ],
-      "status": "config-verified-build-running",
+      "status": "offline-firmware-verified-hardware-pending",
       "default_core": "xray-core",
       "feed": "passwall_luci",
       "feed_commit": "ed2cd8f461e1b120384430ebd9b7d6f10979b5fc",
-      "notes": "Only enabled in the TYFZA1 test branch; not yet included in a released firmware.",
+      "notes": "Included in the actual audited TYFZA1 test firmware; hardware runtime and stable release pending.",
       "version": "26.12.13-r1",
-      "validation_run": 50825112256
+      "validation_run": 50825112256,
+      "firmware_audit_run": 50840821788
     },
     {
       "id": "xray-core",
@@ -23,13 +24,14 @@
       "target_devices": [
         "tyfza1-2p5g"
       ],
-      "status": "config-verified-build-running",
+      "status": "offline-firmware-verified-hardware-pending",
       "feed": "passwall_packages",
       "feed_commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5",
       "default_for": "luci-app-passwall",
-      "notes": "Single default proxy core in the test profile.",
+      "notes": "Included in the actual audited TYFZA1 test firmware; hardware runtime and stable release pending.",
       "version": "26.11.9",
-      "validation_run": 50825112256
+      "validation_run": 50825112256,
+      "firmware_audit_run": 50840821788
     },
     {
       "id": "sing-box",
@@ -96,7 +98,7 @@
         "x86-64-generic"
       ],
       "status": "build-verified",
-      "notes": "Available in the x86 custom workflow allowlist; not included in the successful custom build yet."
+      "notes": "Included in successful x86 custom build run 50820869602."
     }
   ]
 }
