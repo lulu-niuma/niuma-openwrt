@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "status": "not-enabled",
+  "releases": [],
+  "notes": "No OTA release authorized. Test builds and workflow artifacts are not upgrade releases. Publish only after board-specific hardware acceptance, signature verification and owner approval."
+}
