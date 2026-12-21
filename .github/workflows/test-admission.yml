@@ -23,3 +23,19 @@ jobs:
       - run: node prototype/test_pilot_ui.cjs
       - name: Real HTTPS proxy and WSGI smoke (no OAuth or builds)
         run: bash deploy/ci-smoke.sh
+      - name: Check out approved login-only release candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 575590023d21847c655e66a968377fd39eb274bb
+          path: approved-pilot-source
+          persist-credentials: false
+      - name: Package approved login-only runtime
+        run: python3 deploy/package_login_pilot.py --source approved-pilot-source --output dist/niuma-login-pilot-5755900.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: niuma-login-pilot-5755900
+          path: |
+            dist/niuma-login-pilot-5755900.zip
+            dist/niuma-login-pilot-5755900.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
