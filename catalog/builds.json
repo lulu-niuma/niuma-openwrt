@@ -192,9 +192,18 @@
       "id": 50860615238,
       "project": "tyfza1-2p5g",
       "profile": "standalone-imagebuilder-repack",
-      "status": "running",
+      "status": "failure",
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50860615238",
-      "notes": "Reassemble the same package manifest; verify original kernel and board-critical runtime files before allowing custom packages."
+      "notes": "Repack generated image; kernel, manifest, common runtime and metadata passed. Board-critical comparison blocked publication: 247 paths in missing local kmod repository. Repack artifact not published.",
+      "report_artifact": 17464615468
+    },
+    {
+      "id": 50861088502,
+      "project": "tyfza1-2p5g",
+      "profile": "standalone-imagebuilder-repack-retest",
+      "status": "running",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502",
+      "notes": "Preserve exact source-built local kmod repository; same ImageBuilder, unchanged acceptance gate."
     }
   ]
 }
