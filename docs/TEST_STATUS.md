@@ -58,3 +58,5 @@
 - 独立锁凭证/管理员接线：[50923173353](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50923173353) success，96 项 Python + Node + HTTPS + 实际 Linux 权限。
 - 网页管理员入口：[50923859595](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50923859595) success，97 项 Python + Node + HTTPS + 权限 smoke。
 - 本轮只读历史资源核对：50867530188 / 50873452062 两个 job success，固件产物 17465693211 / 17470340318 元数据存在；后者 expires 2026-12-28T18:51:04Z，SHA256 ZIP digest d0e4223efba4ae4112a7842b4e5ab39beb200064ab12ce857848c0db44aacdaa。未下载或验字节，不能证明当前用户可下载；新结果查询回归以本轮 CI 为准。
+
+- PR #4 获所有者批准合并，merge 575590023d21847c655e66a968377fd39eb274bb，main CI [50928336373](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50928336373) success；109 项 Python、Node、HTTPS、权限与加密回归。新部署包生成以本轮 CI 结果为准，未部署、未触发固件构建。
