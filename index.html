@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="牛马 OpenWrt 固件编译平台：选择设备与插件，通过 GitHub Actions 编译测试固件。">
+<title>牛马 OpenWrt · 固件编译平台</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2d;--line:#26364d;--muted:#9fb0c5;--text:#eef5ff;--accent:#6ee7b7;--blue:#7dd3fc;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#18334a 0,transparent 60%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 18px 64px}.hero{padding:24px 0 28px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:13px}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:720px;margin:12px 0 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);font-size:12px;margin:8px 6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.card{background:linear-gradient(180deg,#142237,var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 32px #0003}.card h2{font-size:22px;margin:0 0 8px}.muted{color:var(--muted)}.status{display:inline-block;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;background:#173d35;color:var(--accent)}.status.pending{background:#3b2f17;color:var(--warn)}
+label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}input{accent-color:#6ee7b7;width:17px;height:17px}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#06241b;border:0;border-radius:10px;padding:11px 15px;font-weight:800;text-decoration:none;cursor:pointer;margin-top:12px}button.secondary,.button.secondary{background:#243a55;color:var(--text);border:1px solid #38516f}.actions{display:flex;gap:10px;flex-wrap:wrap}.section{margin-top:24px}.section h2{font-size:23px}.notice{border-left:3px solid var(--warn);padding:10px 14px;background:#30271655;border-radius:0 10px 10px 0;color:#f7dfaa}.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#07101d;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-wrap:anywhere}.small{font-size:13px}.footer{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;color:var(--muted);font-size:13px}a{color:var(--blue)}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}@media(max-width:480px){main{padding:22px 14px 48px}.checks{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body><main>
+<header class="hero">
+<div class="eyebrow">NIUMA · OPEN SOURCE FIRMWARE BUILDER</div>
+<h1>牛马 OpenWrt</h1>
+<p>统一管理设备、插件与编译任务。先从 x86/64 和 TYFZA1 开始，后续逐步接入更多 OpenWrt 设备。</p>
+<span class="tag">公开源码</span><span class="tag">GitHub Actions 标准 Runner</span><span class="tag">管理员手动触发</span>
+</header>
+<div class="grid">
+<section class="card">
+<h2>x86 / 64 软路由</h2><p class="muted">官方 OpenWrt 25.12.6 ImageBuilder。适用于通用 x86/64 测试设备，不适用于 TYFZA1。</p>
+<span class="status">首次编译通过</span>
+<p class="small muted">已验证基础镜像与诊断插件组合。尚未完成真实硬件启动验收。</p>
+<div class="section">
+<strong>选择附加软件包</strong>
+<div class="checks" id="packages">
+<label><input type="checkbox" value="htop"> htop · 资源监控</label>
+<label><input type="checkbox" value="iperf3"> iperf3 · 网络测速</label>
+<label><input type="checkbox" value="curl"> curl · 网络工具</label>
+<label><input type="checkbox" value="tcpdump"> tcpdump · 抓包</label>
+<label><input type="checkbox" value="luci-app-ddns"> DDNS · 动态域名</label>
+</div>
+<div class="mono" id="package-list">未选择附加软件包</div>
+<div class="actions">
+<button id="copy">复制自选软件包</button>
+<a class="button secondary" href="https://github.com/lulu-niuma/niuma-openwrt/actions/workflows/build-x86.yml" target="_blank" rel="noopener">打开 x86 编译</a>
+</div>
+<p class="small muted">在 Actions 中选择 custom，并将复制的包名粘贴到 extra_packages。只允许上面列出的软件包。</p>
+</div>
+</section>
+<section class="card">
+<h2>天邑 TYFZA1 2.5G 光猫</h2><p class="muted">使用 PonWRT 专用 RTL9617C 驱动、PON/ONU 组件与双 PE 硬件加速，不使用通用 x86 镜像。</p>
+<span class="status pending">定制编译验证中</span>
+<p class="small muted">正在单独分支测试 PassWall 1 + Xray-core。Sing-box 暂不作为默认核心。</p>
+<ul class="small muted"><li>底层驱动和原厂校准数据保持不动</li><li>build_only 模式，不发布正式 Release</li><li>未通过真机启动、光口和网络验收前不建议刷入</li></ul>
+<div class="actions">
+<a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/actions/workflows/build-release.yml" target="_blank" rel="noopener">打开 TYFZA1 编译</a>
+<a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/tree/work/tyfza1-passwall1-xray/configs" target="_blank" rel="noopener">查看测试配置</a>
+</div>
+<p class="small muted">测试分支：work/tyfza1-passwall1-xray。手动运行时选择 build_only=true，并填写 configs/tyfza1-passwall1-xray.config。</p>
+</section>
+</div>
+<section class="section card">
+<h2>编译规则</h2>
+<div class="notice">编译产物不等于可刷机固件。不同设备的 CPU 架构、Flash 布局、引导器、驱动和校准数据不同，严禁跨设备刷写。</div>
+<ul class="muted"><li>初期只允许仓库管理员手动触发，不接受匿名公共编译任务。</li><li>不在网页中保存 GitHub Token；编译由 GitHub Actions 执行。</li><li>第三方插件先固定上游 commit，再做依赖、容量和运行测试。</li><li>测试产物先作为短期 Artifact 保存，不自动覆盖正式 Release。</li></ul>
+</section>
+<section class="section">
+<h2>项目仓库</h2>
+<div class="grid">
+<div class="card"><strong><a href="https://github.com/lulu-niuma/niuma-openwrt">niuma-openwrt</a></strong><p class="small muted">统一编译平台、设备目录、插件目录、x86 ImageBuilder。</p></div>
+<div class="card"><strong><a href="https://github.com/lulu-niuma/niuma-ponwrt">niuma-ponwrt</a></strong><p class="small muted">TYFZA1 专用 PonWRT 源码与独立编译流程。</p></div>
+</div>
+<p class="small muted"><a href="./catalog/devices.json">设备目录 JSON</a> · <a href="./catalog/plugins.json">插件目录 JSON</a></p>
+</section>
+<footer class="footer">NiuMa OpenWrt · 开源项目。当前为早期测试平台，设备支持与插件状态以目录和编译记录为准。</footer>
+</main>
+<script>
+const boxes=[...document.querySelectorAll('#packages input')],out=document.getElementById('package-list');
+function selected(){return boxes.filter(x=>x.checked).map(x=>x.value)}
+function render(){const v=selected();out.textContent=v.length?v.join(' '):'未选择附加软件包';}
+boxes.forEach(x=>x.addEventListener('change',render));
+document.getElementById('copy').addEventListener('click',async()=>{const v=selected().join(' ');if(!v){out.textContent='请先选择至少一个软件包';return;}try{await navigator.clipboard.writeText(v);out.textContent='已复制：'+v;}catch(e){out.textContent='请手动复制：'+v;}});
+</script></body></html>
