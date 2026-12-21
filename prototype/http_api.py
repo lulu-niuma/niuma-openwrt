@@ -76,6 +76,13 @@ class Application:
                 if result is None:
                     return reply("401 Unauthorized",{"state":"unauthenticated"})
                 return reply("200 OK",result)
+            if method=="GET" and path=="/api/builds":
+                if env.get("QUERY_STRING"):
+                    return reply("400 Bad Request",{"error":"invalid-request"})
+                result=self.service.recent_requests(session,now=datetime.fromtimestamp(now,timezone.utc))
+                if result is None:
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                return reply("200 OK",result)
             if method=="POST" and path in ("/api/logout","/api/builds"):
                 if env.get("HTTP_ORIGIN")!=self.origin or env.get("HTTP_SEC_FETCH_SITE") not in (None,"same-origin"):
                     return reply("403 Forbidden",{"error":"invalid-origin"})
