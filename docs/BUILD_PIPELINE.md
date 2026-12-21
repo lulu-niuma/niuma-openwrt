@@ -8,7 +8,7 @@
 - x86 首轮基础/诊断构建：成功。
 - x86 自选包构建（htop、iperf3、curl、luci-app-ddns、tcpdump）：成功；工作流检查每个输出 manifest 中包含请求包。
 - TYFZA1 原版 build_only：完成；30,300,474 字节 sysupgrade，离线验收通过，495 个 APK 已盘点。
-- TYFZA1 PassWall 1 + Xray-only profile：在 `work/tyfza1-passwall1-xray` 分支进行中。
+- TYFZA1 PassWall 1 + Xray-only profile：已编译成功并通过离线验收，sysupgrade 40,192,314 字节。实际设备容量、FIT 签名真实性、启动、PON 和联网尚待验收。专用 ImageBuilder 正在构建（50834093692）。
 - x86 QEMU BIOS/ext4 启动、六个软件包及虚拟机内部 LuCI 已验证；宿主转发 HTTP 403，真机未验收。TYFZA1 真机未验收。
 
 ## PassWall 试验配置
@@ -37,3 +37,9 @@ PassWall 前端及核心仓库均固定到 commit：
 ## 网站在线验收
 
 GitHub Pages 实际 HTTP 页面、495 个 APK 目录与额度规则文件已通过 GitHub Runner 在线验收（run 50839448931，artifact 17454777273）。网页 JS 模拟回归通过（50838410176）；不等于真实浏览器交互端到端验收或用户系统上线。当前仍仅管理员触发，普通用户每日 3 次额度为已测试但未部署的原型。
+
+## 当前范围锁定
+
+仅完成五项：TYFZA1 定制版验收、专用 ImageBuilder 快速打包、在线平台设备/插件/下载流程、用户系统（普通用户每天 3 次）、在线升级（检测、下载、校验、用户确认）。其他功能暂缓。所有构建继续使用 GitHub 标准托管 Runner。OTA 原型已通过自动测试，但尚未内置固件；stable 清单为空，不得将测试 Artifact 作为正式 OTA 更新。真机验收先由用户备份并执行只读型号、容量及 `sysupgrade -T` 检查，不自动刷机。
+
+定制版产物：https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336/artifacts/17452834715 （限期测试 Artifact）；独立验收：https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788 。
