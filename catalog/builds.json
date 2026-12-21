@@ -42,9 +42,14 @@
       "id": 50816924245,
       "project": "tyfza1-2p5g",
       "profile": "baseline-build-only",
-      "status": "running",
+      "status": "success",
       "packages": [],
-      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245"
+      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245",
+      "notes": "Completed; actual offline firmware checks passed. No hardware test.",
+      "artifact": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245/artifacts/17451460402",
+      "sysupgrade_bytes": 30300474,
+      "rootfs_bytes": 25542390,
+      "kernel_bytes": 4751516
     },
     {
       "id": 50819566336,
@@ -122,6 +127,14 @@
       ],
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50828733570",
       "notes": "Existing artifact 17443724709; QEMU boot and guest package/LuCI checks, no firmware rebuild. Not physical hardware or UEFI validation."
+    },
+    {
+      "id": 50831695480,
+      "project": "tyfza1-2p5g",
+      "profile": "baseline-artifact-inventory",
+      "status": "success",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480",
+      "notes": "Actual baseline offline audit; 495 precompiled APK files with matching firmware checksum; index signature verification and real-device installation pending."
     }
   ]
 }
