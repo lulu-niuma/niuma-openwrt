@@ -165,9 +165,9 @@
       "id": 50835529978,
       "project": "x86-64-generic",
       "profile": "custom-bios-ext4-luci-diagnostics",
-      "status": "running",
+      "status": "failure",
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50835529978",
-      "notes": "Reuse same image; distinguish guest LAN HTTP from QEMU host port forwarding."
+      "notes": "Guest BIOS ext4 boot, six packages and guest LAN LuCI HTTP passed. External host-forward returned HTTP 403; not full network acceptance. No change to firmware security defaults."
     }
   ]
 }
