@@ -10,6 +10,12 @@ on:
         description: Exact 40-character commit SHA of that run
         required: true
         type: string
+      variant:
+        description: Controlled test selection; all board-critical components remain mandatory
+        required: true
+        type: choice
+        options: [original, without-tcpdump]
+        default: original
 permissions:
   contents: read
   actions: read
@@ -35,7 +41,9 @@ jobs:
           cd exported
           sha256sum -c SHA256SUMS
           test "$(cat source-commit.txt)" = "$SOURCE_COMMIT"
-      - name: Reassemble original package set
+      - name: Reassemble selected package set
+        env:
+          VARIANT: ${{ inputs.variant }}
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -59,13 +67,22 @@ jobs:
           test -s runtime/usr/share/tyfza1/kmods/packages.adb
           python3 - <<'PY' > reports/requested-packages.txt
           from pathlib import Path
-          import re
+          import re, os
           names = []
           for line in Path("exported/original.manifest").read_text().splitlines():
               fields = line.split(" - ", 1)
               assert len(fields) == 2 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+~-]*", fields[0]), line
               names.append(fields[0])
           assert len(names) == len(set(names)) and {"kernel","luci-app-passwall","xray-core"} <= set(names)
+          variant = os.environ["VARIANT"]
+          assert variant in ("original", "without-tcpdump")
+          lines = Path("exported/original.manifest").read_text().splitlines()
+          if variant == "without-tcpdump":
+              assert "tcpdump" in names
+              names.remove("tcpdump")
+              lines = [line for line in lines if not line.startswith("tcpdump - ")]
+              names.append("-tcpdump")
+          Path("reports/expected.manifest").write_text("\n".join(lines)+"\n")
           print(" ".join(names))
           PY
           cd builder
@@ -82,7 +99,7 @@ jobs:
           mapfile -t manifests < <(find "$target" -maxdepth 1 -type f -name '*tianyi_tyfza1.manifest')
           test "${#kernels[@]}" = 1 && test "${#roots[@]}" = 1 && test "${#images[@]}" = 1 && test "${#manifests[@]}" = 1
           cmp exported/original-kernel.itb "${kernels[0]}"
-          diff -u <(sort exported/original.manifest) <(sort "${manifests[0]}")
+          diff -u <(sort reports/expected.manifest) <(sort "${manifests[0]}")
           builder/staging_dir/host/bin/fwtool -q -i reports/metadata.json "${images[0]}"
           jq -e '.tyfza1_storage == "factory-v1" and (.supported_devices | index("tianyi,tyfza1-2p5g") != null)' reports/metadata.json
           cp "${kernels[0]}" output/kernel.itb
@@ -101,7 +118,7 @@ jobs:
               if path.is_file():
                   actual = subprocess.check_output(["unsquashfs","-cat",str(out/"rootfs.squashfs"),str(path.relative_to("runtime"))])
                   assert actual == path.read_bytes(), str(path)
-          print(json.dumps({"result":"repack-structure-passed-board-files-pending","kernel_unchanged":True,"manifest_unchanged":True,"runtime_files_unchanged":True,"rootfs_bytes":(out/"rootfs.squashfs").stat().st_size,"sysupgrade_bytes":(out/"sysupgrade.bin").stat().st_size,"hardware_test":"pending","signature_authenticity":"not independently verified"},indent=2))
+          print(json.dumps({"result":"repack-structure-passed-board-files-pending","kernel_unchanged":True,"manifest_matches_requested":True,"runtime_files_unchanged":True,"rootfs_bytes":(out/"rootfs.squashfs").stat().st_size,"sysupgrade_bytes":(out/"sysupgrade.bin").stat().st_size,"hardware_test":"pending","signature_authenticity":"not independently verified"},indent=2))
           PY
           # Compare the original build's board-critical files against the repack.
           # A matching package manifest alone does not prove that local kmods,
