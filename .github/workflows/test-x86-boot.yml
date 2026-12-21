@@ -49,9 +49,10 @@ jobs:
                   elif idx != 1:
                       raise RuntimeError("OpenWrt serial shell did not start")
                   guest.sendline("ubus call system board; ok=1; for p in luci luci-i18n-base-zh-cn htop iperf3 curl luci-app-ddns; do apk info -e \"$p\" || ok=0; done; if [ \"$ok\" = 1 ] && command -v htop && command -v iperf3 && command -v curl; then printf '\\nNIUMA_%s\\n' PACKAGES_OK; else printf '\\nNIUMA_%s\\n' PACKAGES_FAIL; fi")
-                  idx = guest.expect([r"\r?\nNIUMA_PACKAGES_OK\r?\n", r"\r?\nNIUMA_PACKAGES_FAIL\r?\n"], timeout=60)
+                  idx = guest.expect([r"\r*\nNIUMA_PACKAGES_OK\r*\n", r"\r*\nNIUMA_PACKAGES_FAIL\r*\n"], timeout=60)
                   if idx != 0:
                       raise RuntimeError("Missing requested packages in running guest")
+                  print("Guest booted; all six package checks passed")
                   # Default LAN IP is only reachable through a loopback-only forwarding port.
                   for attempt in range(30):
                       try:
