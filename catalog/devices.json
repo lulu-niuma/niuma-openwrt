@@ -32,18 +32,21 @@
       "label": "天邑 TYFZA1 2.5G 光猫",
       "backend": "ponwrt-source",
       "workflow": "https://github.com/lulu-niuma/niuma-ponwrt/actions/workflows/build-release.yml",
-      "status": "baseline-build-pending",
+      "status": "baseline-build-running",
       "boot_test": "pending",
       "packages": {
         "required": [],
-        "optional": [],
-        "planned": [
-          "luci-app-passwall",
-          "xray-core",
+        "optional": [
           "sing-box"
         ],
-        "note": "定制软件包尚未验证；保留底层驱动与原厂数据，不允许跨设备刷机"
-      }
+        "planned": [
+          "luci-app-passwall",
+          "xray-core"
+        ],
+        "note": "PassWall 1 + Xray-only profile is building in an isolated test branch. Sing-box remains optional and is disabled by default. No TYFZA1 firmware has passed device boot testing yet."
+      },
+      "test_profile_branch": "work/tyfza1-passwall1-xray",
+      "test_profile_status": "build-running"
     }
   ]
 }
