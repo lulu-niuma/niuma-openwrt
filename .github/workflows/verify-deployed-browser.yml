@@ -1,0 +1,29 @@
+name: Verify deployed website in Chromium
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: deployed-browser-test
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned browser harness
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser-test" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/browser-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise deployed site without submitting builds
+        run: |
+          set -euo pipefail
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node prototype/test_deployed_browser.cjs
