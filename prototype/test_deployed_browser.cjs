@@ -32,6 +32,14 @@ async function main() {
         assert.match(await page.locator('body').innerText(),/正式用户提交尚未开放/);
         assert.equal(await page.locator('a[href*="/artifacts/17452834715"]').count(),1);
         assert.equal(await page.locator('a[href*="/actions/runs/50840821788"]').count(),1);
+        for(const variant of ['original','without-tcpdump']){
+          await page.locator('#tyfza1-variant').selectOption(variant);
+          await page.locator('#tyfza1-copy').click();
+          await page.waitForFunction(()=>document.getElementById('tyfza1-copy-status').textContent.startsWith('已复制参数：'));
+          assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'source_run=50834093692\nsource_commit=e5c239339401db0de052757d65fccc63f0744dc7\nvariant='+variant);
+        }
+        assert.equal(await page.locator('a[href*="/artifacts/17464775620"]').count(),1);
+        assert.equal(await page.locator('a[href*="/artifacts/17464431870"]').count(),1);
         const refresh=page.locator('#refresh-builds');
         await page.waitForFunction(()=>!document.getElementById('refresh-builds').disabled,{}, {timeout:45000});
         await refresh.click();
