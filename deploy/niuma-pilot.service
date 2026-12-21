@@ -13,7 +13,7 @@ ExecStartPre=/opt/niuma-openwrt/.venv/bin/python deploy_preflight.py
 # Single worker for the pilot: SQLite state, first-init safety.
 # No access logger (Gunicorn's default access format includes the query).
 # Shared proxy group is confined to the socket; state remains mode 0700.
-ExecStart=/opt/niuma-openwrt/.venv/bin/gunicorn --workers 1 --bind unix:/run/niuma-pilot/pilot.sock --umask 0007 --timeout 30 --error-logfile - --log-level error "pilot_app:create_app()"
+ExecStart=/opt/niuma-openwrt/.venv/bin/gunicorn --workers 1 --bind unix:/run/niuma-pilot/pilot.sock --umask 0007 --timeout 30 --no-control-socket --error-logfile - --log-level error "pilot_app:create_app()"
 RuntimeDirectory=niuma-pilot
 RuntimeDirectoryMode=0750
 StateDirectory=niuma-pilot/state
