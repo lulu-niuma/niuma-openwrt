@@ -38,7 +38,7 @@ async function main() {
           await page.waitForFunction(()=>document.getElementById('tyfza1-copy-status').textContent.startsWith('已复制参数：'));
           assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'source_run=50834093692\nsource_commit=e5c239339401db0de052757d65fccc63f0744dc7\nvariant='+variant);
         }
-        assert.equal(await page.locator('a[href*="/artifacts/17464775620"]').count(),1);
+        assert.equal(await page.locator('a[href*="/artifacts/17465693211"]').count(),1);
         assert.equal(await page.locator('a[href*="/artifacts/17464431870"]').count(),1);
         const refresh=page.locator('#refresh-builds');
         await page.waitForFunction(()=>!document.getElementById('refresh-builds').disabled,{}, {timeout:45000});
@@ -47,6 +47,7 @@ async function main() {
         const refreshText=await page.locator('#build-refresh-result').innerText();
         assert.match(refreshText,/已读取 GitHub|未能更新/);
         const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+        if(overflow) console.error('Overflow elements:', await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,id:e.id,right:e.getBoundingClientRect().right}))));
         assert(!overflow,'Horizontal document overflow at '+viewport.width);
         assert.deepEqual(errors,[]);
         console.log('PASS viewport',viewport.width,'selection, clipboard, live inventory, no overflow, owner-only, refresh:',refreshText);
