@@ -1,0 +1,36 @@
+# 当前交接点 — 2026-12-22（北京时间）
+
+接手：Muse AI（6907699）。只限本平台及配套固件仓库；权限由 GitHub 管理员核实均为 Write。原助手停止该项目代码写入。先读 AGENTS.md。
+
+## 代码位置
+
+- 平台： https://github.com/lulu-niuma/niuma-openwrt
+- 公开静态站： https://lulu-niuma.github.io/niuma-openwrt/
+- 开发分支：work/owner-pilot-wsgi-20261222
+- 继续现有 PR： https://github.com/lulu-niuma/niuma-openwrt/pull/2
+- 交接前最后功能 commit：6c4eca25e9764e4bc3ec9043307e2c926cdecfde（24 次提交）；基线 main：40bb5a3f00e1759c0c5325e01931d72f199d66d6。PR 尚未合并、无冲突；后续交接文档提交不等于功能变更。接手时核对实时 head，不回退到旧 SHA。
+- 最终功能回归实际确认 success： https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880483490
+- 固件后端： https://github.com/lulu-niuma/niuma-ponwrt；main 在交接核对时为 7655bfe53c8e68815564b9eecadc30ee0f35d011（v0.9.5-beta），另有 work/tyfza1-passwall1-xray 分支。只读检查后再决定是否需要修改；未确认外部 submodule 的全部读取与再分发权利。
+
+## 架构与实际完成范围
+
+1. x86/64：官方 OpenWrt 25.12.6 ImageBuilder，基础/诊断/允许列表选包；校验 builder 与 manifest。真实不可变软件包源锁定仍需完成，不能仅填哈希占位启用调度。
+2. TYFZA1：配套独立源码构建，已导出专用 ImageBuilder 并建立长期内部资源 Release。两种已验收快速重组变体（original、without-tcpdump）使用同一固定来源。只在真实变更需要时重新源码构建。
+3. 网页：GitHub Pages 已在线，电脑与手机布局、设备插件选择、495 个 APK 目录、管理员手工触发参数及测试产物链接通过既有测试。静态站不运行后端。
+4. 用户后端：prototype/pilot_app.py:create_app() 为 WSGI 工厂，GitHub OAuth、SQLite、同源 Cookie、每日额度及任务台账已在 PR #2 实现并自动测试。prototype/pilot-ui.js + index.html 提供登录、退出、剩余额度、最近 50 条自己的任务及已确认 run ID 链接。HTTPS 根路径和有效 API 才显示登录面板。GET /api/me、/api/quota、/api/builds 与 POST /api/logout 等已实现；POST /api/builds 在试点中保持禁用。
+5. 调度：prototype/build_request.py、admission.py、build_service.py、dispatcher.py 已实现允许列表、设备隔离、原子额度、一次性认领、不确定结果保留与模拟调度。真实调度没有开启。任务台账的 submitted 仅表示已提交，不是编译成功；当前不是自动产物交付。
+6. OTA：已有离线校验原型和 11 项主机集成测试，未内置正式固件，stable 不发布。真机启动、PON、Wi-Fi、LAN、升级与恢复尚待实际设备验收。
+
+## 当前卡点
+
+- 正式同源 HTTPS 运行环境、受支持的生产 WSGI 服务、OAuth 应用及真实用户登录尚未配置/验收。先做部署包和配置检查，不自作主张购机或操作现有服务器。
+- PR #2 代码通过模拟/联合测试，尚未合并；所有者批准后才合并。新文档提交后的 CI 状态另行核对。
+- 真实调度需独立最小权限凭据、保护且核实不可变 ref、真实软件包锁、运行结果核对、缓存与产物授权。普通用户和 VIP 提交关闭。
+- Muse 连接器曾报告没有列 Actions 运行历史的工具。优先使用 PR check 或现有 run 链接，无法读取日志就报告缺口，请所有者提供证据；不得冒称已通过或为了查日志重新编译。
+- 长期资源为内部草稿，嵌套内容、二进制秘密扫描和再分发权利仍未完全审查；不得公开资源草稿或签名材料。
+
+## 下一步
+
+按 docs/ROADMAP.md 执行。每轮先读最新 head 和本文件，完成后更新本文件的最新提交、实际测试、剩余事项与唯一写入者。原有 docs/BUILD_PIPELINE.md 是历史记录，后面的验收条目覆盖前面的旧状态；不要把早期“编译中”当作当前未完成事项。
+
+禁止重复已有阶段，禁止在公开文档写入真实凭据或无关仓库的信息。
