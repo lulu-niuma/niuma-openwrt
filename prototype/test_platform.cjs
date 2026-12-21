@@ -28,7 +28,7 @@ async function main(){
   assert(node('inventory-results').children.some(x=>x.textContent.startsWith('tcpdump-')));
   input.value='NO_SUCH_PACKAGE_123456';input.events.input();
   assert.equal(node('inventory-results').children.length,0);
-  assert.match(html,/每天 3 次/);
+  assert.match(html,/每天 2 次/);
   console.log('PASS: real inventory and filtering, three live status paths, retained baseline audit, quota text; mocked HTTP/DOM, not browser E2E');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
