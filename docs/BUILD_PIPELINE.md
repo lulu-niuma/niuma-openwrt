@@ -6,7 +6,7 @@
 
 ## 当前验证
 - x86 首轮基础/诊断构建：成功。
-- x86 自选包构建（htop、iperf3、curl、luci-app-ddns）：成功；工作流检查每个输出 manifest 中包含请求包。
+- x86 自选包构建（htop、iperf3、curl、luci-app-ddns、tcpdump）：成功；工作流检查每个输出 manifest 中包含请求包。
 - TYFZA1 原版 build_only：进行中。
 - TYFZA1 PassWall 1 + Xray-only profile：在 `work/tyfza1-passwall1-xray` 分支进行中。
 - 尚未完成 x86 真机启动或 TYFZA1 真机刷机验收。
