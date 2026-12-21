@@ -94,6 +94,49 @@ jobs:
                   assert actual == path.read_bytes(), str(path)
           print(json.dumps({"result":"repack-offline-passed","kernel_unchanged":True,"manifest_unchanged":True,"runtime_files_unchanged":True,"rootfs_bytes":(out/"rootfs.squashfs").stat().st_size,"sysupgrade_bytes":(out/"sysupgrade.bin").stat().st_size,"hardware_test":"pending","signature_authenticity":"not independently verified"},indent=2))
           PY
+          # Compare the original build's board-critical files against the repack.
+          # A matching package manifest alone does not prove that local kmods,
+          # upgrade helpers or generated vendor runtime files survived reassembly.
+          python3 - <<'PY' | tee reports/board-files.json
+          import hashlib, json, os, pathlib, stat, subprocess, tempfile
+          paths = ["lib/modules", "lib/upgrade", "lib/firmware/realtek",
+                   "usr/share/tyfza1", "etc/config/pon", "etc/fw_env.config"]
+          def inventory(image, root):
+              subprocess.run(["unsquashfs", "-no-progress", "-no-xattrs", "-d",
+                              str(root), str(image), *paths], check=True,
+                             stdout=subprocess.DEVNULL)
+              result = {}
+              for p in sorted(root.rglob("*")):
+                  mode = p.lstat().st_mode
+                  name = str(p.relative_to(root))
+                  if stat.S_ISLNK(mode):
+                      result[name] = ["symlink", os.readlink(p)]
+                  elif stat.S_ISREG(mode):
+                      result[name] = ["file", stat.S_IMODE(mode),
+                                      hashlib.sha256(p.read_bytes()).hexdigest()]
+                  elif stat.S_ISDIR(mode):
+                      result[name] = ["directory"]
+                  else:
+                      raise ValueError("Unexpected file type: " + name)
+              return result
+          with tempfile.TemporaryDirectory() as tmp:
+              root = pathlib.Path(tmp)
+              original = inventory(pathlib.Path("exported/original-rootfs.squashfs"), root/"original")
+              repacked = inventory(pathlib.Path("output/rootfs.squashfs"), root/"repacked")
+              required = ["lib/modules", "lib/upgrade", "lib/firmware/realtek",
+                          "usr/share/tyfza1", "etc/config/pon"]
+              for name in required:
+                  assert name in original, "Original missing expected board path: " + name
+              assert "usr/share/tyfza1/kmods/packages.adb" in original, "Original local kmod index missing"
+              changed = [name for name in sorted(original.keys() | repacked.keys())
+                         if original.get(name) != repacked.get(name)]
+              print(json.dumps({"original_entries":len(original),
+                                "repacked_entries":len(repacked),
+                                "changed_paths":changed,
+                                "scope":paths,
+                                "xattrs_and_ownership":"not checked"}, indent=2), flush=True)
+              assert not changed, "Board-critical rootfs files differ; do not publish repack"
+          PY
           (cd output && sha256sum kernel.itb rootfs.squashfs sysupgrade.bin manifest.txt > SHA256SUMS)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: success()
