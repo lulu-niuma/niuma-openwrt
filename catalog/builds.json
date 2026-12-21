@@ -135,6 +135,15 @@
       "status": "success",
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480",
       "notes": "Actual baseline offline audit; 495 precompiled APK files with matching firmware checksum; index signature verification and real-device installation pending."
+    },
+    {
+      "id": 50834093692,
+      "project": "tyfza1-2p5g",
+      "profile": "standalone-imagebuilder-export",
+      "status": "queued",
+      "branch": "work/tyfza1-passwall1-xray",
+      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692",
+      "notes": "Distinct build to export standalone ImageBuilder; concurrency serialized behind 50819566336; requires prior build success. No release."
     }
   ]
 }
