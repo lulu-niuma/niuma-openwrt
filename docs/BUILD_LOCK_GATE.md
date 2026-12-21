@@ -28,4 +28,8 @@ https://docs.github.com/en/rest/actions/workflows
 
 指定管理员手动 GET /api/admin-trial/result；身份与配置固定，服务按已确认 fingerprint/run ID 查询，拒绝任意 run ID 参数。仅接受同仓库、指定 workflow、workflow_dispatch、批准 commit/tag、首次 attempt；状态未核实、失败或运行中不提供下载。成功时只检查唯一 tyfza1-repacked-test-only 的来源、大小、SHA256 digest 元数据和未过期时间，生成 GitHub 固件 Artifact 链接。GitHub 仍负责下载登录/授权；没有独立下载字节哈希校验、缓存豁免或真机验收。默认公共只读查询，若遇 API 限制可另配独立、最小 Actions:read 的 NIUMA_STATUS_TOKEN，不复用调度/管理员/OAuth 密钥。查询不依赖当前短时提交锁，但仍需要试点服务存活。禁止自动重试构建。
 
-**真实试点阻塞项：** 既有 repack 工作流把内部 draft 资源经 locked-resource-transfer Artifact 中转；在公开仓库中 Actions Artifact 可能被已登录用户下载。页面不展示它并不构成保密。新真实运行前必须完成资源内容/许可/秘密审计或使用受控隔离传输；不擅自删除既有证据或公开草稿。此前测试固件包仍是 test-only，不可宣称可安全刷机。
+**真实试点阻塞项：** 旧 repack 工作流将内部 draft 资源明文经 locked-resource-transfer Artifact 中转，公开仓库中的历史 Artifact 可能被已登录用户下载。当前开发分支改为 AES256 加密中转；GitHub Actions 仅上传 locked-resource-transfer-encrypted（.gpg），接收作业解密后重新检查原 SHA256、内部 SHA256SUMS 及 source commit。保留两个作业的权限隔离；没有新增机器、存储服务或重新编译。未合并的修复不改变 main 或历史 Artifact 的访问性。
+
+所有者须在批准实际试点之前完成资源/输出/报告的保密、许可和秘密审计，确认公开仓库最终固件及日志的公开范围；独立生成随机 32 字节密钥（64 位小写十六进制），通过安全渠道设置 Actions secret NIUMA_TYFZA1_TRANSFER_KEY。禁止将密钥放入仓库、网页、构建输入或日志。缺少/格式错误的 key 在访问 draft 前即失败；密钥不是用户输入。加密仅保护中转存储，不防范能修改并运行受信任工作流的仓库写入者；配置 secret 前须收敛协作者、应用权限与受保护运行范围，轮换时不得重用历史密钥。不得用真实资源进行未授权测试。
+
+旧明文 Artifact 不会因新流程加密而自动消失：仅经所有者明确批准后按精确 ID 清理旧中转 Artifact，保留任务记录与合法输出；如已被下载，删除无法追回。此前测试固件仍为 test-only，未完成真机验收。
