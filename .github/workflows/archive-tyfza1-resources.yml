@@ -41,6 +41,9 @@ jobs:
           PY
           (cd exported && sha256sum -c SHA256SUMS)
           test "$(cat exported/source-commit.txt)" = e5c239339401db0de052757d65fccc63f0744dc7
+          # Pinned source used by OpenWrt packages libgnutls 3.8.10-r2.
+          curl --fail --location --retry 3 --max-time 120 https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.10.tar.xz -o gnutls-source.tar.xz
+          echo 'db7fab7cce791e7727ebbef2334301c821d79a550ec55c9ef096b610b03eb6b7  gnutls-source.tar.xz' | sha256sum -c -
           zstd -d exported/imagebuilder.tar.zst -o builder.tar
           # Firmware contains /dev/console, which an unprivileged host cannot create.
           # Scan all other paths without creating device nodes or running firmware.
@@ -49,13 +52,33 @@ jobs:
           import json, pathlib, re, tarfile, hashlib
           bad=[]
           counts={}
+          public_test_matches=[]
           key_pattern=re.compile(rb'-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{16,}')
           secret_pattern=re.compile(rb'(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{70,}|gh[ousr]_[A-Za-z0-9]{36})')
+          full_pem=re.compile(rb'-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY)-----\r?\n(?:[A-Za-z0-9+/=]+\r?\n)+-----END \1-----')
+          known=set()
+          with tarfile.open("gnutls-source.tar.xz","r:xz") as src:
+              member=src.getmember("gnutls-3.8.10/lib/crypto-selftests-pk.c")
+              source=src.extractfile(member).read()
+              source=re.sub(rb'"\s*"',b'',source).replace(rb'\n',b'\n')
+              known={m.group(0).replace(b'\r\n',b'\n') for m in full_pem.finditer(source)}
+          assert known,"No public self-test vectors parsed; do not bypass alert"
+          def public_selftest_only(name,data,scope):
+              if scope!="rootfs" or name!="usr/lib/libgnutls.so.30.40.4" or not data.startswith(b"\x7fELF"):
+                  return False
+              prefixes=list(key_pattern.finditer(data))
+              blocks=list(full_pem.finditer(data))
+              if not prefixes or any(m.group(0).replace(b'\r\n',b'\n') not in known for m in blocks):
+                  return False
+              if {m.start() for m in prefixes}!={m.start() for m in blocks}:
+                  return False
+              public_test_matches.append({"scope":scope,"path":name,"count":len(blocks),"source":"gnutls-3.8.10/lib/crypto-selftests-pk.c","match":"exact public PEM blocks"})
+              return True
           def inspect(name,data,scope):
               counts[scope]=counts.get(scope,0)+1
               base=pathlib.PurePosixPath(name).name.lower()
               if (base.endswith((".key",".p12",".pfx")) or base in {"id_rsa","id_ed25519","id_ecdsa","key-build","key-build.pem","local-private-key.pem",".netrc",".git-credentials","shadow-","calibration.bin","factory.bin","full-nand.bin"}
-                  or "private-key" in base or key_pattern.search(data) or secret_pattern.search(data)):
+                  or "private-key" in base or secret_pattern.search(data) or (key_pattern.search(data) and not public_selftest_only(name,data,scope))):
                   bad.append({"scope":scope,"path":name})
           def check_tar(path,scope):
               seen=set()
@@ -72,7 +95,7 @@ jobs:
               if p.is_file() and not p.is_symlink():
                   inspect(str(p.relative_to("rootfs")),p.read_bytes(),"rootfs")
           result={"artifact_id":17463915612,"zip_sha256":hashlib.sha256(pathlib.Path("tyfza1-imagebuilder.zip").read_bytes()).hexdigest(),
-                  "scanned_regular_files":counts,"flagged_paths":bad,
+                  "scanned_regular_files":counts,"flagged_paths":bad,"verified_public_selftests":public_test_matches,
                   "limits":"Heuristic name and key/token marker scan of regular files (device node dev/console excluded); compressed APK payloads, binary secrets, licensing and full redistribution rights require separate review. Draft only; no public release."}
           print(json.dumps(result,indent=2))
           assert not bad,"Sensitive-file heuristic flagged paths; no archive publication"
