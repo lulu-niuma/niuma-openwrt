@@ -56,7 +56,7 @@
       },
       "test_profile_branch": "work/tyfza1-passwall1-xray",
       "test_profile_status": "offline-verified-hardware-pending",
-      "imagebuilder_status": "export-success-repack-test-running",
+      "imagebuilder_status": "export-success-repack-kmod-repository-fix-testing",
       "baseline_package_count": 495,
       "baseline_inventory_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480",
       "imagebuilder_preflight_run": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325",
@@ -68,7 +68,7 @@
       "ota_status": "stable-channel-disabled-prototype",
       "imagebuilder_export_run": 50834093692,
       "imagebuilder_export_artifact": 17463915612,
-      "imagebuilder_repack_run": 50860615238
+      "imagebuilder_repack_run": 50861088502
     }
   ]
 }
