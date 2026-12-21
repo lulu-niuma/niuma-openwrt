@@ -8,7 +8,7 @@ on:
       target:
         description: Artifact to verify (no firmware rebuild)
         type: choice
-        options: [preflight, passwall-firmware]
+        options: [preflight, passwall-firmware, compare-firmware]
         default: preflight
 permissions:
   contents: read
@@ -25,6 +25,29 @@ jobs:
         run: |
           set -euo pipefail
           repo=lulu-niuma/niuma-ponwrt
+          if [ "$AUDIT_TARGET" = compare-firmware ]; then
+            mkdir -p reports baseline custom
+            for entry in '50816924245 7655bfe53c8e68815564b9eecadc30ee0f35d011 baseline' '50819566336 d995ab0aa198038e32b9be583d4f98992cc4f5f5 custom'; do
+              read -r id sha dest <<< "$entry"
+              result=$(gh api "repos/$repo/actions/runs/$id")
+              jq -e --arg sha "$sha" '.head_sha == $sha and .status == "completed" and .conclusion == "success"' <<< "$result"
+              gh run download "$id" --repo "$repo" --name firmware-and-build-log --dir "$dest"
+            done
+            sudo apt-get update
+            sudo apt-get install -y squashfs-tools
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/4b982d98541dc2a04bedfa9e1db1ffd2fc375e0b/scripts/verify_niuma_artifact.py" -o verify.py
+            python3 verify.py baseline/release --profile baseline | tee reports/baseline.json
+            python3 verify.py custom/release | tee reports/custom.json
+            python3 - <<'PY' | tee reports/comparison.json
+          import json
+          from pathlib import Path
+          base = json.loads(Path("reports/baseline.json").read_text())
+          custom = json.loads(Path("reports/custom.json").read_text())
+          keys = ("kernel_bytes", "rootfs_bytes", "sysupgrade_bytes")
+          print(json.dumps({key: {"baseline": base[key], "custom": custom[key], "delta": custom[key]-base[key]} for key in keys}, indent=2))
+          PY
+            exit 0
+          fi
           case "$AUDIT_TARGET" in
             preflight)
               id=50825112256
@@ -53,7 +76,7 @@ jobs:
           else
             sudo apt-get update
             sudo apt-get install -y squashfs-tools
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/18cd13e4c4ebefcdc2598f8a7942f7141dacc47b/scripts/verify_niuma_artifact.py" -o verify.py
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/4b982d98541dc2a04bedfa9e1db1ffd2fc375e0b/scripts/verify_niuma_artifact.py" -o verify.py
             python3 verify.py downloaded/release | tee reports/niuma-offline-acceptance.json
           fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
