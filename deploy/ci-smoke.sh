@@ -11,7 +11,7 @@ tmp=$(mktemp -d)
 chmod 0755 "$tmp"
 cleanup() {
     if test -s "$tmp/nginx.pid"; then sudo nginx -c "$tmp/nginx.conf" -s quit || true; fi
-    if test -f "$tmp/run/gunicorn.pid"; then sudo kill "$(sudo cat "$tmp/run/gunicorn.pid")" || true; fi
+    if sudo test -f "$tmp/run/gunicorn.pid"; then sudo kill "$(sudo cat "$tmp/run/gunicorn.pid")" || true; fi
     sudo rm -rf -- "$tmp"
 }
 diagnose() {
@@ -71,12 +71,12 @@ sudo -u niuma-pilot -g niuma-pilot-proxy env \
     NIUMA_ADMIN_IDS=123 NIUMA_STATE_DIR="$tmp/state" NIUMA_ENABLE_BUILDS=0 \
     "$tmp/venv/bin/gunicorn" --chdir "$tmp/app/prototype" --workers 1 \
     --bind "unix:$tmp/run/pilot.sock" --umask 0007 --timeout 30 \
-    --error-logfile - --log-level error --pid "$tmp/run/gunicorn.pid" \
+    --no-control-socket --error-logfile - --log-level error --pid "$tmp/run/gunicorn.pid" \
     'pilot_app:create_app()'
 ) >"$tmp/gunicorn.log" 2>&1 &
 # Isolate WSGI/socket startup before starting the HTTPS proxy.
 for i in $(seq 1 30); do
-    if test -S "$tmp/run/pilot.sock" && sudo -u www-data -g niuma-pilot-proxy         curl --noproxy '*' --connect-timeout 2 --max-time 3 --fail --silent --show-error         --unix-socket "$tmp/run/pilot.sock" -H "Host: pilot.example.invalid:18443"         http://localhost/api/health >"$tmp/socket-health.json" 2>"$tmp/curl-error.log"; then break; fi
+    if sudo -u www-data -g niuma-pilot-proxy test -S "$tmp/run/pilot.sock" && sudo -u www-data -g niuma-pilot-proxy         curl --noproxy '*' --connect-timeout 2 --max-time 3 --fail --silent --show-error         --unix-socket "$tmp/run/pilot.sock" -H "Host: pilot.example.invalid:18443"         http://localhost/api/health >"$tmp/socket-health.json" 2>"$tmp/curl-error.log"; then break; fi
     sleep 1
 done
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == {"status":"ok"}' "$tmp/socket-health.json"
