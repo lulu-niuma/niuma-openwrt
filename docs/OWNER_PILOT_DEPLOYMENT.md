@@ -1,0 +1,23 @@
+# 用户后端第一阶段：登录试点
+
+本阶段提供 `prototype/pilot_app.py:create_app()` WSGI 工厂，连接实际 GitHub OAuth 适配器、SQLite 持久化数据库、HTTP API 与默认禁用的构建服务。不是已部署的服务。
+
+## 部署条件
+
+- 使用已获授权的 HTTPS 站点；生产静态网页与 /api 同源。GitHub Pages 本身不能运行 WSGI 后端。
+- OAuth 应用回调固定为 HTTPS 站点根地址 + /api/login/callback。
+- 服务进程使用非 root 专用账户，预建绝对路径状态目录（属主为服务账户，权限 0700）。数据库权限 0600；备份按同等敏感性保护。
+- 由服务管理器注入 N I U M A 环境变量（下列名称去掉说明中的空格），不提交真实凭据、不开调试日志、不记录 OAuth 回调查询字符串。
+- 环境变量：NIUMA_ORIGIN、NIUMA_OAUTH_CLIENT_ID、NIUMA_OAUTH_CLIENT_SECRET、NIUMA_ADMIN_IDS（逗号分隔的已核实 GitHub 数字 ID）、NIUMA_STATE_DIR。NIUMA_ENABLE_BUILDS 必须缺省或等于 0。
+- 采用受支持的生产 WSGI 服务器，从 prototype 目录加载 pilot_app:create_app()；单进程首次初始化，确认数据库权限后再扩展 worker。服务只绑定 loopback 或 Unix socket，HTTPS 代理保留精确 Host，代理只允许受控站点访问 API。生产依赖版本、服务账户和域名尚未确定，不提供未经验证的一键部署命令。
+- 本阶段不需要 GitHub Actions 调度 Token，不创建付费资源、不调用真实编译。
+
+## 验收顺序
+
+1. 自动测试：缺配置拒绝启动、数据库权限、登录状态持久化、会话撤销、构建提交返回 503。
+2. 配置真实 OAuth 应用后，进行受控 HTTPS 登录及刷新、重启、退出验收；仅使用获授权测试账号。
+3. 接前端登录状态；普通用户提交仍保持关闭，额度每日两次的规则不变。
+4. 核实不可变工作流 ref、软件包锁、独立最小权限调度凭据后，再设计管理员限定提交；不自动开放普通用户或 VIP。
+5. 真实 TYFZA1 启动、光口、联网和 OTA 验收另行保留，禁止以试点登录测试代替真机验收。
+
+回滚：停止试点进程、撤销测试 OAuth 凭据和代理 API 路由，保留受保护的数据库用于审计。原有静态网页、管理员手工 Actions、长期资源 Release 保持不变。
