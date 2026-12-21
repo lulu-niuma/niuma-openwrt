@@ -9,6 +9,10 @@ function fixture(pathname="/",protocol="https:") {
     assert.equal(options.credentials,"same-origin");
     assert.equal(options.redirect,"error");
     if(url==="/api/logout"){assert.equal(options.method,"POST");authenticated=false;return {ok:true};}
+    if(url==="/api/quota"){
+      assert.equal(authenticated,true);
+      return {ok:true,headers:{get:()=>"application/json"},json:async()=>({day:"2026-12-22",timezone:"Asia/Shanghai",used:1,limit:role==="admin"?null:2,remaining:role==="admin"?null:1,submission_enabled:false})};
+    }
     assert.equal(url,"/api/me");
     return {ok:true,headers:{get:()=>valid?"application/json; charset=utf-8":"text/html"},json:async()=>({authenticated,role:authenticated?role:null})};
   }};
@@ -23,7 +27,9 @@ function fixture(pathname="/",protocol="https:") {
   for(const role of ["normal","admin"]){
     const f=fixture();f.login(role);await connect(f.ctx);assert.equal(f.nodes.get("pilot-login").hidden,true);assert.equal(f.nodes.get("pilot-logout").hidden,false);
     assert.match(f.nodes.get("pilot-account-status").textContent,role==="admin"?/管理员/:/普通用户/);
-    await f.nodes.get("pilot-logout").click();assert.equal(f.nodes.get("pilot-login").hidden,false);assert.equal(f.nodes.get("pilot-logout").hidden,true);assert.equal(f.calls.length,3);
+    assert.match(f.nodes.get("pilot-account-status").textContent,role==="admin"?/不限额/:/剩余 1 \/ 2/);
+    assert.match(f.nodes.get("pilot-account-status").textContent,/编译提交关闭/);
+    await f.nodes.get("pilot-logout").click();assert.equal(f.nodes.get("pilot-login").hidden,false);assert.equal(f.nodes.get("pilot-logout").hidden,true);assert.equal(f.calls.length,4);
   }
   console.log("PASS: pilot UI login states, logout, unavailable API and Pages isolation (mocked)");
 })().catch(e=>{console.error(e);process.exitCode=1;});
