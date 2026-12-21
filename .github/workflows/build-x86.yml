@@ -1,0 +1,61 @@
+name: Build OpenWrt x86 test image
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Package selection (official packages only)
+        type: choice
+        options: [base, diagnostics]
+        default: diagnostics
+permissions:
+  contents: read
+concurrency:
+  group: x86-imagebuilder
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev zlib1g-dev gawk gettext unzip rsync file wget curl zstd python3
+      - name: Download locked official ImageBuilder
+        run: |
+          set -euo pipefail
+          file=openwrt-imagebuilder-25.12.6-x86-64.Linux-x86_64.tar.zst
+          curl -fL --retry 3 "https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/$file" -o "$file"
+          echo "a792e29bd2233cda67a0823030bfb53c0b61fbb3836b2063e88adf89730d563b  $file" | sha256sum -c -
+          mkdir builder
+          tar --zstd -xf "$file" -C builder --strip-components=1
+      - name: Build and verify image
+        env:
+          PROFILE_CHOICE: ${{ inputs.profile }}
+        run: |
+          set -euo pipefail
+          cd builder
+          case "$PROFILE_CHOICE" in
+            base) packages="luci luci-i18n-base-zh-cn" ;;
+            diagnostics) packages="luci luci-i18n-base-zh-cn htop iperf3" ;;
+            *) exit 1 ;;
+          esac
+          make image PROFILE=generic PACKAGES="$packages" 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          find bin/targets/x86/64 -maxdepth 1 -type f \( -name '*combined*.img.gz' -o -name '*.manifest' \) -exec cp {} "$GITHUB_WORKSPACE/output/" \;
+          cd "$GITHUB_WORKSPACE/output"
+          compgen -G '*combined*.img.gz' >/dev/null
+          sha256sum -- * > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: x86-64-test-firmware
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: x86-build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
