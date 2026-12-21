@@ -20,6 +20,11 @@ TYFZA1 的底层驱动、PON/ONU、原厂数据与专用构建脚本保留在独
 - TYFZA1：原版基线构建与 PassWall 1 + Xray-only 测试分支独立验证中。
 - 所有构建产物均为测试用途；编译通过不等于设备启动、网络性能或光口验收通过。
 
+## 上游更新
+
+- `.github/workflows/check-upstreams.yml` 每周检查 OpenWrt 与 PassWall 固定源码的上游提交。
+- 检测到更新只创建待处理 Issue，不自动改 pin、不自动合并、不自动发布固件。
+
 ## 安全边界
 
 不自动刷机、不自动覆盖正式 Release、不跨设备使用固件、不修改 U-Boot 或 PON/射频校准数据。第三方 feed 固定到具体 commit；软件包在完成依赖、容量、签名和真机测试前，不标记为正式支持。
