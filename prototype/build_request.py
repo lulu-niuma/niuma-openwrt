@@ -40,3 +40,20 @@ def normalize(device, profile, extra_packages, *, workflow_commit, package_lock_
 
 # The current x86 workflow has no immutable feed lock yet. Do not enable
 # verified_cache or public dispatch based on this prototype alone.
+
+def reserve_request(admission, principal, role, request_id, payload, now, *,
+                    workflow_commit, package_lock_sha256):
+    """Trusted internal adapter: validate before consuming quota.
+
+    No public route, dispatch, or cache exemption. Only reserved requests
+    expose the normalized workflow inputs to a future trusted dispatcher.
+    """
+    if not isinstance(payload, dict) or set(payload) != {"device","profile","extra_packages"}:
+        raise ValueError("Unexpected request fields")
+    if not isinstance(request_id, str) or not re.fullmatch("[A-Za-z0-9_-]{1,128}", request_id):
+        raise ValueError("Invalid request ID")
+    normalized = normalize(**payload, workflow_commit=workflow_commit,
+                           package_lock_sha256=package_lock_sha256)
+    state = admission.reserve(principal, role, request_id,
+                              normalized["fingerprint"], now, verified_cache=False)
+    return {"state":state, **({"build":normalized} if state == "reserved" else {})}
