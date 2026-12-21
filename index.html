@@ -25,6 +25,7 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <p id="pilot-account-status" role="status" class="muted">正在核对登录状态</p>
 <div class="actions"><a class="button" id="pilot-login" href="/api/login" hidden>GitHub 登录</a><button type="button" class="secondary" id="pilot-logout" hidden>退出登录</button></div>
 <p class="small muted">普通用户每天计划 2 次新编译；当前仅登录试点，编译提交暂未开放。</p>
+<div id="pilot-history" hidden><h3>我的编译记录</h3><button type="button" class="secondary" id="pilot-history-refresh">刷新记录</button><p class="small muted" id="pilot-history-status" role="status"></p><ul id="pilot-history-list" class="inventory-results"></ul><p class="small muted">已提交仅表示 GitHub 已接收任务。请在对应运行页面查看实际编译结果及可下载产物。</p></div>
 </section>
 <div class="grid">
 <section class="card">
