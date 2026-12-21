@@ -97,6 +97,15 @@
       "packages": [],
       "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50824215538",
       "notes": "6 synthetic tests passed; not actual firmware validation"
+    },
+    {
+      "id": 50825915575,
+      "project": "tyfza1-2p5g",
+      "profile": "independent-preflight-artifact-audit",
+      "status": "success",
+      "packages": [],
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575",
+      "notes": "Cross-repository download and recheck of actual resolved configuration succeeded; firmware audit still pending."
     }
   ]
 }
