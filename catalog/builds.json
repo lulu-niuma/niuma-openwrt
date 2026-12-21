@@ -149,7 +149,7 @@
       "id": 50834798999,
       "project": "x86-64-generic",
       "profile": "custom-bios-ext4-qemu-boot-retest",
-      "status": "running",
+      "status": "failure",
       "packages": [
         "luci",
         "luci-i18n-base-zh-cn",
@@ -159,7 +159,15 @@
         "luci-app-ddns"
       ],
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50834798999",
-      "notes": "Corrected serial newline matcher; same original compiled artifact, no rebuild."
+      "notes": "Second run confirmed BIOS ext4 boot and six guest package checks; host-forward LuCI access not verified. Separate guest LAN HTTP and host-forward diagnostics implemented in 2193cbcdbab674d5b800d2b6638ebd17507265a9."
+    },
+    {
+      "id": 50835529978,
+      "project": "x86-64-generic",
+      "profile": "custom-bios-ext4-luci-diagnostics",
+      "status": "running",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50835529978",
+      "notes": "Reuse same image; distinguish guest LAN HTTP from QEMU host port forwarding."
     }
   ]
 }
