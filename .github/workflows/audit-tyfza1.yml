@@ -1,0 +1,64 @@
+name: Audit existing TYFZA1 artifacts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-tyfza1.yml']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Artifact to verify (no firmware rebuild)
+        type: choice
+        options: [preflight, passwall-firmware]
+        default: preflight
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obtain and verify existing artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_TARGET: ${{ inputs.target || 'preflight' }}
+        run: |
+          set -euo pipefail
+          repo=lulu-niuma/niuma-ponwrt
+          case "$AUDIT_TARGET" in
+            preflight)
+              id=50825112256
+              sha=6e15ae2a619983134f735902fb732eaafa12b376
+              artifact=tyfza1-package-resolution ;;
+            passwall-firmware)
+              id=50819566336
+              sha=d995ab0aa198038e32b9be583d4f98992cc4f5f5
+              artifact=firmware-and-build-log ;;
+            *) exit 1 ;;
+          esac
+          result=$(gh api "repos/$repo/actions/runs/$id")
+          jq -e --arg sha "$sha" '.head_sha == $sha and .status == "completed" and .conclusion == "success"' <<< "$result"
+          mkdir -p downloaded reports
+          gh run download "$id" --repo "$repo" --name "$artifact" --dir downloaded
+          if [ "$AUDIT_TARGET" = preflight ]; then
+            cfg=downloaded/resolved.config
+            for p in luci-app-passwall luci-i18n-passwall-zh-cn xray-core luci-app-tyfza1-pon tyfza1-pon-control dnsmasq-full ip-full kmod-nft-tproxy kmod-nft-socket; do
+              grep -Fx "CONFIG_PACKAGE_$p=y" "$cfg"
+            done
+            for p in sing-box haproxy shadowsocks-rust-sslocal shadowsocks-rust-ssserver shadowsocksr-libev-ssr-local shadowsocksr-libev-ssr-redir; do
+              if grep -Fxq "CONFIG_PACKAGE_$p=y" "$cfg"; then exit 1; fi
+            done
+            sha256sum "$cfg" | tee reports/resolved-config.sha256
+            echo "Cross-repository artifact and resolved package check passed." | tee reports/result.txt
+          else
+            sudo apt-get update
+            sudo apt-get install -y squashfs-tools
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/18cd13e4c4ebefcdc2598f8a7942f7141dacc47b/scripts/verify_niuma_artifact.py" -o verify.py
+            python3 verify.py downloaded/release | tee reports/niuma-offline-acceptance.json
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: tyfza1-audit-report
+          path: reports/
+          if-no-files-found: error
+          retention-days: 7
