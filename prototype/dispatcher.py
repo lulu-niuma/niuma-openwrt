@@ -1,20 +1,22 @@
-"""One-shot x86 workflow dispatcher, not deployed or enabled.
+"""One-shot device-specific workflow dispatcher, not deployed or enabled.
 
 A real service must provision a protected immutable workflow ref and verify the
 package lock before enabling this adapter. User login tokens are not accepted
 as build credentials. All network uncertainty is retained for reconciliation.
 """
 import json
+import re
 import urllib.request
-from build_request import normalize, DEVICE
+from build_request import normalize, DEVICE, TYFZA1_DEVICE
 from github_login import NoRedirect
 
 REPO = "lulu-niuma/niuma-openwrt"
-ENDPOINT = "https://api.github.com/repos/"+REPO+"/actions/workflows/build-x86.yml/dispatches"
+WORKFLOWS = {DEVICE:"build-x86.yml", TYFZA1_DEVICE:"repack-tyfza1.yml"}
 
-def github_dispatch(ref, inputs, token):
+def github_dispatch(ref, inputs, token, *, device=DEVICE):
+    endpoint = "https://api.github.com/repos/"+REPO+"/actions/workflows/"+WORKFLOWS[device]+"/dispatches"
     body = json.dumps({"ref":ref,"inputs":inputs}).encode("utf-8")
-    req = urllib.request.Request(ENDPOINT,data=body,method="POST",headers={
+    req = urllib.request.Request(endpoint,data=body,method="POST",headers={
         "Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
         "Content-Type":"application/json","X-GitHub-Api-Version":"2026-03-10",
         "User-Agent":"niuma-openwrt-dispatch"})
@@ -28,22 +30,25 @@ def github_dispatch(ref, inputs, token):
 
 class Dispatcher:
     def __init__(self, admission, *, ref, workflow_commit, package_lock_sha256,
-                 token, enabled=False, transport=github_dispatch):
+                 token, enabled=False, transport=None, device=DEVICE):
         self.admission=admission
         self.ref=ref
         self.workflow_commit=workflow_commit
         self.package_lock_sha256=package_lock_sha256
         self.token=token
         self.enabled=enabled
-        self.transport=transport
+        if device not in WORKFLOWS:
+            raise ValueError("Unsupported dispatch device")
+        self.device=device
+        self.transport=transport or (lambda ref, inputs, token: github_dispatch(ref, inputs, token, device=device))
 
     def dispatch(self, principal, request_id, payload):
         if not self.enabled:
             return {"state":"disabled"}
-        if not self.token or not isinstance(self.ref,str) or not self.ref.startswith("refs/tags/niuma-build-"):
+        if not self.token or not isinstance(self.ref,str) or not re.fullmatch(r"refs/tags/niuma-build-[A-Za-z0-9._-]+",self.ref):
             raise ValueError("Server-owned build credentials and protected tag required")
-        if payload.get("device") != DEVICE:
-            raise ValueError("Only x86 dispatch is wired; TYFZA1 requires its own protected workflow binding")
+        if not isinstance(payload,dict) or set(payload)!={"device","profile","extra_packages"} or payload.get("device") != self.device:
+            raise ValueError("Request does not match server-owned device workflow binding")
         build=normalize(**payload,workflow_commit=self.workflow_commit,
                         package_lock_sha256=self.package_lock_sha256)
         if not self.admission.claim_dispatch(principal,request_id,build["fingerprint"]):
