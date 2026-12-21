@@ -59,5 +59,35 @@ class AdmissionTests(unittest.TestCase):
         for i in range(6):
             self.assertEqual(self.reserve(s, i, role="admin"), "reserved")
 
+    def test_rejected_dispatch_refunds(self):
+        s = self.instance(True)
+        for i in range(3):
+            self.assertEqual(self.reserve(s,i), "reserved")
+        self.assertEqual(s.record_dispatch("u1","0","rejected"), "rejected")
+        self.assertEqual(self.reserve(s,0), "rejected")
+        self.assertEqual(self.reserve(s,3), "reserved")
+        self.assertEqual(self.reserve(s,4), "quota-exceeded")
+    def test_unknown_dispatch_keeps_quota(self):
+        s = self.instance(True)
+        for i in range(3):
+            self.assertEqual(self.reserve(s,i), "reserved")
+        self.assertEqual(s.record_dispatch("u1","0","uncertain"), "uncertain")
+        self.assertEqual(self.reserve(s,0), "duplicate")
+        self.assertEqual(self.reserve(s,3), "quota-exceeded")
+        self.assertEqual(s.record_dispatch("u1","0","submitted",123), "submitted")
+        self.assertEqual(s.record_dispatch("u1","0","rejected"), "conflict")
+    def test_unique_github_run(self):
+        s = self.instance(True)
+        for i in range(2):
+            self.assertEqual(self.reserve(s,i), "reserved")
+        self.assertEqual(s.record_dispatch("u1","0","submitted",123), "submitted")
+        self.assertEqual(s.record_dispatch("u1","0","submitted",123), "duplicate")
+        self.assertEqual(s.record_dispatch("u1","1","submitted",123), "run-conflict")
+    def test_rejected_reservation_cannot_be_resubmitted(self):
+        s = self.instance(True)
+        self.assertEqual(self.reserve(s,0), "reserved")
+        self.assertEqual(s.record_dispatch("u1","0","rejected"), "rejected")
+        self.assertEqual(s.record_dispatch("u1","0","submitted",123), "conflict")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
