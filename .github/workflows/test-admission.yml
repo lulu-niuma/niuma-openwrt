@@ -20,3 +20,4 @@ jobs:
       - run: python3 -m unittest discover -s prototype -v
 
       - run: node prototype/test_platform.cjs
+      - run: node prototype/test_pilot_ui.cjs
