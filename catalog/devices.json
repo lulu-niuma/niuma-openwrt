@@ -56,7 +56,7 @@
       },
       "test_profile_branch": "work/tyfza1-passwall1-xray",
       "test_profile_status": "offline-verified-hardware-pending",
-      "imagebuilder_status": "long-term-release-repack-offline-verified",
+      "imagebuilder_status": "long-term-release-both-variants-offline-verified",
       "baseline_package_count": 495,
       "baseline_inventory_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480",
       "imagebuilder_preflight_run": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325",
@@ -74,12 +74,14 @@
         {
           "id": "original",
           "sysupgrade_bytes": 40192314,
-          "artifact_id": 17464775620
+          "artifact_id": 17465693211,
+          "run_id": 50867530188
         },
         {
           "id": "without-tcpdump",
           "sysupgrade_bytes": 39905594,
-          "artifact_id": 17464431870
+          "artifact_id": 17470340318,
+          "run_id": 50873452062
         }
       ],
       "imagebuilder_resource": {
@@ -92,7 +94,9 @@
         "archive_run": 50865815668,
         "repack_run": 50867530188,
         "automatic_expiry": false,
-        "public": false
+        "public": false,
+        "variant_repack_run": 50873452062,
+        "request_test_run": 50872806306
       }
     }
   ]
