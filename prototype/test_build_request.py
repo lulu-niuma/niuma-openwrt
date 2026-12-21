@@ -38,6 +38,8 @@ class BuildRequestTests(unittest.TestCase):
         self.assertNotEqual(a["fingerprint"],b["fingerprint"])
         self.assertEqual(b["workflow_inputs"]["source_run"],"50834093692")
         self.assertEqual(b["workflow_inputs"]["variant"],"without-tcpdump")
+        self.assertEqual(b["identity"]["release_id"],491634095)
+        self.assertEqual(b["identity"]["release_asset_id"],917208335)
         for profile,packages,lock in [("original",["curl"],TYFZA1_ARTIFACT_SHA256),("custom",[],TYFZA1_ARTIFACT_SHA256),("original",[],"b"*64)]:
             with self.assertRaises(ValueError):
                 self.request(packages,device="tyfza1-2p5g",profile=profile,package_lock_sha256=lock)
@@ -81,12 +83,13 @@ class AdmissionIntegrationTests(unittest.TestCase):
         self.assertEqual(self.submit("1")["state"],"reserved")
         self.assertEqual(self.submit("2")["state"],"reserved")
         self.assertEqual(self.submit("3"),{"state":"quota-exceeded"})
-    def test_tyfza1_expiry_and_shared_quota(self):
+    def test_tyfza1_long_term_resource_and_shared_quota(self):
         payload=dict(device="tyfza1-2p5g",profile="original",extra_packages=[])
         def submit(rid,now):
             return reserve_request(self.admission,"user1","normal",rid,payload,now,workflow_commit="a"*40,package_lock_sha256=TYFZA1_ARTIFACT_SHA256)
         with self.assertRaises(ValueError):
-            submit("expired",datetime(2027,1,4,17,38,41,tzinfo=timezone.utc))
+            submit("invalid-time",datetime(2027,1,5,12))
+        self.assertEqual(submit("after-old-expiry",datetime(2027,1,5,12,tzinfo=timezone.utc))["state"],"reserved")
         self.assertEqual(submit("1",self.now)["state"],"reserved")
         self.assertEqual(self.submit("2")["state"],"reserved")
         self.assertEqual(submit("3",self.now)["state"],"quota-exceeded")
