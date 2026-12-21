@@ -73,6 +73,28 @@
       "status": "success",
       "issue": "https://github.com/lulu-niuma/niuma-openwrt/issues/1",
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820641773"
+    },
+    {
+      "id": 50825112256,
+      "project": "tyfza1-2p5g",
+      "profile": "pinned-feed-defconfig-preflight",
+      "status": "running",
+      "packages": [
+        "luci-app-passwall",
+        "luci-i18n-passwall-zh-cn",
+        "xray-core"
+      ],
+      "branch": "work/tyfza1-passwall1-xray",
+      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256"
+    },
+    {
+      "id": 50824215538,
+      "project": "tyfza1-2p5g",
+      "profile": "synthetic-artifact-audit",
+      "status": "success",
+      "packages": [],
+      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50824215538",
+      "notes": "6 synthetic tests passed; not actual firmware validation"
     }
   ]
 }
