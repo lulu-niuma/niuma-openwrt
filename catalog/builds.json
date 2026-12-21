@@ -32,7 +32,7 @@
       "id": 50820869602,
       "project": "x86-64-generic",
       "profile": "custom",
-      "status": "running",
+      "status": "success",
       "packages": [
         "tcpdump"
       ],
