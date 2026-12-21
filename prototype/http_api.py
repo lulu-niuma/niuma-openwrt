@@ -1,0 +1,105 @@
+"""Same-origin WSGI boundary for the owner-only pilot. No deployment by itself."""
+import json
+import time
+import re
+from urllib.parse import urlsplit, parse_qs
+from datetime import datetime, timezone
+
+SESSION="__Host-niuma_session"
+STATE="__Host-niuma_login"
+
+def cookie_value(environ,name):
+    values=[]
+    for item in environ.get("HTTP_COOKIE","").split(";"):
+        key,sep,value=item.strip().partition("=")
+        if sep and key==name:
+            values.append(value)
+    if len(values)==1 and re.fullmatch(r"[A-Za-z0-9_-]{43}",values[0]):
+        return values[0]
+    return None
+
+def cookie(name,value,max_age):
+    return ("Set-Cookie",f"{name}={value}; Path=/; Max-Age={max_age}; Secure; HttpOnly; SameSite=Lax")
+
+def unique_json(pairs):
+    obj={}
+    for key,value in pairs:
+        if key in obj:
+            raise ValueError("Duplicate JSON key")
+        obj[key]=value
+    return obj
+
+class Application:
+    def __init__(self,login,build_service,origin,*,clock=time.time):
+        u=urlsplit(origin)
+        if u.scheme!="https" or not u.hostname or u.username or u.password or u.path or u.query or u.fragment:
+            raise ValueError("Exact HTTPS origin required")
+        if login.callback!=origin+"/api/login/callback":
+            raise ValueError("Callback must match the service origin")
+        self.login=login
+        self.service=build_service
+        self.origin=origin
+        self.clock=clock
+
+    def __call__(self,env,start_response):
+        def reply(status,data=None,extra=()):
+            headers=[("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),
+                     ("X-Content-Type-Options","nosniff"),("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'")]
+            body=b"" if data is None else json.dumps(data,separators=(",",":")).encode()
+            headers.extend([("Content-Type","application/json; charset=utf-8"),("Content-Length",str(len(body)))])
+            headers.extend(extra)
+            start_response(status,headers)
+            return [body]
+        method,path=env.get("REQUEST_METHOD"),env.get("PATH_INFO")
+        # The reverse proxy must terminate TLS and enforce the configured Host.
+        # Never derive origin or redirect URL from forwarded request headers.
+        if env.get("HTTP_HOST")!=urlsplit(self.origin).netloc:
+            return reply("400 Bad Request",{"error":"invalid-host"})
+        now=int(self.clock())
+        session=cookie_value(env,SESSION)
+        try:
+            if method=="GET" and path=="/api/login":
+                result=self.login.start(now)
+                return reply("303 See Other",extra=[("Location",result["url"]),cookie(STATE,result["browser_cookie"],600)])
+            if method=="GET" and path=="/api/login/callback":
+                qs=parse_qs(env.get("QUERY_STRING",""),keep_blank_values=True,max_num_fields=10)
+                if any(len(qs.get(k,[]))!=1 for k in ("state","code")):
+                    raise ValueError("Invalid callback")
+                new=self.login.finish(qs["state"][0],cookie_value(env,STATE),qs["code"][0],now)
+                self.login.logout(session)
+                return reply("303 See Other",extra=[("Location","/"),cookie(STATE,"",0),cookie(SESSION,new,28800)])
+            if method=="GET" and path=="/api/me":
+                identity=self.login.identity(session,now)
+                return reply("200 OK",{"authenticated":bool(identity),"role":identity[1] if identity else None})
+            if method=="POST" and path in ("/api/logout","/api/builds"):
+                if env.get("HTTP_ORIGIN")!=self.origin or env.get("HTTP_SEC_FETCH_SITE") not in (None,"same-origin"):
+                    return reply("403 Forbidden",{"error":"invalid-origin"})
+                if not self.login.identity(session,now):
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                if path=="/api/logout":
+                    self.login.logout(session)
+                    return reply("200 OK",{"authenticated":False},[cookie(SESSION,"",0)])
+                if env.get("CONTENT_TYPE","").split(";")[0].strip()!="application/json":
+                    return reply("415 Unsupported Media Type",{"error":"json-required"})
+                length=int(env.get("CONTENT_LENGTH") or "0")
+                if length<1 or length>8192:
+                    return reply("413 Payload Too Large",{"error":"invalid-size"})
+                raw=env["wsgi.input"].read(length)
+                if len(raw)!=length:
+                    raise ValueError("Incomplete body")
+                data=json.loads(raw,object_pairs_hook=unique_json)
+                if not isinstance(data,dict) or set(data)!={"request_id","payload"}:
+                    raise ValueError("Invalid body")
+                result=self.service.submit(session,data["request_id"],data["payload"],now=datetime.fromtimestamp(now,timezone.utc))
+                state=result["state"]
+                status={"submitted":"202 Accepted","duplicate":"200 OK","conflict":"409 Conflict",
+                        "quota-exceeded":"429 Too Many Requests","denied":"403 Forbidden",
+                        "unauthenticated":"401 Unauthorized","disabled":"503 Service Unavailable",
+                        "device-disabled":"503 Service Unavailable","uncertain":"202 Accepted"}.get(state,"409 Conflict")
+                return reply(status,result)
+            return reply("404 Not Found",{"error":"not-found"})
+        except (ValueError,TypeError,KeyError):
+            return reply("400 Bad Request",{"error":"invalid-request"})
+        except Exception:
+            # Never echo provider responses, OAuth code, or credentials.
+            return reply("503 Service Unavailable",{"error":"service-unavailable"})
