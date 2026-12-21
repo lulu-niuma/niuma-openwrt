@@ -78,14 +78,16 @@
       "id": 50825112256,
       "project": "tyfza1-2p5g",
       "profile": "pinned-feed-defconfig-preflight",
-      "status": "running",
+      "status": "success",
       "packages": [
         "luci-app-passwall",
         "luci-i18n-passwall-zh-cn",
         "xray-core"
       ],
       "branch": "work/tyfza1-passwall1-xray",
-      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256"
+      "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256",
+      "notes": "Pinned feeds and actual make defconfig passed; 9 required package selections present; duplicate cores excluded. Not a firmware build.",
+      "artifact": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256/artifacts/17448775644"
     },
     {
       "id": 50824215538,
