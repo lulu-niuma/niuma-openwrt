@@ -1,7 +1,7 @@
 import unittest
 import json
 from pathlib import Path
-from build_request import normalize, reserve_request, REQUIRED, OPTIONAL
+from build_request import normalize, reserve_request, REQUIRED, OPTIONAL, TYFZA1_ARTIFACT_SHA256
 from admission import Admission
 from datetime import datetime, timezone
 from tempfile import TemporaryDirectory
@@ -31,6 +31,16 @@ class BuildRequestTests(unittest.TestCase):
     def test_wrong_device_closed(self):
         for device in ("tyfza1-2p5g","unknown"):
             with self.assertRaises(ValueError): self.request(device=device)
+
+    def test_verified_tyfza1_variants(self):
+        a=self.request(device="tyfza1-2p5g",profile="original",package_lock_sha256=TYFZA1_ARTIFACT_SHA256)
+        b=self.request(device="tyfza1-2p5g",profile="without-tcpdump",package_lock_sha256=TYFZA1_ARTIFACT_SHA256)
+        self.assertNotEqual(a["fingerprint"],b["fingerprint"])
+        self.assertEqual(b["workflow_inputs"]["source_run"],"50834093692")
+        self.assertEqual(b["workflow_inputs"]["variant"],"without-tcpdump")
+        for profile,packages,lock in [("original",["curl"],TYFZA1_ARTIFACT_SHA256),("custom",[],TYFZA1_ARTIFACT_SHA256),("original",[],"b"*64)]:
+            with self.assertRaises(ValueError):
+                self.request(packages,device="tyfza1-2p5g",profile=profile,package_lock_sha256=lock)
 
     def test_invalid_packages(self):
         for packages in (["xray-core"],["-luci"],["curl\nhtop"],["curl;id"],"curl",[None],["curl"]*33):
@@ -71,6 +81,16 @@ class AdmissionIntegrationTests(unittest.TestCase):
         self.assertEqual(self.submit("1")["state"],"reserved")
         self.assertEqual(self.submit("2")["state"],"reserved")
         self.assertEqual(self.submit("3"),{"state":"quota-exceeded"})
+    def test_tyfza1_expiry_and_shared_quota(self):
+        payload=dict(device="tyfza1-2p5g",profile="original",extra_packages=[])
+        def submit(rid,now):
+            return reserve_request(self.admission,"user1","normal",rid,payload,now,workflow_commit="a"*40,package_lock_sha256=TYFZA1_ARTIFACT_SHA256)
+        with self.assertRaises(ValueError):
+            submit("expired",datetime(2027,1,4,17,38,41,tzinfo=timezone.utc))
+        self.assertEqual(submit("1",self.now)["state"],"reserved")
+        self.assertEqual(self.submit("2")["state"],"reserved")
+        self.assertEqual(submit("3",self.now)["state"],"quota-exceeded")
+
     def test_same_request_no_second_reservation(self):
         first=self.submit("1")
         self.assertEqual(first["state"],"reserved")
