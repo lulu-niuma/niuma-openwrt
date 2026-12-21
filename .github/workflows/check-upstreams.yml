@@ -17,7 +17,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/lulu-niuma/niuma-ponwrt.git "$RUNNER_TEMP/niuma-ponwrt"
+          git clone --depth 1 --branch work/tyfza1-passwall1-xray https://github.com/lulu-niuma/niuma-ponwrt.git "$RUNNER_TEMP/niuma-ponwrt"
           feeds="$RUNNER_TEMP/niuma-ponwrt/configs/feeds.conf"
           lock="$RUNNER_TEMP/niuma-ponwrt/port/sources.lock.json"
           body="$RUNNER_TEMP/upstream-updates.md"
