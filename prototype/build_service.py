@@ -1,0 +1,40 @@
+"""Internal multi-device service boundary. No HTTP server or production credentials.
+
+A route is configured by the operator, not the browser. The same admission
+database is shared across devices. Submission remains disabled by default.
+"""
+from datetime import datetime, timezone
+from build_request import reserve_request, DEVICE, TYFZA1_DEVICE
+
+class BuildService:
+    def __init__(self, login, admission, dispatchers, *, enabled=False):
+        self.login=login
+        self.admission=admission
+        self.routes=dict(dispatchers)
+        self.enabled=enabled
+        for device, dispatcher in self.routes.items():
+            if device not in (DEVICE,TYFZA1_DEVICE) or dispatcher.device!=device or dispatcher.admission is not admission:
+                raise ValueError("Invalid device routing or mismatched quota database")
+    def submit(self, session, request_id, payload, *, now=None):
+        if not self.enabled:
+            return {"state":"disabled"}
+        now=datetime.now(timezone.utc) if now is None else now
+        if now.utcoffset() is None:
+            raise ValueError("Invalid server time")
+        identity=self.login.identity(session,int(now.timestamp()))
+        if identity is None:
+            return {"state":"unauthenticated"}
+        if not isinstance(payload,dict) or set(payload)!={"device","profile","extra_packages"} or not isinstance(payload["device"],str):
+            raise ValueError("Unexpected request fields")
+        dispatcher=self.routes.get(payload["device"])
+        if dispatcher is None or not dispatcher.enabled:
+            return {"state":"device-disabled"}
+        principal,role=identity
+        reserved=reserve_request(self.admission,principal,role,request_id,payload,now,
+                                  workflow_commit=dispatcher.workflow_commit,
+                                  package_lock_sha256=dispatcher.package_lock_sha256)
+        if reserved["state"]!="reserved":
+            return {"state":reserved["state"]}
+        # Dispatcher atomically claims before its one network request.
+        # A crash here preserves reservation for operator reconciliation.
+        return dispatcher.dispatch(principal,request_id,payload)
