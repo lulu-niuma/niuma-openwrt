@@ -44,14 +44,20 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <section class="card">
 <h2>天邑 TYFZA1 2.5G 光猫</h2><p class="muted">使用 PonWRT 专用 RTL9617C 驱动、PON/ONU 组件与双 PE 硬件加速，不使用通用 x86 镜像。</p>
 <span class="status">原版已通过离线验收</span> <span class="status">定制版离线验收通过</span>
-<p class="small muted">原版升级包 30.30 MB，已盘点 495 个 APK（含内核模块和依赖）。PassWall 1 + Xray-core 定制升级包 40.19 MB，已通过离线检查。专用 ImageBuilder 已导出成功，正在进行独立快速打包验收。<a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480">验收记录</a></p>
+<p class="small muted">原版升级包 30.30 MB，已盘点 495 个 APK（含内核模块和依赖）。PassWall 1 + Xray-core 定制升级包 40.19 MB，已通过离线检查。专用 ImageBuilder 已通过独立快速打包和自选软件包离线验收。<a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480">验收记录</a></p>
 <ul class="small muted"><li>底层驱动和原厂校准数据保持不动</li><li>build_only 模式，不发布正式 Release</li><li>未通过真机启动、光口和网络验收前不建议刷入</li></ul>
 <div class="actions">
 <a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/actions/workflows/build-release.yml" target="_blank" rel="noopener">打开 TYFZA1 编译</a>
 <a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/tree/work/tyfza1-passwall1-xray/configs" target="_blank" rel="noopener">查看测试配置</a>
 </div>
 <p class="small"><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336/artifacts/17452834715">下载定制版测试产物（需 GitHub 登录，限期保存）</a> · <a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788">独立验收报告</a>。仅供验收，不是正式可升级固件。</p>
-<p class="small muted">测试分支：work/tyfza1-passwall1-xray。手动运行时选择 build_only=true，并填写 configs/tyfza1-passwall1-xray.config。</p>
+<h3>快速打包（仅管理员测试）</h3>
+<label for="tyfza1-variant">选择已验证的配置</label>
+<select id="tyfza1-variant" class="inventory-search"><option value="original">PassWall 1 + Xray，保留 tcpdump（40.19 MB）</option><option value="without-tcpdump">PassWall 1 + Xray，不含 tcpdump（39.91 MB）</option></select>
+<div class="actions"><button id="tyfza1-copy">复制快速打包参数</button><a class="button secondary" href="https://github.com/lulu-niuma/niuma-openwrt/actions/workflows/repack-tyfza1.yml" target="_blank" rel="noopener">打开快速打包</a></div>
+<p class="small muted" id="tyfza1-copy-status" role="status">管理员在 Run workflow 中填写复制的参数；普通用户提交仍未开放。</p>
+<p class="small"><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502/artifacts/17464775620">保留 tcpdump 测试产物</a> · <a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575/artifacts/17464431870">不含 tcpdump 测试产物</a>（需登录，限期保存）。两者均未真机验收，不是正式升级包。</p>
+<p class="small muted">源码测试分支：work/tyfza1-passwall1-xray。仅在需重新生成 ImageBuilder 时使用源码编译。</p>
 </section>
 </div>
 <section class="section card">
@@ -76,8 +82,9 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820869602">x86 tcpdump：编译成功</a></li>
 <li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线</a>：<span id="run-50816924245" class="status">上次核对：编译成功，离线验收通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray</a>：<span id="run-50819566336" class="status">上次核对：离线验收通过</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692">TYFZA1 专用 ImageBuilder 导出</a>：<span id="run-50834093692" class="status">上次核对：导出成功，待快速打包验证</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50860615238">TYFZA1 独立快速打包验收</a>：<span class="status pending">已启动</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692">TYFZA1 专用 ImageBuilder 导出</a>：<span id="run-50834093692" class="status">上次核对：导出成功，快速打包已验收</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502">TYFZA1 独立快速打包验收</a>：<span class="status">通过，550 项关键文件一致</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575">TYFZA1 自选软件包测试</a>：<span class="status">通过，移除 tcpdump</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325">ImageBuilder 配置预检</a>：<span class="status">通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256">TYFZA1 软件包配置预检</a>：<span class="status">通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575">独立配置产物复核</a>：<span class="status">通过</span></li>
@@ -103,6 +110,13 @@ function render(){const v=selected();out.textContent=v.length?v.join(' '):'未�
 boxes.forEach(x=>x.addEventListener('change',render));
 document.getElementById('copy').addEventListener('click',async()=>{const v=selected().join(' ');if(!v){out.textContent='请先选择至少一个软件包';return;}try{await navigator.clipboard.writeText(v);out.textContent='已复制：'+v;}catch(e){out.textContent='请手动复制：'+v;}});
 
+document.getElementById('tyfza1-copy').addEventListener('click',async()=>{
+  const variant=document.getElementById('tyfza1-variant').value;
+  const status=document.getElementById('tyfza1-copy-status');
+  if(!['original','without-tcpdump'].includes(variant)){status.textContent='请选择已验证的配置';return;}
+  const v='source_run=50834093692\nsource_commit=e5c239339401db0de052757d65fccc63f0744dc7\nvariant='+variant;
+  try{await navigator.clipboard.writeText(v);status.textContent='已复制参数：'+v;}catch(e){status.textContent='请手动复制参数：'+v;}
+});
 const trackedRuns=[50816924245,50819566336,50834093692];
 const refreshButton=document.getElementById('refresh-builds');
 const refreshResult=document.getElementById('build-refresh-result');
@@ -125,7 +139,7 @@ async function refreshBuilds(){
       const state=describeRun(data);
       if(id===50816924245 && data.status==='completed' && data.conclusion==='success') state.label='编译成功，离线验收通过';
       if(id===50819566336 && data.status==='completed' && data.conclusion==='success') state.label='编译成功，离线验收通过';
-      if(id===50834093692 && data.status==='completed' && data.conclusion==='success') state.label='导出成功，待快速打包验证';
+      if(id===50834093692 && data.status==='completed' && data.conclusion==='success') state.label='导出成功，快速打包已验收';
       const label=document.getElementById('run-'+id);
       label.textContent=state.label;
       label.className='status'+(state.success?'':' pending');
