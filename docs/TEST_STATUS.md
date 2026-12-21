@@ -1,0 +1,42 @@
+# 测试证据与验收范围
+
+交接日期：2026-12-22（北京时间）。以下历史证据取自 docs/BUILD_PIPELINE.md 和此前开发记录；交接时直接重查 PR #2 最终功能回归 50880483490，GitHub 返回 completed / success。其他历史记录如需独立重验，先读取原 run，禁止为取证重复编译。
+
+## 平台与后端
+
+| 范围 | Run | 结果和限制 |
+|---|---|---|
+| 已部署静态站、真实 Chromium 1280/360 双视口 | [50873589173](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50873589173) | 通过，含两种参数复制与移动端溢出修复；不含真实登录 |
+| 长期资源与请求规范化 | [50872806306](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50872806306) | 54 项自动测试通过；不代表真实 dispatch |
+| WSGI 持久化登录与网页原回归 | [50877445755](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50877445755) | 成功；模拟 OAuth |
+| 登录前端 | [50877699737](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50877699737) | 成功；模拟 DOM/HTTP |
+| 用户额度查询 | [50879630826](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50879630826) | 成功；账号隔离、退款与北京日切 |
+| 私有任务历史与前端 | [50880451250](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880451250) | 成功；50 条上限、拒绝身份伪造、精确 run ID、退出清空 |
+| PR #2 最终功能回归 | [50880483490](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880483490) | 交接直接核对 success，head 6c4eca25e9764e4bc3ec9043307e2c926cdecfde；未合并 |
+| OTA 校验 | [50843549029](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50843549029) | 11 项主机集成，sysupgrade -T 为测试替身；无真实刷机 |
+
+## 固件、快速打包及资源
+
+| 范围 | Run | 验收 |
+|---|---|---|
+| x86 基础/诊断及选包 | [50816924245](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816924245) | 编译与离线验收；更多选包记录见 BUILD_PIPELINE |
+| TYFZA1 定制源码构建 | [50819566336](https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336) | 40,192,314 字节定制测试镜像 |
+| TYFZA1 定制独立检查 | [50840821788](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788) | 离线通过，不代表启动/PON/插件运行 |
+| 专用 ImageBuilder 导出 | [50834093692](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50834093692) | 125,444,383 字节资源 |
+| 首次重组 | [50860615238](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50860615238) | 失败：缺 247 项本地 APK 路径；已修复 |
+| 修复重组 | [50861088502](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502) | 成功，550/550 板级路径一致 |
+| 去 tcpdump 变体 | [50862220575](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575) | 成功，39,905,594 字节 |
+| 长期归档及重组 | [50865815668](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50865815668)、[50867530188](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50867530188)、[50873452062](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50873452062) | 长期来源的两种重组均成功；550/550；内部草稿不公开 |
+
+长期来源固定 ID 和 SHA256 见 BUILD_PIPELINE.md、prototype/build_request.py 与 repack 工作流。原临时 Artifact 过期不应导致重新全量编译；长期来源缺失/哈希不符必须拒绝并报告。草稿仍可被管理员变更或删除，不能称作绝对永久存储。
+
+## 尚未验收（不得勾选完成）
+
+- 正式 HTTPS 用户后端、实际 GitHub OAuth 登录及真实账号端到端。
+- 独立调度凭据、真实管理员提交、不可变 x86 包源、真实运行状态核对、实际下载授权、真实缓存豁免。
+- 普通用户开放与 VIP/收费（关闭）。
+- 两种设备真机验收；x86 QEMU 内部 LuCI 已核验，但宿主 HTTP 转发曾返回 403；TYFZA1 独立 FIT 签名真实性、实际空间、PON/Wi-Fi/LAN、PassWall 运行与恢复仍待检查。
+- OTA 正式集成、下载/UI、设备密钥部署、真实升级及回滚，stable 保持禁用。
+- 内部资源的嵌套包、二进制秘密和再分发权利审查。
+
+记录新测试时附 exact commit/run、执行环境、结果及未覆盖范围。只使用 GitHub 标准托管 Runner；不要用其他机器重复编译。
