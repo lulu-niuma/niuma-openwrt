@@ -216,6 +216,24 @@
       "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575/artifacts/17464431870",
       "sysupgrade_bytes": 39905594,
       "notes": "Exact requested manifest (tcpdump removed only), identical kernel and 550 board entries. Test only."
+    },
+    {
+      "id": 50865815668,
+      "project": "tyfza1-2p5g",
+      "profile": "long-term-resource-archive",
+      "status": "success",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50865815668",
+      "notes": "Exact original bytes in internal draft Release; 6373 regular files scanned; 8 public GnuTLS selftest PEM blocks matched pinned source; nested package and redistribution review pending."
+    },
+    {
+      "id": 50867530188,
+      "project": "tyfza1-2p5g",
+      "profile": "long-term-release-repack",
+      "status": "success",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50867530188",
+      "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50867530188/artifacts/17465693211",
+      "sysupgrade_bytes": 40192314,
+      "notes": "Fetched pinned draft release bytes in separate job, same-run temporary transfer, no dependency on original expiring Artifact; 550 board entries unchanged. Hardware pending."
     }
   ]
 }
