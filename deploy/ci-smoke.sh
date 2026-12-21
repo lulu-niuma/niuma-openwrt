@@ -56,7 +56,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=pilot.example.invali
 } > "$tmp/nginx.conf"
 sudo nginx -t -c "$tmp/nginx.conf"
 origin=https://pilot.example.invalid:18443
-sudo -u niuma-pilot -g niuma-pilot-proxy env \
+sudo -n runuser -u niuma-pilot -g niuma-pilot-proxy -- env \
     NIUMA_ORIGIN="$origin" NIUMA_OAUTH_CLIENT_ID=fixture-id \
     NIUMA_OAUTH_CLIENT_SECRET=ci-fixture-secret-never-real \
     NIUMA_ADMIN_IDS=123 NIUMA_STATE_DIR="$tmp/state" NIUMA_ENABLE_BUILDS=0 \
@@ -65,7 +65,7 @@ sudo -u niuma-pilot -g niuma-pilot-proxy env \
 # service UID cannot traverse the runner's private checkout, by design.
 (
 cd "$tmp/app/prototype"
-sudo -u niuma-pilot -g niuma-pilot-proxy env \
+sudo -n runuser -u niuma-pilot -g niuma-pilot-proxy -- env \
     NIUMA_ORIGIN="$origin" NIUMA_OAUTH_CLIENT_ID=fixture-id \
     NIUMA_OAUTH_CLIENT_SECRET=ci-fixture-secret-never-real \
     NIUMA_ADMIN_IDS=123 NIUMA_STATE_DIR="$tmp/state" NIUMA_ENABLE_BUILDS=0 \
@@ -75,8 +75,10 @@ sudo -u niuma-pilot -g niuma-pilot-proxy env \
     'pilot_app:create_app()'
 ) >"$tmp/gunicorn.log" 2>&1 &
 # Isolate WSGI/socket startup before starting the HTTPS proxy.
+# Runner sudo grants root, not arbitrary run-as identities. Root runuser
+# drops to the exact proxy identity without changing any sudoers policy.
 for i in $(seq 1 30); do
-    if sudo -u www-data -g niuma-pilot-proxy test -S "$tmp/run/pilot.sock" && sudo -u www-data -g niuma-pilot-proxy         curl --noproxy '*' --connect-timeout 2 --max-time 3 --fail --silent --show-error         --unix-socket "$tmp/run/pilot.sock" -H "Host: pilot.example.invalid:18443"         http://localhost/api/health >"$tmp/socket-health.json" 2>"$tmp/curl-error.log"; then break; fi
+    if sudo -n runuser -u www-data -g niuma-pilot-proxy -- test -S "$tmp/run/pilot.sock" && sudo -n runuser -u www-data -g niuma-pilot-proxy --         curl --noproxy '*' --connect-timeout 2 --max-time 3 --fail --silent --show-error         --unix-socket "$tmp/run/pilot.sock" -H "Host: pilot.example.invalid:18443"         http://localhost/api/health >"$tmp/socket-health.json" 2>"$tmp/curl-error.log"; then break; fi
     sleep 1
 done
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == {"status":"ok"}' "$tmp/socket-health.json"
@@ -107,8 +109,8 @@ test "$(status "$origin/api/login")" = 303
 test "$(status "$origin/api/login/callback?state=ci-secret-state-marker&code=ci-secret-code-marker")" = 400
 test "$(sudo stat -c '%a' "$tmp/state/pilot.sqlite3")" = 600
 # Proxy worker group can reach the socket but cannot traverse private state.
-sudo -u www-data -g niuma-pilot-proxy test -w "$tmp/run/pilot.sock"
-if sudo -u www-data -g niuma-pilot-proxy test -x "$tmp/state"; then exit 1; fi
+sudo -n runuser -u www-data -g niuma-pilot-proxy -- test -w "$tmp/run/pilot.sock"
+if sudo -n runuser -u www-data -g niuma-pilot-proxy -- test -x "$tmp/state"; then exit 1; fi
 for log in access.log error.log gunicorn.log nginx-global.log; do
     sudo test -f "$tmp/$log"
 done
