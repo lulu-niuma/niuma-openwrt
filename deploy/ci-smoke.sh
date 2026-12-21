@@ -10,7 +10,7 @@ fi
 tmp=$(mktemp -d)
 chmod 0755 "$tmp"
 cleanup() {
-    if test -f "$tmp/nginx.pid"; then sudo nginx -c "$tmp/nginx.conf" -s quit || true; fi
+    if test -s "$tmp/nginx.pid"; then sudo nginx -c "$tmp/nginx.conf" -s quit || true; fi
     if test -f "$tmp/run/gunicorn.pid"; then sudo kill "$(sudo cat "$tmp/run/gunicorn.pid")" || true; fi
     sudo rm -rf -- "$tmp"
 }
@@ -61,6 +61,10 @@ sudo -u niuma-pilot -g niuma-pilot-proxy env \
     NIUMA_OAUTH_CLIENT_SECRET=ci-fixture-secret-never-real \
     NIUMA_ADMIN_IDS=123 NIUMA_STATE_DIR="$tmp/state" NIUMA_ENABLE_BUILDS=0 \
     "$tmp/venv/bin/python" "$tmp/app/prototype/deploy_preflight.py"
+# Gunicorn validates its initial CWD before processing --chdir. The
+# service UID cannot traverse the runner's private checkout, by design.
+(
+cd "$tmp/app/prototype"
 sudo -u niuma-pilot -g niuma-pilot-proxy env \
     NIUMA_ORIGIN="$origin" NIUMA_OAUTH_CLIENT_ID=fixture-id \
     NIUMA_OAUTH_CLIENT_SECRET=ci-fixture-secret-never-real \
@@ -68,7 +72,8 @@ sudo -u niuma-pilot -g niuma-pilot-proxy env \
     "$tmp/venv/bin/gunicorn" --chdir "$tmp/app/prototype" --workers 1 \
     --bind "unix:$tmp/run/pilot.sock" --umask 0007 --timeout 30 \
     --error-logfile - --log-level error --pid "$tmp/run/gunicorn.pid" \
-    'pilot_app:create_app()' >"$tmp/gunicorn.log" 2>&1 &
+    'pilot_app:create_app()'
+) >"$tmp/gunicorn.log" 2>&1 &
 # Isolate WSGI/socket startup before starting the HTTPS proxy.
 for i in $(seq 1 30); do
     if test -S "$tmp/run/pilot.sock" && sudo -u www-data -g niuma-pilot-proxy         curl --noproxy '*' --connect-timeout 2 --max-time 3 --fail --silent --show-error         --unix-socket "$tmp/run/pilot.sock" -H "Host: pilot.example.invalid:18443"         http://localhost/api/health >"$tmp/socket-health.json" 2>"$tmp/curl-error.log"; then break; fi
