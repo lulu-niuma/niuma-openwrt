@@ -119,3 +119,7 @@ if sudo grep -F -e ci-secret-state-marker -e ci-secret-code-marker \
     echo "Unexpected credential-shaped fixture in request logs"; exit 1
 fi
 echo 'PASS: real TLS, static allowlist, proxy socket, health, auth boundaries, callback log redaction'
+
+# Verify actual privilege boundary for the independent lock verifier using
+# fixture metadata only; no GitHub token, no dispatch, no production directory.
+sudo -n env GITHUB_ACTIONS=true "$tmp/venv/bin/python" "$tmp/app/deploy/ci-lock-smoke.py"
