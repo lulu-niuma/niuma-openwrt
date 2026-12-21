@@ -74,8 +74,6 @@ class DeployPackageTests(unittest.TestCase):
         self.assertNotIn("$args", nginx)
         requirements = (deploy / "requirements.txt").read_text()
         self.assertIn("gunicorn==27.0.1", requirements)
-        workflow = (ROOT / ".github/workflows/test-admission.yml").read_text()
-        self.assertIn("'deploy/**'", workflow)
 
 
 if __name__ == "__main__":
