@@ -53,25 +53,35 @@ jobs:
                   if idx != 0:
                       raise RuntimeError("Missing requested packages in running guest")
                   print("Guest booted; all six package checks passed")
-                  # Default LAN IP is only reachable through a loopback-only forwarding port.
-                  for attempt in range(30):
+                  # Check inside the guest first; distinguish LuCI from host forwarding.
+                  guest.sendline("for n in $(seq 1 30); do ip -4 addr show dev br-lan | grep -q '192.168.1.1/' && ubus call service list '{\"name\":\"uhttpd\"}' | grep -q '\"running\": true' && break; sleep 2; done; ip -4 addr show; ubus call service list '{\"name\":\"uhttpd\"}'; logread | grep -i uhttpd | tail -20; curl -ksSL --max-time 15 http://192.168.1.1/cgi-bin/luci/ -o /tmp/niuma-luci.html && grep -qi luci /tmp/niuma-luci.html && printf '\\nNIUMA_%s\\n' LUCI_OK || printf '\\nNIUMA_%s\\n' LUCI_FAIL")
+                  idx = guest.expect([r"\r*\nNIUMA_LUCI_OK\r*\n", r"\r*\nNIUMA_LUCI_FAIL\r*\n"], timeout=110)
+                  if idx != 0:
+                      raise RuntimeError("Guest LAN LuCI test failed; inspect serial diagnostics")
+                  print("Guest LAN LuCI page passed")
+                  pathlib.Path("reports/guest-result.txt").write_text("BIOS ext4 boot, six package checks, and guest LAN LuCI passed\n")
+                  # The host-forward port is bound to loopback; no public exposure.
+                  # Report a separate result even if the SLIRP forward is unavailable.
+                  forwarded = False
+                  for attempt in range(8):
                       try:
                           conn = http.client.HTTPConnection("127.0.0.1", 18080, timeout=3)
-                          conn.request("GET", "/cgi-bin/luci/")
+                          conn.request("GET", "/cgi-bin/luci/", headers={"Host":"192.168.1.1"})
                           resp = conn.getresponse()
                           body = resp.read(200000).lower()
                           location = resp.getheader("Location", "").lower()
                           status = resp.status
+                          print("Host-forward response:", status, location, flush=True)
                           conn.close()
                           if (status == 200 and b"luci" in body) or (status in (301,302,303,307,308) and ("luci" in location or location.startswith("https://"))):
-                              pathlib.Path("reports/result.txt").write_text(f"BIOS ext4 boot passed; package checks passed; LuCI HTTP {status}\n")
-                              print("BIOS ext4 boot passed; package checks passed; LuCI HTTP", status)
+                              forwarded = True
                               break
-                      except (OSError, http.client.HTTPException):
-                          pass
+                      except (OSError, http.client.HTTPException) as exc:
+                          print("Host-forward attempt:", repr(exc), flush=True)
                       time.sleep(2)
-                  else:
-                      raise RuntimeError("LuCI did not respond on guest LAN")
+                  pathlib.Path("reports/result.txt").write_text("Guest checks passed; host-forward " + ("passed" if forwarded else "not verified") + "\n")
+                  if not forwarded:
+                      raise RuntimeError("Guest LuCI passed but QEMU host forwarding was not verified")
               finally:
                   guest.close(force=True)
           PY
