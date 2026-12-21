@@ -73,6 +73,18 @@ class Admission:
                 "limit": limit, "used": used,
                 "remaining": None if limit is None else max(0, limit-used)}
 
+    def recent_requests(self, principal):
+        """Read only this principal's latest 50 ledger entries."""
+        if not principal:
+            raise ValueError("Missing trusted principal")
+        with closing(sqlite3.connect(self.path, timeout=10)) as db:
+            rows = db.execute(
+                "SELECT request_id,day,state,run_id FROM requests WHERE principal=? ORDER BY rowid DESC LIMIT 50",
+                (principal,)).fetchall()
+        return [{"request_id": rid, "day": day, "state": state,
+                 "run_id": str(run_id) if state == "submitted" and type(run_id) is int and run_id > 0 else None}
+                for rid, day, state, run_id in rows]
+
     def claim_dispatch(self, principal, request_id, fingerprint):
         """Atomically grant one dispatch attempt; unknown outcomes stay reserved.
 
