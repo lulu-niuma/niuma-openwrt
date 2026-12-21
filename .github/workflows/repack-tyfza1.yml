@@ -1,0 +1,111 @@
+name: Reassemble TYFZA1 from standalone ImageBuilder
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful TYFZA1 ImageBuilder export run ID
+        required: true
+        type: string
+      source_commit:
+        description: Exact 40-character commit SHA of that run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tyfza1-repack-test
+  cancel-in-progress: false
+jobs:
+  repack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Obtain matching successful source build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          repo=lulu-niuma/niuma-ponwrt
+          gh api "repos/$repo/actions/runs/$SOURCE_RUN" | jq -e --arg sha "$SOURCE_COMMIT" '.head_sha == $sha and .head_branch == "work/tyfza1-passwall1-xray" and .path == ".github/workflows/build-release.yml" and .status == "completed" and .conclusion == "success"'
+          gh run download "$SOURCE_RUN" --repo "$repo" --name tyfza1-imagebuilder-test --dir exported
+          cd exported
+          sha256sum -c SHA256SUMS
+          test "$(cat source-commit.txt)" = "$SOURCE_COMMIT"
+      - name: Reassemble original package set
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev zlib1g-dev gawk gettext unzip rsync file wget curl zstd python3 squashfs-tools
+          mkdir builder runtime reports
+          tar --zstd -xf exported/imagebuilder.tar.zst -C builder --strip-components=1
+          tar -xzf exported/common-runtime.tar.gz -C runtime
+          grep -Fx CONFIG_IB_STANDALONE=y builder/.config
+          grep -Fx CONFIG_SIGNATURE_CHECK=y builder/.config
+          test ! -e builder/keys/local-private-key.pem
+          test -s exported/original-kernel.itb
+          test -s exported/original.manifest
+          python3 - <<'PY' > reports/requested-packages.txt
+          from pathlib import Path
+          import re
+          names = []
+          for line in Path("exported/original.manifest").read_text().splitlines():
+              fields = line.split(" - ", 1)
+              assert len(fields) == 2 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+~-]*", fields[0]), line
+              names.append(fields[0])
+          assert len(names) == len(set(names)) and {"kernel","luci-app-passwall","xray-core"} <= set(names)
+          print(" ".join(names))
+          PY
+          cd builder
+          make info | tee ../reports/builder-info.txt
+          make image PROFILE=tianyi_tyfza1 PACKAGES="$(cat ../reports/requested-packages.txt)" FILES="$(realpath ../runtime)" ROOTFS_FILESYSTEM=squashfs 2>&1 | tee ../reports/repack.log
+      - name: Require unchanged kernel, package versions and board metadata
+        run: |
+          set -euo pipefail
+          mkdir output
+          target=builder/bin/targets/rtl9617c/generic
+          mapfile -t kernels < <(find "$target" -maxdepth 1 -type f -name '*tianyi_tyfza1-kernel.itb')
+          mapfile -t roots < <(find "$target" -maxdepth 1 -type f -name '*tianyi_tyfza1-squashfs-rootfs.squashfs')
+          mapfile -t images < <(find "$target" -maxdepth 1 -type f -name '*tianyi_tyfza1-squashfs-sysupgrade.bin')
+          mapfile -t manifests < <(find "$target" -maxdepth 1 -type f -name '*tianyi_tyfza1.manifest')
+          test "${#kernels[@]}" = 1 && test "${#roots[@]}" = 1 && test "${#images[@]}" = 1 && test "${#manifests[@]}" = 1
+          cmp exported/original-kernel.itb "${kernels[0]}"
+          diff -u <(sort exported/original.manifest) <(sort "${manifests[0]}")
+          builder/staging_dir/host/bin/fwtool -q -i reports/metadata.json "${images[0]}"
+          jq -e '.tyfza1_storage == "factory-v1" and (.supported_devices | index("tianyi,tyfza1-2p5g") != null)' reports/metadata.json
+          cp "${kernels[0]}" output/kernel.itb
+          cp "${roots[0]}" output/rootfs.squashfs
+          cp "${images[0]}" output/sysupgrade.bin
+          cp "${manifests[0]}" output/manifest.txt
+          python3 - <<'PY' | tee reports/result.json
+          import json, hashlib, pathlib, tarfile, subprocess
+          out = pathlib.Path("output")
+          with tarfile.open(out / "sysupgrade.bin") as t:
+              assert t.extractfile("sysupgrade-tianyi_tyfza1/kernel").read() == (out/"kernel.itb").read_bytes()
+              root = (out/"rootfs.squashfs").read_bytes()
+              data = t.extractfile("sysupgrade-tianyi_tyfza1/root").read()
+              assert data == root or data == root + bytes((-len(root)) % 1024)
+          for path in pathlib.Path("runtime").rglob("*"):
+              if path.is_file():
+                  actual = subprocess.check_output(["unsquashfs","-cat",str(out/"rootfs.squashfs"),str(path.relative_to("runtime"))])
+                  assert actual == path.read_bytes(), str(path)
+          print(json.dumps({"result":"repack-offline-passed","kernel_unchanged":True,"manifest_unchanged":True,"runtime_files_unchanged":True,"rootfs_bytes":(out/"rootfs.squashfs").stat().st_size,"sysupgrade_bytes":(out/"sysupgrade.bin").stat().st_size,"hardware_test":"pending","signature_authenticity":"not independently verified"},indent=2))
+          PY
+          (cd output && sha256sum kernel.itb rootfs.squashfs sysupgrade.bin manifest.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: tyfza1-repacked-test-only
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: tyfza1-repack-report
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 7
