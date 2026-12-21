@@ -16,6 +16,7 @@
 | OTA 校验 | [50843549029](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50843549029) | 11 项主机集成，sysupgrade -T 为测试替身；无真实刷机 |
 | HTTPS 部署包（接手首轮） | [50892866990](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50892866990) | 成功；commit ad69157580b025db80fc8ef5f111df9334c51643，ubuntu-24.04 标准 Runner；含部署预检、/api/health、模板无秘密/加固测试。此前 05fe47f 的 run 50892466313 失败，原因是测试断言了未推送的 workflow 路径变更，已修正。未部署、未做真实 OAuth/HTTPS 端到端 |
 | 管理员限定提交门禁（离线轮） | [50895745781](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50895745781) | 成功；commit 1d182951cbccd50a74d168eaaefa00a1213cc987，ubuntu-24.04 标准 Runner；总开关关闭一律 disabled、开启时 admin_only 拒绝普通用户/匿名、幂等回放原结果不重复调度、uncertain 不自动重试、调度未就绪不扣额度/不烧幂等键。模拟调度，未接真实凭据、未触发真实编译 |
+| 任务状态/下载查询侧 + 离线就绪收敛（一次性直推 main） | [50903505359](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50903505359) | 单任务查询隔离（他人/不存在同 404、匿名 401）、四状态文案与产物过期提示、普通用户四门禁矩阵、门禁审计；全部离线模拟，未接真实凭据、未触发真实编译、提交保持关闭。交接复核 main ef8f4f5 的 CI success |
 | 网页登录试点区块可见性 | [50897626531](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50897626531) | 成功；commit 23f5838dced435980698180d4c59945e7f7acbbd，ubuntu-24.04 标准 Runner；Pages 路径 /niuma-openwrt(/) 后端不可用时区块可见、文案为登录试点准备中且无登录按钮，后端可用场景不回归。后端仍未部署、编译提交未开放 |
 
 ## 固件、快速打包及资源
@@ -43,3 +44,8 @@
 - 内部资源的嵌套包、二进制秘密和再分发权利审查。
 
 记录新测试时附 exact commit/run、执行环境、结果及未覆盖范围。只使用 GitHub 标准托管 Runner；不要用其他机器重复编译。
+
+## 接回开发验证
+
+- Muse 原 PR #4 50900805018 success；main ef8f4f5 的 50903505359 success，重叠任务查询文件一致。
+- 现 PR #4 部署加固加入真实 HTTPS 代理 smoke，结果以当前 head 的 Actions 为准，未确认通过之前不标记验收完成。

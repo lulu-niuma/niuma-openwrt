@@ -67,11 +67,23 @@
   保持关闭；真实 run 状态（运行中/完成/失败）与产物有效期核对
   仍待真实调度试点。CI 证据见 TEST_STATUS.md（本轮补记）。
 
+- 同批离线收敛（所有者要求一次性写入）：新增
+  prototype/offline_readiness.py 机器可读门禁审计（owner-only/
+  匿名/普通提交/VIP 关闭、每天 2 次、北京时区、免费标准 Runner、
+  OTA stable 空/禁用；launch_ready 恒 false 并列真实世界阻塞项）、
+  普通用户开放四门禁矩阵与模拟额度/幂等回归
+  （prototype/test_offline_readiness.py）、docs/OFFLINE_READINESS.md
+  验收清单。软件包锁仅格式校验，不等于真实锁已核实。本批直推
+  main 一个提交，CI 结果见该提交的 check run（见 TEST_STATUS.md）。
+  真实登录、真实调度、普通用户开放、真机、OTA 正式集成仍未做。
+
+
 ## ChatGPT 接回轮次
 
 - Muse 停工后核实 PR #4 head 4b1a08493a49a8264f9cfb18e066172cf6495a0d，CI 50900805018 success；PR #2/#3 已合并，固件仓库未变。
 - 继续原 PR #4：独立静态发布白名单、明确 socket 代理组、日志脱敏、部署目录触发 CI、真实临时 TLS/Nginx/Gunicorn 联合 smoke。生产未部署，测试以新 head 的实际 Actions 结果为准。
-- 不开启调度、不改固件、不合并。下一步核实不可变 ref 与软件包锁并补真实业务验收，仍须所有者提供获授权的 HTTPS/OAuth 环境。
+- 检查发现 main 已有 Muse 直推的 ef8f4f57de33dea7f1ffdcb0bf1561b5b33de622，CI 50903505359 success；任务查询的 8 项重叠源码逐文件 blob SHA 一致。仅在 PR #4 工作分支合并主分支历史，保留其离线门禁与测试，未写 main。
+- 不开启调度、不改固件、不合并到 main。下一步核实不可变 ref 与软件包锁并补真实业务验收，仍须所有者提供获授权的 HTTPS/OAuth 环境。
 
 ## 当前卡点
 

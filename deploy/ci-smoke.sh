@@ -82,6 +82,9 @@ test "$(sudo stat -c '%a' "$tmp/state/pilot.sqlite3")" = 600
 # Proxy worker group can reach the socket but cannot traverse private state.
 sudo -u www-data -g niuma-pilot-proxy test -w "$tmp/run/pilot.sock"
 if sudo -u www-data -g niuma-pilot-proxy test -x "$tmp/state"; then exit 1; fi
+for log in access.log error.log gunicorn.log nginx-global.log; do
+    sudo test -f "$tmp/$log"
+done
 if sudo grep -F -e ci-secret-state-marker -e ci-secret-code-marker \
     -e ci-fixture-secret-never-real "$tmp/access.log" "$tmp/error.log" "$tmp/gunicorn.log" "$tmp/nginx-global.log"; then
     echo "Unexpected credential-shaped fixture in request logs"; exit 1
