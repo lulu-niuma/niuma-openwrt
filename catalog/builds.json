@@ -234,6 +234,16 @@
       "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50867530188/artifacts/17465693211",
       "sysupgrade_bytes": 40192314,
       "notes": "Fetched pinned draft release bytes in separate job, same-run temporary transfer, no dependency on original expiring Artifact; 550 board entries unchanged. Hardware pending."
+    },
+    {
+      "id": 50873452062,
+      "project": "tyfza1-2p5g",
+      "profile": "long-term-release-without-tcpdump",
+      "status": "success",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50873452062",
+      "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50873452062/artifacts/17470340318",
+      "sysupgrade_bytes": 39905594,
+      "notes": "Pinned Release asset fetch, exact manifest, unchanged kernel and 550 board-critical entries; offline only."
     }
   ]
 }
