@@ -2,7 +2,8 @@
 (function () {
   "use strict";
   async function connect({location, document, fetch}) {
-    if (location.protocol !== "https:" || location.pathname !== "/") return;
+    if (location.protocol !== "https:" ||
+        !["/", "/niuma-openwrt", "/niuma-openwrt/"].includes(location.pathname)) return;
     const panel = document.getElementById("pilot-account");
     const status = document.getElementById("pilot-account-status");
     const login = document.getElementById("pilot-login");
@@ -102,7 +103,16 @@
         await refreshHistory();
       }
     }
-    try { await refresh(); } catch (_) { return; }
+    try { await refresh(); } catch (_) {
+      // Static hosting (e.g. GitHub Pages) has no same-origin backend yet:
+      // show the panel honestly instead of hiding progress, with no login.
+      clearHistory();
+      status.textContent = "登录试点准备中：后端尚未上线，编译提交未开放";
+      login.hidden = true;
+      logout.hidden = true;
+      panel.hidden = false;
+      return;
+    }
     if (historyRefresh) historyRefresh.addEventListener("click", refreshHistory);
     logout.addEventListener("click", async () => {
       clearHistory();

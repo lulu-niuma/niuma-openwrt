@@ -6,7 +6,7 @@ function fixture(pathname="/",protocol="https:") {
     addEventListener(name,fn){this[name]=fn;}});
   const nodes = new Map(["pilot-account","pilot-account-status","pilot-login","pilot-logout",
     "pilot-history","pilot-history-status","pilot-history-list","pilot-history-refresh"].map(id=>[id,element()]));
-  let authenticated = false, role = "normal", valid = true;
+  let authenticated = false, role = "normal", valid = true, unavailable = false;
   const calls = [];
   let malformed = false;
   const ctx = {location:{pathname,protocol},document:{getElementById:id=>nodes.get(id),createElement:element},fetch:async(url,options)=>{
@@ -26,15 +26,30 @@ function fixture(pathname="/",protocol="https:") {
       ]})};
     }
     assert.equal(url,"/api/me");
+    if(unavailable) return {ok:false,status:404,headers:{get:()=>"text/html"},json:async()=>({})};
     return {ok:true,headers:{get:()=>valid?"application/json; charset=utf-8":"text/html"},json:async()=>({authenticated,role:authenticated?role:null})};
   }};
-  return {nodes,calls,ctx,login(r="normal"){authenticated=true;role=r;},invalid(){valid=false;},malformed(){malformed=true;}};
+  return {nodes,calls,ctx,login(r="normal"){authenticated=true;role=r;},invalid(){valid=false;},malformed(){malformed=true;},unavailable(){unavailable=true;}};
 }
 (async()=>{
-  for(const f of [fixture("/niuma-openwrt/"),fixture("/","http:")]){
+  for(const f of [fixture("/other/"),fixture("/","http:")]){
     await connect(f.ctx);assert.equal(f.calls.length,0);assert.equal(f.nodes.get("pilot-account").hidden,true);
   }
-  const bad=fixture();bad.invalid();await connect(bad.ctx);assert.equal(bad.nodes.get("pilot-account").hidden,true);
+  // GitHub Pages path with no same-origin backend: panel visible, honest
+  // preparing text, and no usable login/logout.
+  for(const pathname of ["/niuma-openwrt/","/niuma-openwrt"]){
+    const pages=fixture(pathname);pages.unavailable();await connect(pages.ctx);
+    assert.equal(pages.nodes.get("pilot-account").hidden,false);
+    assert.equal(pages.nodes.get("pilot-account-status").textContent,
+      "登录试点准备中：后端尚未上线，编译提交未开放");
+    assert.equal(pages.nodes.get("pilot-login").hidden,true);
+    assert.equal(pages.nodes.get("pilot-logout").hidden,true);
+    assert.equal(pages.nodes.get("pilot-history").hidden,true);
+  }
+  const bad=fixture();bad.invalid();await connect(bad.ctx);
+  assert.equal(bad.nodes.get("pilot-account").hidden,false);
+  assert.match(bad.nodes.get("pilot-account-status").textContent,/后端尚未上线/);
+  assert.equal(bad.nodes.get("pilot-login").hidden,true);
   const anon=fixture();await connect(anon.ctx);assert.equal(anon.nodes.get("pilot-account").hidden,false);assert.equal(anon.nodes.get("pilot-login").hidden,false);assert.equal(anon.nodes.get("pilot-logout").hidden,true);
   for(const role of ["normal","admin"]){
     const f=fixture();f.login(role);await connect(f.ctx);assert.equal(f.nodes.get("pilot-login").hidden,true);assert.equal(f.nodes.get("pilot-logout").hidden,false);
