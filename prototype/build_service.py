@@ -42,6 +42,21 @@ class BuildService:
             return None
         return {"requests": self.admission.recent_requests(identity[0]), "limit": 50}
 
+    def request_detail(self, session, request_id, *, now=None):
+        """One own ledger entry, or None for anonymous/absent/other-user ids.
+
+        Callers must not distinguish absent from other-user: both are None
+        so existence and state of another user's task never leak.
+        """
+        now = datetime.now(timezone.utc) if now is None else now
+        if now.utcoffset() is None:
+            raise ValueError("Invalid server time")
+        identity = self.login.identity(session, int(now.timestamp()))
+        if identity is None:
+            return ("unauthenticated", None)
+        detail = self.admission.request_detail(identity[0], request_id)
+        return ("ok", detail) if detail is not None else ("not-found", None)
+
     def submit(self, session, request_id, payload, *, now=None):
         if not self.enabled:
             return {"state":"disabled"}

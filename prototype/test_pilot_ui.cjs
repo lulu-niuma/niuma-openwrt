@@ -21,8 +21,8 @@ function fixture(pathname="/",protocol="https:") {
     if(url==="/api/builds"){
       assert.equal(authenticated,true);
       return {ok:true,headers:{get:()=>"application/json"},json:async()=>({limit:50,requests:[
-        {request_id:"confirmed",day:"2026-12-22",state:"submitted",run_id:malformed?"javascript:bad":"9007199254740993"},
-        {request_id:"unknown",day:"2026-12-22",state:"uncertain",run_id:null}
+        {request_id:"confirmed",day:"2026-12-22",state:"submitted",state_label:"已提交 · 待查实际编译结果",run_id:malformed?"javascript:bad":"9007199254740993",run_url:"https://github.com/lulu-niuma/niuma-openwrt/actions/runs/9007199254740993",download_state:"check-run-page",download_note:"产物限期保存，过期或未生成时运行页面无下载；本平台不保证产物仍可用。"},
+        {request_id:"unknown",day:"2026-12-22",state:"uncertain",state_label:"提交结果待核实",run_id:null,run_url:null,download_state:"unavailable",download_note:"暂无可下载产物。"}
       ]})};
     }
     assert.equal(url,"/api/me");
@@ -61,6 +61,8 @@ function fixture(pathname="/",protocol="https:") {
     assert.equal(list.children.length,2);
     assert.match(list.children[0].textContent,/待查实际编译结果/);
     assert.equal(list.children[0].children[0].href,"https://github.com/lulu-niuma/niuma-openwrt/actions/runs/9007199254740993");
+    assert.match(list.children[0].children[1].textContent,/过期或未生成时运行页面无下载/);
+    assert.match(list.children[1].textContent,/提交结果待核实/);
     assert.equal(list.children[1].children.length,0);
     f.malformed();await f.nodes.get("pilot-history-refresh").click();
     assert.equal(list.children.length,0);

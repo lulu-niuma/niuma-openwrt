@@ -6,6 +6,17 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from contextlib import closing
 
+# Single source of truth for ledger-state wording. "submitted" only means
+# GitHub accepted the run; it never claims the build succeeded.
+STATE_LABELS = {
+    "reserved": "已预留 · 尚未提交",
+    "uncertain": "提交结果待核实",
+    "rejected": "未提交",
+    "submitted": "已提交 · 待查实际编译结果",
+}
+RUN_URL_PREFIX = "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/"
+DOWNLOAD_NOTE = "产物限期保存，过期或未生成时运行页面无下载；本平台不保证产物仍可用。"
+
 class Admission:
     def __init__(self, path, policy):
         self.path = path
@@ -73,6 +84,18 @@ class Admission:
                 "limit": limit, "used": used,
                 "remaining": None if limit is None else max(0, limit-used)}
 
+    @staticmethod
+    def _ledger_row(rid, day, state, run_id):
+        confirmed = state == "submitted" and type(run_id) is int and run_id > 0
+        return {"request_id": rid, "day": day, "state": state,
+                "state_label": STATE_LABELS.get(state, "状态待核实"),
+                "run_id": str(run_id) if confirmed else None,
+                "run_url": RUN_URL_PREFIX + str(run_id) if confirmed else None,
+                # Offline ledger cannot prove an artifact still exists or
+                # has not expired; only point at the run page to check.
+                "download_state": "check-run-page" if confirmed else "unavailable",
+                "download_note": DOWNLOAD_NOTE if confirmed else "暂无可下载产物。"}
+
     def recent_requests(self, principal):
         """Read only this principal's latest 50 ledger entries."""
         if not principal:
@@ -81,9 +104,17 @@ class Admission:
             rows = db.execute(
                 "SELECT request_id,day,state,run_id FROM requests WHERE principal=? ORDER BY rowid DESC LIMIT 50",
                 (principal,)).fetchall()
-        return [{"request_id": rid, "day": day, "state": state,
-                 "run_id": str(run_id) if state == "submitted" and type(run_id) is int and run_id > 0 else None}
-                for rid, day, state, run_id in rows]
+        return [self._ledger_row(*row) for row in rows]
+
+    def request_detail(self, principal, request_id):
+        """Read one of this principal's entries; other users' ids look absent."""
+        if not principal or not request_id:
+            raise ValueError("Missing trusted principal or request id")
+        with closing(sqlite3.connect(self.path, timeout=10)) as db:
+            row = db.execute(
+                "SELECT request_id,day,state,run_id FROM requests WHERE principal=? AND request_id=?",
+                (principal, request_id)).fetchone()
+        return None if row is None else self._ledger_row(*row)
 
     def request_state(self, principal, request_id):
         """Read one ledger entry's state for idempotent-replay reporting."""

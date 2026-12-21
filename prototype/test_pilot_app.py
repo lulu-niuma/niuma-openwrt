@@ -125,7 +125,7 @@ class PilotTests(unittest.TestCase):
         r = self.request(app,"/api/builds",cookies=session)
         self.assertEqual(r["status"],200)
         self.assertEqual(len(r["body"]["requests"]),50)
-        self.assertEqual(r["body"]["requests"][0],{"request_id":"unknown","day":"2026-12-22","state":"uncertain","run_id":None})
+        self.assertEqual(r["body"]["requests"][0],{"request_id":"unknown","day":"2026-12-22","state":"uncertain","state_label":"提交结果待核实","run_id":None,"run_url":None,"download_state":"unavailable","download_note":"暂无可下载产物。"})
         self.assertEqual(r["body"]["requests"][1]["run_id"],"9007199254740993")
         self.assertNotIn("other-user",str(r["body"]))
         self.assertNotIn("private-fingerprint",str(r["body"]))

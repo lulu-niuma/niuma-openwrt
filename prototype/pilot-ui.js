@@ -32,22 +32,32 @@
         if (!response.ok || !/^application\/json(?:;|$)/i.test(response.headers.get("content-type") || ""))
           throw new Error("Build history unavailable");
         const data = await response.json();
-        const labels = {reserved:"已预留",uncertain:"提交结果待核实",rejected:"未提交",submitted:"已提交 · 待查实际编译结果"};
+        const labels = {reserved:"已预留 · 尚未提交",uncertain:"提交结果待核实",rejected:"未提交",submitted:"已提交 · 待查实际编译结果"};
+        const downloadNote = "产物限期保存，过期或未生成时运行页面无下载；本平台不保证产物仍可用。";
         if (data.limit !== 50 || !Array.isArray(data.requests) || data.requests.length > 50)
           throw new Error("Invalid history");
         const entries = data.requests.map(r => {
           if (!/^[A-Za-z0-9_-]{1,128}$/.test(r.request_id) || typeof r.request_id !== "string" ||
               typeof r.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.day) ||
               !Object.prototype.hasOwnProperty.call(labels,r.state) ||
-              (r.state === "submitted" ? typeof r.run_id !== "string" || !/^[1-9]\d{0,18}$/.test(r.run_id) :
-               r.run_id !== null)) throw new Error("Invalid history row");
+              r.state_label !== labels[r.state] ||
+              (r.state === "submitted" ?
+                typeof r.run_id !== "string" || !/^[1-9]\d{0,18}$/.test(r.run_id) ||
+                r.run_url !== "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/" + r.run_id ||
+                r.download_state !== "check-run-page" || r.download_note !== downloadNote :
+                r.run_id !== null || r.run_url !== null ||
+                r.download_state !== "unavailable" || r.download_note !== "暂无可下载产物。"))
+            throw new Error("Invalid history row");
           const li = document.createElement("li");
-          li.textContent = r.day + " · " + r.request_id + " · " + labels[r.state];
+          li.textContent = r.day + " · " + r.request_id + " · " + r.state_label;
           if (r.state === "submitted") {
             const a = document.createElement("a");
-            a.href = "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/" + r.run_id;
+            a.href = r.run_url;
             a.textContent = " 查看运行及产物";
             li.appendChild(a);
+            const note = document.createElement("span");
+            note.textContent = "（" + r.download_note + "）";
+            li.appendChild(note);
           }
           return li;
         });
