@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - name: Obtain matching successful source build
+      - name: Obtain exact build resources from long-term draft Release
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.source_run }}
@@ -35,9 +35,16 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          repo=lulu-niuma/niuma-ponwrt
-          gh api "repos/$repo/actions/runs/$SOURCE_RUN" | jq -e --arg sha "$SOURCE_COMMIT" '.head_sha == $sha and .head_branch == "work/tyfza1-passwall1-xray" and .path == ".github/workflows/build-release.yml" and .status == "completed" and .conclusion == "success"'
-          gh run download "$SOURCE_RUN" --repo "$repo" --name tyfza1-imagebuilder-test --dir exported
+          # Locked internal resource Release. Never fall back to expiring artifacts.
+          test "$SOURCE_RUN" = 50834093692
+          test "$SOURCE_COMMIT" = e5c239339401db0de052757d65fccc63f0744dc7
+          tag=resources-tyfza1-79bc56c-e5c2393
+          repo=lulu-niuma/niuma-openwrt
+          gh release view "$tag" --repo "$repo" --json tagName,isDraft,isPrerelease,assets | jq -e --arg tag "$tag" '.tagName==$tag and .isDraft and .isPrerelease and ([.assets[]|select(.name=="tyfza1-imagebuilder.zip" and .size==125444383 and .digest=="sha256:51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac")]|length==1)'
+          gh release download "$tag" --repo "$repo" --pattern tyfza1-imagebuilder.zip
+          echo '51b16c4620c673339e110e45cf00173974c8b941f58e9ce4d51966c8ca2896ac  tyfza1-imagebuilder.zip' | sha256sum -c -
+          mkdir exported
+          unzip -q tyfza1-imagebuilder.zip -d exported
           cd exported
           sha256sum -c SHA256SUMS
           test "$(cat source-commit.txt)" = "$SOURCE_COMMIT"
