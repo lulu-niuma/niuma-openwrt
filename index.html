@@ -64,11 +64,14 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816638499">x86 诊断版：编译成功</a></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50817756902">x86 自选插件：编译成功（htop、iperf3、curl、DDNS）</a></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820869602">x86 tcpdump：编译成功</a></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线：编译中</a></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray：编译中</a></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线</a>：<span id="run-50816924245" class="status pending">上次核对：编译中</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray</a>：<span id="run-50819566336" class="status pending">上次核对：编译中</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256">TYFZA1 软件包配置预检</a>：<span class="status">通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575">独立配置产物复核</a>：<span class="status">通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/issues/1">上游更新审查：OpenWrt 有新提交</a></li>
 </ul>
-<p class="small muted">状态为最近一次核对结果；点击链接查看 GitHub Actions 实时状态。</p>
+<button class="secondary" id="refresh-builds" type="button">刷新光猫编译状态</button>
+<p class="small muted" id="build-refresh-result" role="status" aria-live="polite">上次核对结果，正在尝试读取 GitHub。完整编译成功仍需固件验收和真机测试。</p>
 </section>
 <section class="section">
 <h2>项目仓库</h2>
@@ -86,4 +89,35 @@ function selected(){return boxes.filter(x=>x.checked).map(x=>x.value)}
 function render(){const v=selected();out.textContent=v.length?v.join(' '):'未选择附加软件包';}
 boxes.forEach(x=>x.addEventListener('change',render));
 document.getElementById('copy').addEventListener('click',async()=>{const v=selected().join(' ');if(!v){out.textContent='请先选择至少一个软件包';return;}try{await navigator.clipboard.writeText(v);out.textContent='已复制：'+v;}catch(e){out.textContent='请手动复制：'+v;}});
+
+const trackedRuns=[50816924245,50819566336];
+const refreshButton=document.getElementById('refresh-builds');
+const refreshResult=document.getElementById('build-refresh-result');
+function describeRun(run){
+  if(run.status==='completed'){
+    const descriptions={success:'编译成功，待验收',failure:'编译失败',cancelled:'已取消',timed_out:'超时',skipped:'已跳过',action_required:'需要处理'};
+    return {label:descriptions[run.conclusion]||'已结束（结果待核对）',success:run.conclusion==='success'};
+  }
+  return {label:({queued:'排队中',pending:'等待中',waiting:'等待中',requested:'已请求',in_progress:'编译中'})[run.status]||'状态待核对',success:false};
+}
+async function refreshBuilds(){
+  refreshButton.disabled=true;
+  refreshResult.textContent='正在读取 GitHub Actions…';
+  try{
+    const results=await Promise.allSettled(trackedRuns.map(async id=>{
+      const response=await fetch('https://api.github.com/repos/lulu-niuma/niuma-ponwrt/actions/runs/'+id,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+      if(!response.ok)throw new Error('GitHub HTTP '+response.status);
+      const data=await response.json();
+      if(data.id!==id||typeof data.status!=='string')throw new Error('Unexpected run response');
+      const state=describeRun(data);
+      const label=document.getElementById('run-'+id);
+      label.textContent=state.label;
+      label.className='status'+(state.success?'':' pending');
+    }));
+    const failed=results.filter(x=>x.status==='rejected').length;
+    refreshResult.textContent=failed?'部分或全部状态未能更新，未更新项保留上次结果。可点击任务链接直接查看。':'已读取 GitHub：'+new Date().toLocaleString('zh-CN')+'。编译成功不等于可刷机。';
+  }finally{refreshButton.disabled=false;}
+}
+refreshButton.addEventListener('click',refreshBuilds);
+refreshBuilds();
 </script></body></html>
