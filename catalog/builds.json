@@ -106,6 +106,22 @@
       "packages": [],
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575",
       "notes": "Cross-repository download and recheck of actual resolved configuration succeeded; firmware audit still pending."
+    },
+    {
+      "id": 50828733570,
+      "project": "x86-64-generic",
+      "profile": "custom-bios-ext4-qemu-boot",
+      "status": "running",
+      "packages": [
+        "luci",
+        "luci-i18n-base-zh-cn",
+        "htop",
+        "iperf3",
+        "curl",
+        "luci-app-ddns"
+      ],
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50828733570",
+      "notes": "Existing artifact 17443724709; QEMU boot and guest package/LuCI checks, no firmware rebuild. Not physical hardware or UEFI validation."
     }
   ]
 }
