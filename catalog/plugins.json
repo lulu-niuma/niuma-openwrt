@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "plugins": [
+    {
+      "id": "luci-app-passwall",
+      "name": "PassWall 1",
+      "type": "proxy-manager",
+      "target_devices": [
+        "tyfza1-2p5g"
+      ],
+      "status": "build-test-pending",
+      "default_core": "xray-core",
+      "feed": "passwall_luci",
+      "feed_commit": "ed2cd8f461e1b120384430ebd9b7d6f10979b5fc",
+      "notes": "Only enabled in the TYFZA1 test branch; not yet included in a released firmware."
+    },
+    {
+      "id": "xray-core",
+      "name": "Xray-core",
+      "type": "proxy-core",
+      "target_devices": [
+        "tyfza1-2p5g"
+      ],
+      "status": "build-test-pending",
+      "feed": "passwall_packages",
+      "feed_commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5",
+      "default_for": "luci-app-passwall",
+      "notes": "Single default proxy core in the test profile."
+    },
+    {
+      "id": "sing-box",
+      "name": "Sing-box",
+      "type": "proxy-core",
+      "target_devices": [
+        "tyfza1-2p5g"
+      ],
+      "status": "optional-not-default",
+      "notes": "Deliberately disabled in the minimal PassWall 1 profile to avoid duplicate cores; may be added as a separate variant after testing."
+    },
+    {
+      "id": "smartdns",
+      "name": "SmartDNS",
+      "type": "dns",
+      "target_devices": [
+        "tyfza1-2p5g"
+      ],
+      "status": "optional-not-default",
+      "notes": "Not pulled by the minimal PassWall profile; can be added separately after DNS conflict and resource tests."
+    },
+    {
+      "id": "htop",
+      "name": "htop",
+      "type": "diagnostics",
+      "target_devices": [
+        "x86-64-generic"
+      ],
+      "status": "build-verified"
+    },
+    {
+      "id": "iperf3",
+      "name": "iperf3",
+      "type": "diagnostics",
+      "target_devices": [
+        "x86-64-generic"
+      ],
+      "status": "build-verified"
+    },
+    {
+      "id": "curl",
+      "name": "curl",
+      "type": "network-tool",
+      "target_devices": [
+        "x86-64-generic"
+      ],
+      "status": "build-verified"
+    },
+    {
+      "id": "luci-app-ddns",
+      "name": "DDNS",
+      "type": "network-service",
+      "target_devices": [
+        "x86-64-generic"
+      ],
+      "status": "build-verified"
+    }
+  ]
+}
