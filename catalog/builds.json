@@ -148,10 +148,12 @@
       "id": 50834093692,
       "project": "tyfza1-2p5g",
       "profile": "standalone-imagebuilder-export",
-      "status": "running",
+      "status": "success",
       "branch": "work/tyfza1-passwall1-xray",
       "url": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692",
-      "notes": "Distinct build to export standalone ImageBuilder; concurrency serialized behind 50819566336; requires prior build success. No release."
+      "notes": "Standalone export and source firmware offline checks succeeded; separate repack acceptance run 50860615238 pending. Test-only.",
+      "artifact": "https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692/artifacts/17463915612",
+      "artifact_bytes": 125444383
     },
     {
       "id": 50834798999,
@@ -185,6 +187,14 @@
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788",
       "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50840821788/artifacts/17455665346",
       "notes": "Both baseline and custom firmware offline integrity checks passed, not device acceptance."
+    },
+    {
+      "id": 50860615238,
+      "project": "tyfza1-2p5g",
+      "profile": "standalone-imagebuilder-repack",
+      "status": "running",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50860615238",
+      "notes": "Reassemble the same package manifest; verify original kernel and board-critical runtime files before allowing custom packages."
     }
   ]
 }
