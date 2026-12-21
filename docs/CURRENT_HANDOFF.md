@@ -92,6 +92,13 @@
 - 首选 TYFZA1 已固定资源的两种变体接通管理员试点。新增 prototype/build_lock.py 读取精确 tag、仓库本地 active ruleset（禁止更新/删除、明确无绕过、精确匹配）、批准 commit 上的 workflow 和草稿资源元数据；缺失或不一致即拒绝。部署端尚无真实可信验证边界，禁止给网页主进程管理员 Token。真实 x86 路由保持关闭，直到实际不可变包源完成。
 - 调度请求明确要求返回 run ID；受控 TYFZA1 工作流在读取草稿资源之前核对 GITHUB_REF/GITHUB_SHA 与服务端批准的 revision。保留既有管理员手动路径，不重新编译。新 CI 待核对；未创建实际 tag、ruleset 或凭据，不开启总开关。
 
+## 独立锁凭证及单次管理员试点接线
+
+- 上轮 37451a6 的 CI 50919726688 success（92 项 Python、Node 与真实 HTTPS 联合验收）。
+- 新增 root 独立管理端刷新脚本 deploy/refresh_build_lock.py 与 prototype/lock_attestation.py：从 GitHub 只读核实元数据后原子写入严格绑定的 120 秒短时凭证，过期、缺失、非 root 所有或可被非 root 写入时关闭。网页进程不持有管理员校验 Token。
+- 新增独立 admin_pilot:create_admin_app() 接线，仅允许已批准的 GitHub 数字管理员身份、单一 request ID、TYFZA1 固定变体，重复由既有原子台账拦截。原生产登录试点 factory/unit 完全保持关闭，真实切换需所有者批准；x86 仍不开放。
+- 新测试待本轮 CI 核实。没有创建真实标签、保护规则、凭据或部署，没有执行固件构建。
+
 ## 当前卡点
 
 - 正式同源 HTTPS 运行环境、受支持的生产 WSGI 服务、OAuth 应用及真实用户登录尚未配置/验收。先做部署包和配置检查，不自作主张购机或操作现有服务器。

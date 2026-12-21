@@ -11,3 +11,9 @@
 官方接口参考：
 https://docs.github.com/en/rest/repos/rules
 https://docs.github.com/en/rest/actions/workflows
+
+## 独立操作员凭证及单次试点实现
+
+- 获批准后，由 root 在正式承载机预建 /var/lib/niuma-build-lock（root:root 0755；所有父路径不得由普通用户写入、不得是符号链接）。操作员通过安全通道临时注入仅限本仓库的 NIUMA_LOCK_METADATA_TOKEN，执行 deploy/refresh_build_lock.py --ref <approved-ref> --commit <approved-sha> --ruleset-id <id>。不把 Token 放入命令参数、仓库、网站 env 或日志。脚本只 GET，先撤销旧凭证，成功后原子生成 root:root 0644 文件，120 秒自校验开始计时；失败即无凭证。文件只含公开绑定信息，不含秘密。手动删除文件立即关闭后续调度；不保证取消已经提交的任务。
+- admin_pilot:create_admin_app() 为独立待验收入口，当前 systemd 仍运行 pilot_app:create_app()。不得只改 NIUMA_ENABLE_BUILDS 就上线。正式登录验收且 owner 批准单次试点后才受控切换，配置独立 NIUMA_DISPATCH_TOKEN（Actions 写权限，非管理端 Token）、NIUMA_ENABLE_BUILDS=1、NIUMA_ADMIN_TRIAL=1、NIUMA_BUILD_REF、NIUMA_BUILD_COMMIT、NIUMA_BUILD_RULESET_ID、NIUMA_TRIAL_ADMIN_ID（既有白名单之一）、NIUMA_TRIAL_REQUEST_ID 和 NIUMA_TRIAL_VARIANT。同一个固定身份及 ID 共享既有持久台账；不可清库或更换 ID 自动重试。试点通过后恢复登录专用入口；正式管理员不限额是后续阶段，不是本次授权。现有网页没有真实提交按钮，不把未上线功能展示为可用。
+- 凭证是短时本地受信任快照，不是实时 GitHub 规则订阅。规则修改可能在 120 秒窗内尚未反映；任何管理变更必须先停试点/撤销凭证，工作流仍检查批准 commit。当前不自动刷新、不创建定时任务、不持久化管理员令牌。真实元数据校验和单次调度仍待正式环境验收。

@@ -52,3 +52,5 @@
 
 - 部署加固实际联合验收：[50918659680](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50918659680) success，head 4afb2ec9a191a27642a4eabc2ab787fd0b58e61c；86 项 Python、两项 Node 回归、实际 TLS/Nginx/Gunicorn、代理用户 socket、静态白名单、认证及日志检查。此前失败是测试初始 CWD、控制 socket 和 Runner sudo run-as，已修复；未实际部署或执行真实 OAuth。
 - 工作流锁校验新增测试以最新 PR #4 CI 为准，真实 tag/ruleset 尚未配置，不视为真实调度已通过。
+
+- TYFZA1 锁校验及原回归：[50919726688](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50919726688) success，head 37451a6a91fe6d6869b864388843fcd88fe7f6dd；92 项 Python、两项 Node、HTTPS smoke。真实 ruleset/tag 仍未配置。新凭证/单次管理员接线的结果以本轮 CI 为准。
