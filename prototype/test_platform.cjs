@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+const data=JSON.parse(fs.readFileSync('catalog/tyfza1-baseline-packages.json','utf8'));
+const nodes=new Map();
+function node(id){
+  if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',className:'',disabled:false,children:[],events:{},addEventListener(n,f){this.events[n]=f},replaceChildren(){this.children=[]},appendChild(x){this.children.push(x)}});
+  return nodes.get(id);
+}
+const ids=[50816924245,50819566336,50834093692];
+const fetched=[];
+const context={document:{querySelectorAll(){return []},getElementById(id){assert(html.includes('id="'+id+'"'));return node(id)},createElement(){return {textContent:''}}},fetch:async url=>{
+  if(url.startsWith('./'))return {ok:true,json:async()=>data};
+  const id=Number(url.split('/').pop());assert(ids.includes(id));fetched.push(id);
+  return {ok:true,json:async()=>({id,status:id===ids[0]?'completed':id===ids[1]?'in_progress':'pending',conclusion:id===ids[0]?'success':null})};
+},console,navigator:{}};
+async function main(){
+  vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(fetched.sort(),ids.slice().sort());
+  assert.equal(node('run-50816924245').textContent,'编译成功，离线验收通过');
+  assert.equal(node('run-50819566336').textContent,'编译中');
+  assert.equal(node('run-50834093692').textContent,'等待中');
+  assert.match(node('inventory-status').textContent,/495 \/ 495/);
+  assert.equal(node('inventory-results').children.length,60);
+  const input=node('inventory-filter');input.value='tcpdump';input.events.input();
+  assert(node('inventory-results').children.some(x=>x.textContent.startsWith('tcpdump-')));
+  input.value='NO_SUCH_PACKAGE_123456';input.events.input();
+  assert.equal(node('inventory-results').children.length,0);
+  assert.match(html,/每天 3 次/);
+  console.log('PASS: real inventory and filtering, three live status paths, retained baseline audit, quota text; mocked HTTP/DOM, not browser E2E');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
