@@ -11,10 +11,18 @@ class Admission:
         self.path = path
         self.access = policy["access"]
         with closing(sqlite3.connect(path, timeout=10)) as db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute("""CREATE TABLE IF NOT EXISTS requests (
                 principal TEXT NOT NULL, request_id TEXT NOT NULL,
                 day TEXT NOT NULL, fingerprint TEXT NOT NULL,
+                state TEXT NOT NULL DEFAULT 'reserved', run_id INTEGER,
                 PRIMARY KEY(principal, request_id))""")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(requests)")}
+            if "state" not in columns:
+                db.execute("ALTER TABLE requests ADD COLUMN state TEXT NOT NULL DEFAULT 'reserved'")
+            if "run_id" not in columns:
+                db.execute("ALTER TABLE requests ADD COLUMN run_id INTEGER")
+            db.execute("CREATE UNIQUE INDEX IF NOT EXISTS one_run ON requests(run_id) WHERE run_id IS NOT NULL")
             db.commit()
 
     def reserve(self, principal, role, request_id, fingerprint, now, *,
@@ -34,20 +42,55 @@ class Admission:
         day = now.astimezone(ZoneInfo(self.access["proposed_quota_day_timezone"])).date().isoformat()
         with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as db:
             db.execute("BEGIN IMMEDIATE")
-            old = db.execute("SELECT fingerprint FROM requests WHERE principal=? AND request_id=?",
+            old = db.execute("SELECT fingerprint,state FROM requests WHERE principal=? AND request_id=?",
                              (principal, request_id)).fetchone()
             if old:
                 db.rollback()
-                return "duplicate" if old[0] == fingerprint else "conflict"
+                return ("rejected" if old[1] == "rejected" else "duplicate") if old[0] == fingerprint else "conflict"
             if verified_cache:
                 db.rollback()
                 return "cache"
-            used = db.execute("SELECT COUNT(*) FROM requests WHERE principal=? AND day=?",
+            used = db.execute("SELECT COUNT(*) FROM requests WHERE principal=? AND day=? AND state != 'rejected'",
                               (principal, day)).fetchone()[0]
             if limit is not None and used >= limit:
                 db.rollback()
                 return "quota-exceeded"
-            db.execute("INSERT INTO requests VALUES (?,?,?,?)",
+            db.execute("INSERT INTO requests(principal,request_id,day,fingerprint) VALUES (?,?,?,?)",
                        (principal, request_id, day, fingerprint))
             db.commit()
             return "reserved"
+
+    def record_dispatch(self, principal, request_id, outcome, run_id=None):
+        """Trusted dispatcher reconciliation, not a public API.
+        rejected means proven not submitted, never a timeout or failed build.
+        """
+        if outcome not in ("submitted", "uncertain", "rejected"):
+            raise ValueError("Invalid outcome")
+        if outcome == "submitted":
+            if type(run_id) is not int or run_id <= 0:
+                raise ValueError("Missing confirmed GitHub run ID")
+        elif run_id is not None:
+            raise ValueError("Unconfirmed outcome cannot attach run ID")
+        with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            old = db.execute("SELECT state,run_id FROM requests WHERE principal=? AND request_id=?",
+                             (principal, request_id)).fetchone()
+            if not old:
+                db.rollback()
+                return "missing"
+            if old == (outcome,run_id):
+                db.rollback()
+                return "duplicate"
+            if old[0] not in ("reserved", "uncertain"):
+                db.rollback()
+                return "conflict"
+            # Releasing an uncertain request requires definitive reconciliation.
+            # The trusted caller must establish that no run was accepted.
+            try:
+                db.execute("UPDATE requests SET state=?,run_id=? WHERE principal=? AND request_id=?",
+                           (outcome,run_id,principal,request_id))
+                db.commit()
+            except sqlite3.IntegrityError:
+                db.rollback()
+                return "run-conflict"
+            return outcome
