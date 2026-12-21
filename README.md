@@ -8,6 +8,7 @@
 
 - `catalog/devices.json`：设备、编译后端及验证状态。
 - `catalog/plugins.json`：插件目录及兼容状态。
+- `catalog/builds.json`：公开编译记录及运行状态。
 - `index.html`：中文静态平台入口。
 - `.github/workflows/build-x86.yml`：x86/64 ImageBuilder 工作流。
 - `docs/BUILD_PIPELINE.md`：编译架构、插件试验及安全规则。
