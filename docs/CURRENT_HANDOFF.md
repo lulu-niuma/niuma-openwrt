@@ -1,14 +1,14 @@
 # 当前交接点 — 2026-12-22（北京时间）
 
-接手：Muse AI（6907699）。只限本平台及配套固件仓库；权限由 GitHub 管理员核实均为 Write。原助手停止该项目代码写入。先读 AGENTS.md。
+接手：ChatGPT（所有者已要求从 Muse AI 接回）。只限本平台及配套固件仓库。Muse 停止施工，先读 AGENTS.md。
 
 ## 代码位置
 
 - 平台： https://github.com/lulu-niuma/niuma-openwrt
 - 公开静态站： https://lulu-niuma.github.io/niuma-openwrt/
-- 开发分支：work/owner-pilot-wsgi-20261222
-- 继续现有 PR： https://github.com/lulu-niuma/niuma-openwrt/pull/2
-- 交接前最后功能 commit：6c4eca25e9764e4bc3ec9043307e2c926cdecfde（24 次提交）；基线 main：40bb5a3f00e1759c0c5325e01931d72f199d66d6。PR 尚未合并、无冲突；后续交接文档提交不等于功能变更。接手时核对实时 head，不回退到旧 SHA。
+- 开发分支：work/task-status-query-20261222
+- 继续现有 PR： https://github.com/lulu-niuma/niuma-openwrt/pull/4（#2、#3 已合并）
+- 交接前最后功能 commit：6c4eca25e9764e4bc3ec9043307e2c926cdecfde（24 次提交）；基线 main：40bb5a3f00e1759c0c5325e01931d72f199d66d6。该历史 PR 已合并；后续交接文档提交不等于功能变更。接手时核对实时 head，不回退到旧 SHA。
 - 最终功能回归实际确认 success： https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880483490
 - 固件后端： https://github.com/lulu-niuma/niuma-ponwrt；main 在交接核对时为 7655bfe53c8e68815564b9eecadc30ee0f35d011（v0.9.5-beta），另有 work/tyfza1-passwall1-xray 分支。只读检查后再决定是否需要修改；未确认外部 submodule 的全部读取与再分发权利。
 
@@ -66,6 +66,12 @@
   凭据、未触发真实编译，POST /api/builds 与 NIUMA_ENABLE_BUILDS=0
   保持关闭；真实 run 状态（运行中/完成/失败）与产物有效期核对
   仍待真实调度试点。CI 证据见 TEST_STATUS.md（本轮补记）。
+
+## ChatGPT 接回轮次
+
+- Muse 停工后核实 PR #4 head 4b1a08493a49a8264f9cfb18e066172cf6495a0d，CI 50900805018 success；PR #2/#3 已合并，固件仓库未变。
+- 继续原 PR #4：独立静态发布白名单、明确 socket 代理组、日志脱敏、部署目录触发 CI、真实临时 TLS/Nginx/Gunicorn 联合 smoke。生产未部署，测试以新 head 的实际 Actions 结果为准。
+- 不开启调度、不改固件、不合并。下一步核实不可变 ref 与软件包锁并补真实业务验收，仍须所有者提供获授权的 HTTPS/OAuth 环境。
 
 ## 当前卡点
 

@@ -2,17 +2,17 @@ name: Test offline build quota admission
 on:
   push:
     branches: [main]
-    paths: ['prototype/**', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
+    paths: ['prototype/**', 'deploy/**', 'catalog/devices.json', 'catalog/plugins.json', 'catalog/builds.json', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
   pull_request:
     branches: [main]
-    paths: ['prototype/**', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
+    paths: ['prototype/**', 'deploy/**', 'catalog/devices.json', 'catalog/plugins.json', 'catalog/builds.json', 'catalog/build-policy.json', 'catalog/tyfza1-baseline-packages.json', 'index.html', '.github/workflows/test-admission.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -21,3 +21,5 @@ jobs:
 
       - run: node prototype/test_platform.cjs
       - run: node prototype/test_pilot_ui.cjs
+      - name: Real HTTPS proxy and WSGI smoke (no OAuth or builds)
+        run: bash deploy/ci-smoke.sh
