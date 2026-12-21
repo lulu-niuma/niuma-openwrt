@@ -27,10 +27,11 @@
         "enabled": true
       }
     },
-    "quota_enforcement": "offline-prototype-two-per-day-test-pending-not-deployed",
+    "quota_enforcement": "offline-prototype-two-per-day-tested-not-deployed",
     "proposed_quota_day_timezone": "Asia/Shanghai",
     "proposed_quota_counting": "accepted new build requests; cache downloads do not consume quota; failed admission does not consume quota",
-    "dispatch_reconciliation": "offline-prototype-tested-not-deployed"
+    "dispatch_reconciliation": "offline-prototype-tested-not-deployed",
+    "quota_test_run": 50844305159
   },
   "constraints": {
     "no_browser_tokens": true,
