@@ -20,6 +20,12 @@ class BuildLockTests(unittest.TestCase):
                 "target":"tag", "enforcement":"active", "bypass_actors":[],
                 "conditions":{"ref_name":{"include":[REF],"exclude":[]}},
                 "rules":[{"type":"update"},{"type":"deletion"}]},
+            PREFIX+"environments/tyfza1-owner-build": {"name":"tyfza1-owner-build",
+                "deployment_branch_policy":{"protected_branches":False,"custom_branch_policies":True},
+                "protection_rules":[{"type":"required_reviewers","reviewers":[
+                    {"type":"User","reviewer":{"login":"lulu2020"}}]}]},
+            PREFIX+"environments/tyfza1-owner-build/deployment-branch-policies?per_page=100": {
+                "total_count":1,"branch_policies":[{"name":REF.removeprefix("refs/tags/"),"type":"tag"}]},
             PREFIX+"contents/.github/workflows/repack-tyfza1.yml?ref="+COMMIT: {
                 "type":"file","path":".github/workflows/repack-tyfza1.yml","sha":"c"*40},
             PREFIX+"releases/491634095": {"id":491634095,"tag_name":"resources-tyfza1-79bc56c-e5c2393",
@@ -51,6 +57,20 @@ class BuildLockTests(unittest.TestCase):
             self.data[PREFIX+"rulesets/1"].update(change)
             self.assertIn("tag-protection-not-proven",self.check())
             self.data[PREFIX+"rulesets/1"]=original
+
+    def test_environment_must_require_owner_and_exact_tag(self):
+        key=PREFIX+"environments/tyfza1-owner-build"
+        policy_key=key+"/deployment-branch-policies?per_page=100"
+        original=copy.deepcopy(self.data[key])
+        self.data[key]["protection_rules"]=[]
+        self.assertIn("environment-protection-not-proven",self.check())
+        self.data[key]=original
+        for policies in ([{"name":"main","type":"branch"}],
+                         [{"name":REF.removeprefix("refs/tags/")}],
+                         [{"name":"niuma-build-*","type":"tag"}],
+                         [{"name":REF.removeprefix("refs/tags/"),"type":"tag"},{"name":"main","type":"branch"}]):
+            self.data[policy_key]={"total_count":len(policies),"branch_policies":policies}
+            self.assertIn("environment-tag-policy-not-proven",self.check())
 
     def test_moved_tag_and_changed_archive(self):
         self.data[PREFIX+"git/ref/tags/niuma-build-fixture"]["object"]["sha"]="d"*40

@@ -12,6 +12,8 @@ REPOSITORY = "lulu-niuma/niuma-openwrt"
 PREFIX = "repos/" + REPOSITORY + "/"
 TAG = re.compile(r"refs/tags/niuma-build-[A-Za-z0-9._-]+")
 SHA = re.compile(r"[a-f0-9]{40}")
+ENVIRONMENT = "tyfza1-owner-build"
+OWNER_REVIEWER = "lulu2020"
 
 def check_tyfza1_lock(read, ruleset_id, device, ref, commit, package_lock):
     """Return a tuple of safe error codes, empty only for verified metadata.
@@ -41,6 +43,23 @@ def check_tyfza1_lock(read, ruleset_id, device, ref, commit, package_lock):
                 or rules.get("conditions") != {"ref_name": {"include": [ref], "exclude": []}}
                 or not {"update", "deletion"} <= {rule.get("type") for rule in rules.get("rules", [])}):
             errors.append("tag-protection-not-proven")
+        env = read(PREFIX + "environments/" + ENVIRONMENT)
+        reviews = [rule for rule in env.get("protection_rules", [])
+                   if rule.get("type") == "required_reviewers"]
+        reviewers = reviews[0].get("reviewers", []) if len(reviews) == 1 else []
+        if (env.get("name") != ENVIRONMENT
+                or env.get("deployment_branch_policy") != {
+                    "protected_branches": False, "custom_branch_policies": True}
+                or len(reviewers) != 1 or reviewers[0].get("type") != "User"
+                or reviewers[0].get("reviewer", {}).get("login") != OWNER_REVIEWER):
+            errors.append("environment-protection-not-proven")
+        policies = read(PREFIX + "environments/" + ENVIRONMENT + "/deployment-branch-policies?per_page=100")
+        allowed = policies.get("branch_policies", [])
+        # Missing policy type is not proof this is a tag-only restriction.
+        if (policies.get("total_count") != 1 or len(allowed) != 1
+                or allowed[0].get("name") != ref.removeprefix("refs/tags/")
+                or allowed[0].get("type") != "tag"):
+            errors.append("environment-tag-policy-not-proven")
         workflow = read(PREFIX + "contents/.github/workflows/repack-tyfza1.yml?ref=" + commit)
         if (workflow.get("type") != "file" or workflow.get("path") != ".github/workflows/repack-tyfza1.yml"
                 or not isinstance(workflow.get("sha"), str) or not SHA.fullmatch(workflow["sha"])):

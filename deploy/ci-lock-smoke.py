@@ -25,7 +25,13 @@ DATA = {
         "target":"tag","enforcement":"active","bypass_actors":[],
         "conditions":{"ref_name":{"include":[REF],"exclude":[]}},
         "rules":[{"type":"update"},{"type":"deletion"}]},
-    PREFIX+"contents/.github/workflows/repack-tyfza1.yml?ref="+COMMIT: {
+    PREFIX+"environments/tyfza1-owner-build": {"name":"tyfza1-owner-build",
+                "deployment_branch_policy":{"protected_branches":False,"custom_branch_policies":True},
+                "protection_rules":[{"type":"required_reviewers","reviewers":[
+                    {"type":"User","reviewer":{"login":"lulu2020"}}]}]},
+            PREFIX+"environments/tyfza1-owner-build/deployment-branch-policies?per_page=100": {
+                "total_count":1,"branch_policies":[{"name":REF.removeprefix("refs/tags/"),"type":"tag"}]},
+            PREFIX+"contents/.github/workflows/repack-tyfza1.yml?ref="+COMMIT: {
         "type":"file","path":".github/workflows/repack-tyfza1.yml","sha":"c"*40},
     PREFIX+"releases/491634095": {"id":491634095,"tag_name":"resources-tyfza1-79bc56c-e5c2393",
         "draft":True,"prerelease":True,"assets":[{"id":917208335,"name":"tyfza1-imagebuilder.zip",

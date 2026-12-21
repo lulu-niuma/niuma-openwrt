@@ -33,3 +33,11 @@ https://docs.github.com/en/rest/actions/workflows
 所有者须在批准实际试点之前完成资源/输出/报告的保密、许可和秘密审计，确认公开仓库最终固件及日志的公开范围；独立生成随机 32 字节密钥（64 位小写十六进制），通过安全渠道设置 Actions secret NIUMA_TYFZA1_TRANSFER_KEY。禁止将密钥放入仓库、网页、构建输入或日志。缺少/格式错误的 key 在访问 draft 前即失败；密钥不是用户输入。加密仅保护中转存储，不防范能修改并运行受信任工作流的仓库写入者；配置 secret 前须收敛协作者、应用权限与受保护运行范围，轮换时不得重用历史密钥。不得用真实资源进行未授权测试。
 
 旧明文 Artifact 不会因新流程加密而自动消失：仅经所有者明确批准后按精确 ID 清理旧中转 Artifact，保留任务记录与合法输出；如已被下载，删除无法追回。此前测试固件仍为 test-only，未完成真机验收。
+
+## 正式试点密钥使用范围（仅开发代码，待配置）
+
+两项作业都引用专用 Environment `tyfza1-owner-build`。仅允许经批准的精确 niuma-build 标签，不再允许从 main 或开发分支手工运行该资源重组。手工触发仍可使用受保护标签并提供对应 expected_workflow_commit。管理端检查 Environment 单一所有者审核人 lulu2020 与唯一精确 tag 类型策略；缺少类型或规则不可核实即拒绝。实际环境未建立，接口返回需实测。
+
+所有者审核通过后才配置 Environment secret `NIUMA_TYFZA1_TRANSFER_KEY`；**禁止**同名 repository/organization secret 作为后备。GitHub UI 设置 Selected branches and tags，仅一个 Tag 精确名称，Required reviewers 仅所有者，禁止管理员绕过（实际 UI 核实）；若启用 prevent self-review，须由独立已授权调度身份发起。两个作业的审核均核对同一批准 commit/run。GitHub 免费公开仓库支持此类环境保护，参见 https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments 。
+
+注意：此措施仅限制新密钥和已审 workflow 的使用；仓库写入者仍可能通过其他工作流的 contents:write 访问同仓库 draft 或历史 Artifact，不能以 Environment 代替收敛写权限和资源审计。原 Muse 账号 Write 仍存在，应用安装权限也须所有者复核。禁止未经授权修改权限或创建密钥。

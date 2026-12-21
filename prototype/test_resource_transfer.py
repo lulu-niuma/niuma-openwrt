@@ -70,6 +70,20 @@ class EncryptedTransferTests(unittest.TestCase):
         self.assertNotEqual(self.run_step("Decrypt resource for verification").returncode,0)
         self.assertFalse((self.root/PLAIN).exists())
 
+    def test_environment_and_locked_ref_required(self):
+        self.assertEqual(WORKFLOW.count("environment: tyfza1-owner-build"),2)
+        self.assertIn("required: true",WORKFLOW.split("      expected_workflow_commit:",1)[1].split("      variant:",1)[0])
+        code=step("Fetch exact private draft asset by numeric ID").split('repo=lulu-niuma/niuma-openwrt',1)[0]
+        env=dict(os.environ,SOURCE_RUN="50834093692",
+                 SOURCE_COMMIT="e5c239339401db0de052757d65fccc63f0744dc7",GITHUB_SHA="a"*40)
+        for ref,expected,ok in (("refs/heads/main","a"*40,False),
+                ("refs/tags/niuma-build-fixture","",False),
+                ("refs/tags/niuma-build-fixture","b"*40,False),
+                ("refs/tags/niuma-build-fixture","a"*40,True)):
+            result=subprocess.run(["bash","-c",code],env=dict(env,GITHUB_REF=ref,
+                                  EXPECTED_WORKFLOW_COMMIT=expected),capture_output=True,timeout=5)
+            self.assertEqual(result.returncode==0,ok)
+
     def test_only_ciphertext_uploaded_and_hash_checked(self):
         self.assertNotRegex(WORKFLOW,r"(?m)^\s*path:\s*tyfza1-imagebuilder\.zip\s*$")
         self.assertIn("name: locked-resource-transfer-encrypted",WORKFLOW)
