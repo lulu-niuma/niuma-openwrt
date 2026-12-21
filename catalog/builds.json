@@ -201,9 +201,21 @@
       "id": 50861088502,
       "project": "tyfza1-2p5g",
       "profile": "standalone-imagebuilder-repack-retest",
-      "status": "running",
+      "status": "success",
       "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502",
-      "notes": "Preserve exact source-built local kmod repository; same ImageBuilder, unchanged acceptance gate."
+      "notes": "550/550 board-critical entries identical; kernel, manifest, common runtime and metadata passed. Test only.",
+      "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502/artifacts/17464775620",
+      "sysupgrade_bytes": 40192314
+    },
+    {
+      "id": 50862220575,
+      "project": "tyfza1-2p5g",
+      "profile": "without-tcpdump",
+      "status": "success",
+      "url": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575",
+      "artifact": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575/artifacts/17464431870",
+      "sysupgrade_bytes": 39905594,
+      "notes": "Exact requested manifest (tcpdump removed only), identical kernel and 550 board entries. Test only."
     }
   ]
 }
