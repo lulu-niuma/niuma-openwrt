@@ -71,6 +71,11 @@ class Application:
             if method=="GET" and path=="/api/me":
                 identity=self.login.identity(session,now)
                 return reply("200 OK",{"authenticated":bool(identity),"role":identity[1] if identity else None})
+            if method=="GET" and path=="/api/quota":
+                result=self.service.quota(session,now=datetime.fromtimestamp(now,timezone.utc))
+                if result is None:
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                return reply("200 OK",result)
             if method=="POST" and path in ("/api/logout","/api/builds"):
                 if env.get("HTTP_ORIGIN")!=self.origin or env.get("HTTP_SEC_FETCH_SITE") not in (None,"same-origin"):
                     return reply("403 Forbidden",{"error":"invalid-origin"})
