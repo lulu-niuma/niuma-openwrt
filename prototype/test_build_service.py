@@ -28,7 +28,7 @@ class BuildServiceTests(unittest.TestCase):
                 return dict(workflow_run_id=rid,run_url=f"https://api.github.com/repos/{REPO}/actions/runs/{rid}",html_url=f"https://github.com/{REPO}/actions/runs/{rid}")
             return Dispatcher(self.admission,device=device,ref="refs/tags/niuma-build-fixture",workflow_commit="a"*40,package_lock_sha256=lock,token="fixture",enabled=True,transport=transport)
         self.routes={DEVICE:route(DEVICE,"b"*64),TYFZA1_DEVICE:route(TYFZA1_DEVICE,TYFZA1_ARTIFACT_SHA256)}
-        self.service=BuildService(LoginFixture(),self.admission,self.routes,enabled=True)
+        self.service=BuildService(LoginFixture(),self.admission,self.routes,enabled=True,admin_only=False)
         self.x86=dict(device=DEVICE,profile="custom",extra_packages=["curl"])
         self.ty=dict(device=TYFZA1_DEVICE,profile="without-tcpdump",extra_packages=[])
     def submit(self,rid,payload,session="valid"):

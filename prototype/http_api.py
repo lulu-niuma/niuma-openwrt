@@ -111,7 +111,9 @@ class Application:
                 status={"submitted":"202 Accepted","duplicate":"200 OK","conflict":"409 Conflict",
                         "quota-exceeded":"429 Too Many Requests","denied":"403 Forbidden",
                         "unauthenticated":"401 Unauthorized","disabled":"503 Service Unavailable",
-                        "device-disabled":"503 Service Unavailable","uncertain":"202 Accepted"}.get(state,"409 Conflict")
+                        "device-disabled":"503 Service Unavailable","uncertain":"202 Accepted",
+                        "not-claimed":"202 Accepted","rejected":"503 Service Unavailable",
+                        "cache":"200 OK"}.get(state,"409 Conflict")
                 return reply(status,result)
             return reply("404 Not Found",{"error":"not-found"})
         except (ValueError,TypeError,KeyError):
