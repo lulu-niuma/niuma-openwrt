@@ -8,7 +8,7 @@
       "version": "25.12.6",
       "workflow": "https://github.com/lulu-niuma/niuma-openwrt/actions/workflows/build-x86.yml",
       "status": "build-verified",
-      "boot_test": "pending",
+      "boot_test": "qemu-bios-ext4-guest-verified",
       "packages": {
         "required": [
           "luci",
@@ -32,7 +32,9 @@
           "luci-app-ddns",
           "tcpdump"
         ]
-      }
+      },
+      "network_test": "guest-luci-passed-host-forward-403",
+      "boot_test_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50835529978"
     },
     {
       "id": "tyfza1-2p5g",
