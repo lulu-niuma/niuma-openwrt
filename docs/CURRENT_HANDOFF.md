@@ -53,6 +53,28 @@
   放宽到 / 与 /niuma-openwrt(/)，后端同源可用时行为不变。
   提交 23f5838dced435980698180d4c59945e7f7acbbd，PR #3，
   CI run 50897626531 success（见 TEST_STATUS.md）。
+- 任务状态与下载闭环查询侧离线轮（分支
+  work/task-status-query-20261222）：新增 GET /api/builds/{request_id}
+  单任务查询（仅本人；他人 id 与不存在 id 同为 404 不泄露存在性，
+  匿名 401，非法 id/query 400）；台账行统一输出 state_label
+  （reserved 已预留·尚未提交 / uncertain 提交结果待核实 /
+  rejected 未提交 / submitted 已提交·待查实际编译结果，不称编译
+  成功）、run_url、download_state、download_note（产物限期保存、
+  过期或未生成时运行页面无下载，不保证可用，不伪造下载链接）；
+  列表与单查同构，前端严格校验新字段并显示过期提示。新增
+  prototype/test_task_status_query.py。全部离线模拟，未接真实
+  凭据、未触发真实编译，POST /api/builds 与 NIUMA_ENABLE_BUILDS=0
+  保持关闭；真实 run 状态（运行中/完成/失败）与产物有效期核对
+  仍待真实调度试点。
+- 同批离线收敛（所有者要求一次性写入）：新增
+  prototype/offline_readiness.py 机器可读门禁审计（owner-only/
+  匿名/普通提交/VIP 关闭、每天 2 次、北京时区、免费标准 Runner、
+  OTA stable 空/禁用；launch_ready 恒 false 并列真实世界阻塞项）、
+  普通用户开放四门禁矩阵与模拟额度/幂等回归
+  （prototype/test_offline_readiness.py）、docs/OFFLINE_READINESS.md
+  验收清单。软件包锁仅格式校验，不等于真实锁已核实。本批直推
+  main 一个提交，CI 结果见该提交的 check run（见 TEST_STATUS.md）。
+  真实登录、真实调度、普通用户开放、真机、OTA 正式集成仍未做。
 
 ## 当前卡点
 
