@@ -60,3 +60,7 @@ GitHub Pages 实际 HTTP 页面、495 个 APK 目录与额度规则文件已通�
 GitHub 登录适配器 8 项模拟提供方测试通过（50854298097）；登录身份与原子额度联合测试通过（50855702523），同一 GitHub 数字 ID 跨会话共享每日 2 次额度。调度模块新增一次性原子认领，网络 I/O 前记录 uncertain，防止进程崩溃或并发重复 dispatch。6 项调度模拟测试通过（50856179361，共 52 项 Python 测试）。2026-03-10 GitHub REST API 文档已核对其 workflow_run_id/run_url/html_url 响应结构。未进行真实登录或真实用户调度；需要 OAuth 应用、HTTPS 持久化服务、独立最小权限调度凭据、不可变 workflow/tag 与软件包锁。保留 owner-only、公开提交关闭、缓存豁免未部署，不创建付费服务。
 
 ImageBuilder 50834093692 已核对真实 run 的 workflow path、分支及 commit 与 repack 验收门一致，仍在源码编译，尚无 Artifact；不提前提交 repack、不重复全量编译。
+
+## ImageBuilder 导出成功
+
+原任务 50834093692 已成功结束，独立导出 artifact 17463915612（125,444,383 字节），源固件离线检查通过。已实际触发独立重组验收 50860615238，重组结果尚未核对。不得以导出成功代替重组成功、真机或 OTA 验收。
