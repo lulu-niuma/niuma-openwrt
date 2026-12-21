@@ -24,7 +24,27 @@
       const response = await fetch("/api/me", options);
       if (!response.ok || !/^application\/json(?:;|$)/i.test(response.headers.get("content-type") || ""))
         throw new Error("Account API unavailable");
-      render(await response.json());
+      const me = await response.json();
+      render(me);
+      if (me.authenticated) {
+        try {
+          const quotaResponse = await fetch("/api/quota", options);
+          if (!quotaResponse.ok || !/^application\/json(?:;|$)/i.test(quotaResponse.headers.get("content-type") || ""))
+            throw new Error("Quota API unavailable");
+          const q = await quotaResponse.json();
+          if (q.timezone !== "Asia/Shanghai" || !/^\d{4}-\d{2}-\d{2}$/.test(q.day) ||
+              !Number.isSafeInteger(q.used) || q.used < 0 ||
+              typeof q.submission_enabled !== "boolean" ||
+              (me.role === "admin" ? q.limit !== null || q.remaining !== null :
+               q.limit !== 2 || q.remaining !== Math.max(0, q.limit-q.used)))
+            throw new Error("Invalid quota");
+          status.textContent += me.role === "admin" ? " · 今日已用 " + q.used + " 次（不限额）" :
+            " · 今日剩余 " + q.remaining + " / " + q.limit + " 次";
+          status.textContent += q.submission_enabled ? "" : " · 编译提交关闭";
+        } catch (_) {
+          status.textContent += " · 额度暂不可查询";
+        }
+      }
     }
     try { await refresh(); } catch (_) { return; }
     logout.addEventListener("click", async () => {
