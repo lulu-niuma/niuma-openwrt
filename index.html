@@ -43,8 +43,8 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 </section>
 <section class="card">
 <h2>天邑 TYFZA1 2.5G 光猫</h2><p class="muted">使用 PonWRT 专用 RTL9617C 驱动、PON/ONU 组件与双 PE 硬件加速，不使用通用 x86 镜像。</p>
-<span class="status pending">定制编译验证中</span>
-<p class="small muted">正在单独分支测试 PassWall 1 + Xray-core。Sing-box 暂不作为默认核心。</p>
+<span class="status">原版已通过离线验收</span> <span class="status pending">定制版编译中</span>
+<p class="small muted">原版升级包 30.30 MB，已盘点 495 个 APK（含内核模块和依赖）。独立分支仍在测试 PassWall 1 + Xray-core。专用 ImageBuilder 导出已接入，尚未生成可验证产物。<a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480">验收记录</a></p>
 <ul class="small muted"><li>底层驱动和原厂校准数据保持不动</li><li>build_only 模式，不发布正式 Release</li><li>未通过真机启动、光口和网络验收前不建议刷入</li></ul>
 <div class="actions">
 <a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/actions/workflows/build-release.yml" target="_blank" rel="noopener">打开 TYFZA1 编译</a>
@@ -64,7 +64,7 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816638499">x86 诊断版：编译成功</a></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50817756902">x86 自选插件：编译成功（htop、iperf3、curl、DDNS）</a></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820869602">x86 tcpdump：编译成功</a></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线</a>：<span id="run-50816924245" class="status pending">上次核对：编译中</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线</a>：<span id="run-50816924245" class="status">上次核对：编译成功，离线验收通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray</a>：<span id="run-50819566336" class="status pending">上次核对：编译中</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256">TYFZA1 软件包配置预检</a>：<span class="status">通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575">独立配置产物复核</a>：<span class="status">通过</span></li>
