@@ -31,7 +31,8 @@
   prototype/test_deploy_package.py 自动测试。注：CI 路径加入
   deploy/** 需 workflows 权限，本轮未改 workflow 文件，待权限
   具备后补；本轮 prototype/** 变更仍会触发 PR CI。
-- 本轮提交的 CI 结果见 TEST_STATUS.md 追加条目；未部署、未合并、
+- 本轮提交 ad69157580b025db80fc8ef5f111df9334c51643，
+  CI run 50892866990 success（详见 TEST_STATUS.md）；未部署、未合并、
   未开启构建提交。下一步仍是所有者指定域名/承载/OAuth 后做真实
   登录试点验收。
 

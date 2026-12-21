@@ -14,6 +14,7 @@
 | 私有任务历史与前端 | [50880451250](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880451250) | 成功；50 条上限、拒绝身份伪造、精确 run ID、退出清空 |
 | PR #2 最终功能回归 | [50880483490](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50880483490) | 交接直接核对 success，head 6c4eca25e9764e4bc3ec9043307e2c926cdecfde；未合并 |
 | OTA 校验 | [50843549029](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50843549029) | 11 项主机集成，sysupgrade -T 为测试替身；无真实刷机 |
+| HTTPS 部署包（接手首轮） | [50892866990](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50892866990) | 成功；commit ad69157580b025db80fc8ef5f111df9334c51643，ubuntu-24.04 标准 Runner；含部署预检、/api/health、模板无秘密/加固测试。此前 05fe47f 的 run 50892466313 失败，原因是测试断言了未推送的 workflow 路径变更，已修正。未部署、未做真实 OAuth/HTTPS 端到端 |
 
 ## 固件、快速打包及资源
 
