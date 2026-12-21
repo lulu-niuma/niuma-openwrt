@@ -1,7 +1,10 @@
 import unittest
 import json
 from pathlib import Path
-from build_request import normalize, REQUIRED, OPTIONAL
+from build_request import normalize, reserve_request, REQUIRED, OPTIONAL
+from admission import Admission
+from datetime import datetime, timezone
+from tempfile import TemporaryDirectory
 
 class BuildRequestTests(unittest.TestCase):
     def request(self, packages=None, profile="custom", device="x86-64-generic", **kw):
@@ -47,6 +50,38 @@ class BuildRequestTests(unittest.TestCase):
         packages=next(d["packages"] for d in devices if d["id"]=="x86-64-generic")
         self.assertEqual(set(packages["required"]),REQUIRED)
         self.assertEqual(set(packages["optional"]),OPTIONAL)
+
+class AdmissionIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        policy=json.loads((Path(__file__).resolve().parents[1]/"catalog/build-policy.json").read_text())
+        policy["access"]["public_submission_enabled"]=True
+        self.admission=Admission(Path(self.tmp.name)/"requests.db",policy)
+        self.now=datetime(2026,12,21,15,59,tzinfo=timezone.utc)
+        self.payload=dict(device="x86-64-generic",profile="custom",extra_packages=["htop","curl"])
+    def submit(self, rid, payload=None, role="normal"):
+        return reserve_request(self.admission,"user1",role,rid,self.payload if payload is None else payload,self.now,workflow_commit="a"*40,package_lock_sha256="b"*64)
+    def test_invalid_does_not_consume(self):
+        for payload in (dict(self.payload,device="tyfza1-2p5g"),
+                        dict(self.payload,extra_packages=["invalid"]),
+                        dict(self.payload,role="admin"),
+                        dict(self.payload,verified_cache=True)):
+            with self.assertRaises(ValueError): self.submit("bad",payload)
+        self.assertEqual(self.submit("1")["state"],"reserved")
+        self.assertEqual(self.submit("2")["state"],"reserved")
+        self.assertEqual(self.submit("3"),{"state":"quota-exceeded"})
+    def test_same_request_no_second_reservation(self):
+        first=self.submit("1")
+        self.assertEqual(first["state"],"reserved")
+        self.assertEqual(first["build"]["workflow_inputs"]["extra_packages"],"curl htop")
+        self.assertEqual(self.submit("1",dict(self.payload,extra_packages=["curl","htop","curl"])),{"state":"duplicate"})
+        self.assertEqual(self.submit("1",dict(self.payload,extra_packages=["tcpdump"])),{"state":"conflict"})
+        self.assertEqual(self.submit("2")["state"],"reserved")
+        self.assertEqual(self.submit("3"),{"state":"quota-exceeded"})
+    def test_closed_vip_and_invalid_request_id(self):
+        self.assertEqual(self.submit("vip",role="vip"),{"state":"denied"})
+        with self.assertRaises(ValueError): self.submit("")
 
 if __name__=="__main__":
     unittest.main()
