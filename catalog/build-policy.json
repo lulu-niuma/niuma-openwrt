@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "scope": "niuma-openwrt and niuma-ponwrt only; not NXP",
+  "build_execution": {
+    "provider": "github-actions",
+    "runner": "ubuntu-24.04",
+    "runner_type": "standard-github-hosted",
+    "paid_runners": false,
+    "self_hosted_runners": false,
+    "local_build_workers": false
+  },
+  "access": {
+    "current_mode": "owner-only",
+    "anonymous_builds": false,
+    "public_submission_enabled": false,
+    "commercial_build_service_enabled": false,
+    "planned_roles": {
+      "normal": {
+        "daily_new_build_requests": 3
+      },
+      "vip": {
+        "daily_new_build_requests": null,
+        "enabled": false
+      },
+      "admin": {
+        "daily_new_build_requests": null,
+        "enabled": true
+      }
+    },
+    "quota_enforcement": "not-implemented",
+    "proposed_quota_day_timezone": "Asia/Shanghai",
+    "proposed_quota_counting": "accepted new build requests; cache downloads do not consume quota; failed admission does not consume quota"
+  },
+  "constraints": {
+    "no_browser_tokens": true,
+    "server_side_identity_and_atomic_quota_required": true,
+    "github_queue_and_limits_apply": true,
+    "commercial_activation_requires_policy_review_and_authorization": true,
+    "terms": "https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features"
+  }
+}
