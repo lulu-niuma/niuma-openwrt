@@ -8,7 +8,7 @@
       "target_devices": [
         "tyfza1-2p5g"
       ],
-      "status": "build-test-pending",
+      "status": "build-running",
       "default_core": "xray-core",
       "feed": "passwall_luci",
       "feed_commit": "ed2cd8f461e1b120384430ebd9b7d6f10979b5fc",
@@ -21,7 +21,7 @@
       "target_devices": [
         "tyfza1-2p5g"
       ],
-      "status": "build-test-pending",
+      "status": "build-running",
       "feed": "passwall_packages",
       "feed_commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5",
       "default_for": "luci-app-passwall",
