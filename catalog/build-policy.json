@@ -27,9 +27,10 @@
         "enabled": true
       }
     },
-    "quota_enforcement": "not-implemented",
+    "quota_enforcement": "offline-prototype-tested-not-deployed",
     "proposed_quota_day_timezone": "Asia/Shanghai",
-    "proposed_quota_counting": "accepted new build requests; cache downloads do not consume quota; failed admission does not consume quota"
+    "proposed_quota_counting": "accepted new build requests; cache downloads do not consume quota; failed admission does not consume quota",
+    "quota_test_run": "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50837334067"
   },
   "constraints": {
     "no_browser_tokens": true,
