@@ -198,3 +198,11 @@
   脚本 sha256 hash 白名单、nosniff、X-Frame-Options DENY、
   Referrer-Policy no-referrer、HTML no-cache、/api/login 与 /api/
   limit_req、敏感路径 404。改内联脚本后须重算 CSP hash。
+- 简化重设计轮（2026-12-24，所有者反馈类别太多、要简单、自己设计）：
+  页面收成一条主线：细导航（定制/记录/仓库/主题/登录）→ 标题 → 登录 →
+  两张分类大卡（x86/光猫，CATEGORIES 配置驱动保留）→ 定制区三块
+  （插件合并一块、更多设置折叠、底部粘性摘要条）。
+  砍掉六步编号、独立 495 目录区（并入光猫包搜索）、规则大区块与
+  Hero 标签；记录/规则折叠小列表。index.html 43.6KB → 约 26.5KB。
+  SITE_PLAN.md 改一页纸简化版。编译仍关闭，登录/主题/安全头保留；
+  内联脚本变更后 CSP hash 已重算更新 nginx。
