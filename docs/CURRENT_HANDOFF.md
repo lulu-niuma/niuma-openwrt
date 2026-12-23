@@ -206,3 +206,18 @@
   Hero 标签；记录/规则折叠小列表。index.html 43.6KB → 约 26.5KB。
   SITE_PLAN.md 改一页纸简化版。编译仍关闭，登录/主题/安全头保留；
   内联脚本变更后 CSP hash 已重算更新 nginx。
+
+## 宝塔面板注册（2026-12-24）
+
+- 部署时直接写了宝塔 nginx vhost、未在面板数据库注册，故面板
+  网站列表为空。已备份（/www/backup/niuma-panel-register-20261224001646，
+  含 vhost、site.db、default.db、站点文件清单）后，把
+  op.tingfz.com 注册进面板 site.db 的 sites+domain 表：
+  project_type=PHP（纯静态，与现有 vhost 文件名惯例一致，面板可完整
+  管理根目录/SSL/日志；用户在面板 网站→PHP项目 查看），
+  path=/www/wwwroot/op.tingfz.com，status=1，备注“牛马 OpenWrt
+  在线编译站”；补空 rewrite 文件。现有 vhost 未改动：HTTPS 证书
+  （至 2027-03-23）、安全头/CSP hash、/api 反代+限流、静态文件、
+  后端 systemd 全部保留，nginx -t+reload 后首页 200、/api/health ok。
+- 注意：以后在面板里改该站 SSL/配置时，面板可能重写 vhost，
+  改完须核对安全头/CSP/限流/反代是否还在。
