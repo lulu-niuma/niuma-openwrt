@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
 const data=JSON.parse(fs.readFileSync('catalog/tyfza1-baseline-packages.json','utf8'));
+const official=JSON.parse(fs.readFileSync('catalog/official-plugins.json','utf8'));
 const nodes=new Map();
 function node(id){
   if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',className:'',disabled:false,children:[],events:{},addEventListener(n,f){this.events[n]=f},replaceChildren(){this.children=[]},appendChild(x){this.children.push(x)},dispatchEvent(){}});
@@ -11,6 +12,7 @@ function node(id){
 const ids=[50816924245,50819566336,50834093692];
 const fetched=[];
 const context={document:{querySelectorAll(){return []},getElementById(id){assert(html.includes('id="'+id+'"')||html.includes("id='"+id+"'")||html.includes('id=\\"'+id+'\\"'),id);return node(id)},createElement(){return {textContent:'',children:[],appendChild(x){this.children.push(x)},addEventListener(){}}},createTextNode(t){return {textContent:t}}},fetch:async url=>{
+  if(url.includes('official-plugins'))return {ok:true,json:async()=>official};
   if(url.startsWith('./'))return {ok:true,json:async()=>data};
   const id=Number(url.split('/').pop());assert(ids.includes(id));fetched.push(id);
   return {ok:true,json:async()=>({id,status:id===ids[0]?'completed':id===ids[1]?'in_progress':'pending',conclusion:id===ids[0]?'success':null})};
@@ -33,9 +35,12 @@ async function main(){
   for(const id of ['theme-toggle','theme-label','repos','custom','records','pilot-account'])assert(html.includes('id="'+id+'"'),id);
   for(const href of ['#custom','#records','#repos','#pilot-account'])assert(html.includes('href="'+href+'"'),href);
   assert.match(html,/<html lang="zh-CN" data-theme="light">/);assert.match(html,/niuma-theme.*:"light"/);assert.match(html,/data-theme="dark"/);assert.match(html,/prefers-reduced-motion/);
-  for(const t of ['const CATEGORIES=','x86 / 64 软路由','"pon"','光猫','代理只装一个','配置摘要','编译提交未开放，管理员真编译待调度凭据','proxy:"passwall2"','pon-pkg-search','更多设置','已选 '])assert(html.includes(t),t);
+  for(const t of ['const CATEGORIES=','x86 / 64 软路由','"pon"','光猫','只装一个','配置摘要','编译提交未开放，管理员真编译待调度凭据','proxy:"passwall2"','pon-pkg-search','更多设置','已选 '])assert(html.includes(t),t);
   assert(!html.includes('step-no'),'six-step numbering removed');
   assert(!html.includes('id="catalog"'),'standalone catalog removed');
+  assert(official.version==='25.12.6');assert(official.groups.reduce((n,g)=>n+g.items.length,0)>=120);
+  assert.match(node('x86-pkg-status').textContent,/官方插件/);
+  for(const t of ['第三方源','OpenWrt 官方 25.12.6','x86-pkg-search','待验证'])assert(html.includes(t),t);
   assert(html.length<30000,'page stays light: '+html.length);
   console.log('PASS: simple one-line page, catalog search in pon panel, live status paths, quota text; mocked HTTP/DOM, not browser E2E');
 }

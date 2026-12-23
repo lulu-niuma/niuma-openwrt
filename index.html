@@ -128,19 +128,19 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding:18px 0 8px;color
 
 <footer id="repos">
 <p><a href="https://github.com/lulu-niuma/niuma-openwrt">niuma-openwrt</a>（平台与 x86） · <a href="https://github.com/lulu-niuma/niuma-ponwrt">niuma-ponwrt</a>（光猫专用） · <a href="./catalog/tyfza1-baseline-packages.json">光猫 495 包目录</a></p>
-<p>牛马 OpenWrt · 开源项目，早期测试中。<!-- simple-20261224 --></p>
+<p>牛马 OpenWrt · 开源项目，早期测试中。<!-- official-plugins-20261224 --></p>
 </footer>
 </main>
 <script>
 /* 分类配置：加新分类只往 CATEGORIES 加一条，页面自动多一张卡。见 docs/CATEGORIES.md */
 const PROXY=[["none","不用"],["passwall","PassWall"],["passwall2","PassWall2"],["openclash","OpenClash"],["nikki","Nikki"],["homeproxy","HomeProxy"],["ssr-plus","SSR-Plus"]];
-const THEMES=["Argon","Bootstrap","Material","Footstrap","Aurora","Glass"];
+const THEMES=["Bootstrap","Material","Footstrap","OpenWrt","OpenWrt-2020"];/* 官方 luci-theme-* */
 const CATEGORIES=[
  {id:"x86",name:"x86 / 64 软路由",icon:"🖥️",desc:"通用软路由，官方镜像",
   devices:[{id:"generic-x86-64",name:"通用 x86/64",note:"EFI / Legacy"}],
   packages:[["htop","htop 资源监控"],["iperf3","iperf3 测速"],["curl","curl 网络工具"],["tcpdump","tcpdump 抓包"],["luci-app-ddns","DDNS 动态域名"]],
   source:"allowlist",proxy:"none",efi:true,overlay:true,pon:false,
-  note:"管理员在 GitHub Actions 里选 custom，把复制的包名粘进去。只支持上面这些包。"},
+  note:"插件来自 OpenWrt 官方 25.12.6 索引；已验证的只有原允许列表 5 个，其余待真编译验证。"},
  {id:"pon",name:"光猫",icon:"📡",desc:"PON 光猫，专用固件",
   devices:[{id:"tyfza1-2p5g",name:"天邑 TYFZA1 2.5G",note:"制式以旧光猫参数为准"}],
   packages:[],source:"catalog495",proxy:"passwall2",efi:false,overlay:false,pon:true,
@@ -149,7 +149,7 @@ const CATEGORIES=[
 const esc=t=>String(t).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(cat){
  const pkgs=cat.source==="allowlist"
-  ?'<div class="checks" id="packages">'+cat.packages.map(p=>'<label><input type="checkbox" value="'+esc(p[0])+'"> '+esc(p[1])+'</label>').join("")+'</div><div class="mono" id="package-list">未选择附加软件包</div><div class="actions"><button id="copy" type="button" class="secondary">复制已选包名</button></div>'
+  ?'<p class="small muted">下面是 OpenWrt 官方 25.12.6 插件列表（待验证=真编译未开、还没实测能编）。</p><input id="x86-pkg-search" type="search" placeholder="搜插件：ddns、samba、docker…" disabled aria-label="搜索插件"><p class="small muted" id="x86-pkg-status" role="status">正在读取官方插件目录…</p><div id="x86-plugins"></div><div class="mono" id="package-list">未选择附加软件包</div><div class="actions"><button id="copy" type="button" class="secondary">复制已选包名</button></div>'
   :'<input id="pon-pkg-search" type="search" placeholder="从 495 个已编译包里搜：samba、tcpdump…" disabled aria-label="搜索软件包"><p class="small muted" id="pon-pkg-status" role="status">正在读取软件包目录…</p><div class="checks" id="pon-packages"></div>';
  const pon=cat.pon?'<div class="notice">光猫参数（制式、LOID、VLAN、宽带账号）必须从旧光猫抄，不要猜，填错上不了网。</div>'
   +'<div class="grid"><div class="field"><label for="tyfza1-variant">快速打包（管理员测试）</label><select id="tyfza1-variant"><option value="original">PassWall + Xray，保留 tcpdump</option><option value="without-tcpdump">PassWall + Xray，不含 tcpdump</option></select></div></div>'
@@ -160,7 +160,7 @@ function render(cat){
  const devSearch=cat.devices.length>1?'<input id="'+cat.id+'-device-search" type="search" placeholder="搜型号" aria-label="搜索型号">':"";
  return '<section class="cat-panel" id="cat-'+cat.id+'" role="tabpanel" aria-label="'+esc(cat.name)+'">'
   +'<div class="device-line"><span>设备：</span>'+devSearch+'<select id="'+cat.id+'-device" style="width:auto;flex:1;min-width:200px">'+cat.devices.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'（'+esc(d.note)+'）</option>').join("")+'</select></div>'
-  +'<div class="block"><h3>插件</h3><p class="small muted">代理只装一个，多了会冲突。</p><div class="pills">'+PROXY.map(p=>'<label><input type="radio" name="'+cat.id+'-proxy" value="'+p[0]+'"'+(p[0]===cat.proxy?" checked":"")+'>'+p[1]+'</label>').join("")+'</div>'
+  +'<div class="block"><h3>插件</h3><p class="small muted">代理插件官方没有，是第三方源，只装一个，多了会冲突。</p><div class="pills">'+PROXY.map(p=>'<label><input type="radio" name="'+cat.id+'-proxy" value="'+p[0]+'"'+(p[0]===cat.proxy?" checked":"")+'>'+p[1]+'</label>').join("")+'</div>'
   +pkgs
   +'<div style="margin-top:12px"><input id="'+cat.id+'-custom" type="text" placeholder="还要别的包？包名打这里，空格隔开，如 luci-app-samba4" aria-label="自定义包名"><p class="err" id="'+cat.id+'-custom-err" role="alert"></p></div></div>'
   +'<details><summary>更多设置</summary><div class="grid">'
@@ -192,7 +192,7 @@ function collect(cat){
  const ip=document.getElementById(cat.id+"-lan-ip").value.trim();
  document.getElementById(cat.id+"-lan-ip-err").textContent=IP_RE.test(ip)?"":"后台地址不对，填 IPv4";
  const proxy=panel.querySelector('input[name="'+cat.id+'-proxy"]:checked');
- const all=[...picked,...custom.filter(x=>PKG_RE.test(x))];
+ const all=[...new Set([...picked,...(cat.id==='x86'?window.__x86Chosen||[]:[]),...custom.filter(x=>PKG_RE.test(x))])];
  const lines=["分类："+cat.name,"设备："+dev.options[dev.selectedIndex].text,"软件包："+(all.join(" ")||"（无）"),"代理插件："+(proxy?proxy.value:"none"),"后台："+ip+" / 密码："+(document.getElementById(cat.id+"-lan-pass").value?"已设置（不显示）":"默认"),"主题："+document.getElementById(cat.id+"-theme").value,"IPv6："+(document.getElementById(cat.id+"-ipv6").checked?"开":"关")+" · 旁路由："+(document.getElementById(cat.id+"-bypass").checked?"开":"关")];
  if(cat.efi)lines.push("镜像："+document.getElementById(cat.id+"-boot").value);
  if(cat.overlay)lines.push("根目录："+document.getElementById(cat.id+"-overlay").value+" MB");
@@ -210,10 +210,9 @@ CATEGORIES.forEach(cat=>{
 window.__niumaCategories=CATEGORIES;
 </script>
 <script>
-const boxes=[...document.querySelectorAll('#packages input')],out=document.getElementById('package-list');
-function renderPkgs(){const v=boxes.filter(x=>x.checked).map(x=>x.value);out.textContent=v.length?v.join(' '):'未选择附加软件包';}
-boxes.forEach(x=>x.addEventListener('change',renderPkgs));
-document.getElementById('copy').addEventListener('click',async()=>{const v=boxes.filter(x=>x.checked).map(x=>x.value).join(' ');if(!v){out.textContent='请先选择至少一个软件包';return;}try{await navigator.clipboard.writeText(v);out.textContent='已复制：'+v;}catch(e){out.textContent='请手动复制：'+v;}});
+const out=document.getElementById('package-list'),x86Chosen=new Set();
+function renderPkgs(){const v=[...x86Chosen];out.textContent=v.length?v.join(' '):'未选择附加软件包';}
+document.getElementById('copy').addEventListener('click',async()=>{const v=[...x86Chosen].join(' ');if(!v){out.textContent='请先选择至少一个软件包';return;}try{await navigator.clipboard.writeText(v);out.textContent='已复制：'+v;}catch(e){out.textContent='请手动复制：'+v;}});
 document.getElementById('tyfza1-copy').addEventListener('click',async()=>{
  const variant=document.getElementById('tyfza1-variant').value,status=document.getElementById('tyfza1-copy-status');
  if(!['original','without-tcpdump'].includes(variant)){status.textContent='请选择已验证的配置';return;}
@@ -263,6 +262,35 @@ async function loadCatalog(){
   search.disabled=false;search.addEventListener('input',draw);draw();
  }catch(e){status.textContent='包目录没读到，可看页脚完整目录。';}
 }
+async function loadOfficial(){
+ const search=document.getElementById('x86-pkg-search'),box=document.getElementById('x86-plugins'),status=document.getElementById('x86-pkg-status');
+ try{
+  const r=await fetch('./catalog/official-plugins.json');if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=await r.json();if(data.version!=='25.12.6'||!Array.isArray(data.groups))throw new Error('bad');
+  const total=data.groups.reduce((n,g)=>n+g.items.length,0);
+  const draw=()=>{
+   const q=search.value.trim().toLowerCase();box.replaceChildren();let shown=0,matched=0;
+   for(const g of data.groups){
+    const hit=g.items.filter(it=>!q||it.pkg.toLowerCase().includes(q)||it.zh.toLowerCase().includes(q));
+    matched+=hit.length;if(!hit.length||shown>=80)continue;
+    const h=document.createElement('p');h.className='small muted';h.textContent=g.group;box.appendChild(h);
+    const wrap=document.createElement('div');wrap.className='checks';
+    for(const it of hit.slice(0,80-shown)){
+     shown++;
+     const label=document.createElement('label'),input=document.createElement('input');
+     input.type='checkbox';input.value=it.pkg;input.checked=x86Chosen.has(it.pkg);
+     input.addEventListener('change',()=>{input.checked?x86Chosen.add(it.pkg):x86Chosen.delete(it.pkg);window.__x86Chosen=[...x86Chosen];renderPkgs();document.getElementById('cat-x86').dispatchEvent(new Event('change',{bubbles:true}));drawStatus();});
+     label.appendChild(input);label.appendChild(document.createTextNode(' '+it.zh+'（'+it.pkg+' · '+it.source+' · '+it.status+'）'));wrap.appendChild(label);
+    }
+    box.appendChild(wrap);
+   }
+   drawStatus(matched,shown);
+  };
+  const drawStatus=(matched,shown)=>{status.textContent='官方插件 '+total+' 个'+(matched!==undefined?'，匹配 '+matched+' 个'+(shown<matched?'（只显示前 '+shown+' 个，缩小搜索）':''):'')+'，已选 '+x86Chosen.size+' 个';};
+  search.disabled=false;search.addEventListener('input',draw);draw();
+ }catch(e){status.textContent='官方插件目录没读到，可用下面自定义包名。';}
+}
+loadOfficial();
 loadCatalog();
 (function(){
  const label=document.getElementById('theme-label');

@@ -1,0 +1,842 @@
+{
+ "source": "OpenWrt 官方软件包索引",
+ "version": "25.12.6",
+ "arch": "x86_64",
+ "urls": [
+  "https://downloads.openwrt.org/releases/25.12.6/packages/x86_64/luci/index.json",
+  "https://downloads.openwrt.org/releases/25.12.6/packages/x86_64/packages/index.json",
+  "https://downloads.openwrt.org/releases/25.12.6/packages/x86_64/base/index.json",
+  "https://downloads.openwrt.org/releases/25.12.6/packages/x86_64/routing/index.json",
+  "https://downloads.openwrt.org/releases/25.12.6/packages/x86_64/telephony/index.json",
+  "https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/packages/index.json"
+ ],
+ "fetched": "2026-12-23",
+ "note": "代理类插件官方没有，不在此目录；页面单独标注第三方源。待验证=真编译未开，未实测能编。",
+ "groups": [
+  {
+   "group": "网络",
+   "items": [
+    {
+     "pkg": "luci-app-mwan3",
+     "zh": "多拨负载均衡",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-sqm",
+     "zh": "SQM 流量整形",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-qos",
+     "zh": "QoS 限速",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-pbr",
+     "zh": "pbr",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-upnp",
+     "zh": "UPnP 自动端口",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-wol",
+     "zh": "网络唤醒",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-usteer",
+     "zh": "usteer",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-dawn",
+     "zh": "dawn",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-travelmate",
+     "zh": "travelmate",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-wifischedule",
+     "zh": "WiFi 定时开关",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-wifihistory",
+     "zh": "wifihistory",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-bcp38",
+     "zh": "bcp38",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-natmap",
+     "zh": "natmap",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-udpxy",
+     "zh": "IPTV 组播转单播",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-omcproxy",
+     "zh": "组播代理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ledtrig-rssi",
+     "zh": "ledtrig-rssi",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ledtrig-switch",
+     "zh": "ledtrig-switch",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ledtrig-usbport",
+     "zh": "ledtrig-usbport",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-babeld",
+     "zh": "babeld",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-bmx7",
+     "zh": "bmx7",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-olsr",
+     "zh": "olsr",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-olsr-services",
+     "zh": "olsr-services",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-olsr-viz",
+     "zh": "olsr-viz",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-keepalived",
+     "zh": "keepalived",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-eoip",
+     "zh": "eoip",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-lldpd",
+     "zh": "lldpd",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "DDNS 与去广告",
+   "items": [
+    {
+     "pkg": "luci-app-ddns",
+     "zh": "DDNS 动态域名",
+     "source": "官方",
+     "status": "已验证"
+    },
+    {
+     "pkg": "luci-app-adblock",
+     "zh": "广告过滤",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-adblock-fast",
+     "zh": "广告过滤（快速）",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-adguardhome",
+     "zh": "AdGuard Home 去广告",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-smartdns",
+     "zh": "SmartDNS",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-https-dns-proxy",
+     "zh": "HTTPS DNS 代理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-nextdns",
+     "zh": "NextDNS",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-unbound",
+     "zh": "Unbound DNS",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-banip",
+     "zh": "IP 黑名单防护",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "文件与下载",
+   "items": [
+    {
+     "pkg": "luci-app-samba4",
+     "zh": "Samba 文件共享",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ksmbd",
+     "zh": "KSMBD 文件共享",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-aria2",
+     "zh": "Aria2 下载",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-transmission",
+     "zh": "Transmission 下载",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-filebrowser",
+     "zh": "文件浏览器",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-filemanager",
+     "zh": "文件管理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-openlist",
+     "zh": "OpenList 网盘",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-minidlna",
+     "zh": "DLNA 媒体服务",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-hd-idle",
+     "zh": "硬盘休眠",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-p910nd",
+     "zh": "打印服务",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "VPN 与穿透",
+   "items": [
+    {
+     "pkg": "luci-app-openvpn",
+     "zh": "OpenVPN",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-softether",
+     "zh": "SoftEther VPN",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ocserv",
+     "zh": "OpenConnect VPN",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-libreswan",
+     "zh": "libreswan",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-strongswan-swanctl",
+     "zh": "strongswan-swanctl",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-tailscale-community",
+     "zh": "Tailscale 组网",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-frpc",
+     "zh": "FRP 内网穿透客户端",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-frps",
+     "zh": "FRP 内网穿透服务端",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-cloudflared",
+     "zh": "Cloudflare 隧道",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-v2raya",
+     "zh": "v2rayA",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-tor",
+     "zh": "Tor",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-privoxy",
+     "zh": "Privoxy 代理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-tinyproxy",
+     "zh": "Tinyproxy 代理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-squid",
+     "zh": "Squid 代理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-sshtunnel",
+     "zh": "sshtunnel",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-pagekitec",
+     "zh": "pagekitec",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-xfrpc",
+     "zh": "xfrpc",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-antiblock",
+     "zh": "antiblock",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "监控工具",
+   "items": [
+    {
+     "pkg": "luci-app-statistics",
+     "zh": "系统统计图表",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-nlbwmon",
+     "zh": "流量统计",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-vnstat2",
+     "zh": "流量统计 vnStat",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ttyd",
+     "zh": "网页终端",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-watchcat",
+     "zh": "断网自动重启",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-advanced-reboot",
+     "zh": "高级重启",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-attendedsysupgrade",
+     "zh": "在线升级",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-package-manager",
+     "zh": "软件包管理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-firewall",
+     "zh": "防火墙",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-acl",
+     "zh": "acl",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-acme",
+     "zh": "ACME 证书",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-chrony",
+     "zh": "NTP 时间同步",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-commands",
+     "zh": "自定义命令",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-snmpd",
+     "zh": "SNMP 监控",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-nut",
+     "zh": "UPS 监控",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-librespeed",
+     "zh": "测速服务",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-apinger",
+     "zh": "apinger",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-irqbalance",
+     "zh": "irqbalance",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-email",
+     "zh": "email",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-csshnpd",
+     "zh": "csshnpd",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-fwknopd",
+     "zh": "fwknopd",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-crowdsec-firewall-bouncer",
+     "zh": "crowdsec-firewall-bouncer",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-clamav",
+     "zh": "clamav",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "Docker 与服务",
+   "items": [
+    {
+     "pkg": "luci-app-dockerman",
+     "zh": "Docker 管理",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-lxc",
+     "zh": "LXC 容器",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-mosquitto",
+     "zh": "MQTT 服务",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-uhttpd",
+     "zh": "Web 服务器设置",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-radicale3",
+     "zh": "radicale3",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-rustdesk-server",
+     "zh": "RustDesk 远程桌面",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-weechat",
+     "zh": "weechat",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-openwisp",
+     "zh": "openwisp",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-coovachilli",
+     "zh": "coovachilli",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-rp-pppoe-server",
+     "zh": "rp-pppoe-server",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ser2net",
+     "zh": "ser2net",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-xinetd",
+     "zh": "xinetd",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-ustreamer",
+     "zh": "ustreamer",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-dump1090",
+     "zh": "dump1090",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-lorawan-basicstation",
+     "zh": "lorawan-basicstation",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-app-dcwapd",
+     "zh": "dcwapd",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "其他官方插件",
+   "items": [
+    {
+     "pkg": "luci-app-cjdns",
+     "zh": "cjdns",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "常用工具",
+   "items": [
+    {
+     "pkg": "htop",
+     "zh": "htop 资源监控",
+     "source": "官方",
+     "status": "已验证"
+    },
+    {
+     "pkg": "iperf3",
+     "zh": "iperf3 测速",
+     "source": "官方",
+     "status": "已验证"
+    },
+    {
+     "pkg": "curl",
+     "zh": "curl 网络工具",
+     "source": "官方",
+     "status": "已验证"
+    },
+    {
+     "pkg": "tcpdump",
+     "zh": "tcpdump 抓包",
+     "source": "官方",
+     "status": "已验证"
+    },
+    {
+     "pkg": "nano",
+     "zh": "nano 编辑器",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "vim",
+     "zh": "vim 编辑器",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "bash",
+     "zh": "bash",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "git",
+     "zh": "git",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "python3",
+     "zh": "Python 3",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "docker",
+     "zh": "Docker",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "docker-compose",
+     "zh": "Docker Compose",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "wireguard-tools",
+     "zh": "WireGuard 工具",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "bind-dig",
+     "zh": "dig DNS 查询",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "ethtool",
+     "zh": "网卡工具",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "iftop",
+     "zh": "iftop 流量监控",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "nload",
+     "zh": "nload 流量监控",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "jq",
+     "zh": "jq JSON 工具",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "rsync",
+     "zh": "rsync 同步",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "openssh-sftp-server",
+     "zh": "SFTP 服务",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "usbutils",
+     "zh": "USB 工具",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "pciutils",
+     "zh": "PCI 工具",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-i18n-base-zh-cn",
+     "zh": "中文语言包",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  },
+  {
+   "group": "主题",
+   "items": [
+    {
+     "pkg": "luci-theme-bootstrap",
+     "zh": "bootstrap 主题",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-theme-footstrap",
+     "zh": "footstrap 主题",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-theme-material",
+     "zh": "material 主题",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-theme-openwrt",
+     "zh": "openwrt 主题",
+     "source": "官方",
+     "status": "待验证"
+    },
+    {
+     "pkg": "luci-theme-openwrt-2020",
+     "zh": "openwrt-2020 主题",
+     "source": "官方",
+     "status": "待验证"
+    }
+   ]
+  }
+ ]
+}

@@ -221,3 +221,12 @@
   后端 systemd 全部保留，nginx -t+reload 后首页 200、/api/health ok。
 - 注意：以后在面板里改该站 SSL/配置时，面板可能重写 vhost，
   改完须核对安全头/CSP/限流/反代是否还在。
+
+## 2026-12-24 官方插件目录轮
+- 按所有者要求不抄 openwrt.ai 插件大全：x86 插件改用 OpenWrt 官方 25.12.6
+  x86_64 索引（luci/packages/base/routing/telephony + target）生成
+  `catalog/official-plugins.json`（130 个、9 组，脚本 `tools/fetch_official_plugins.py`，
+  来源见 `docs/PLUGINS.md`）；页面分组点选+搜索（上限渲染 80），中文名+包名+来源+状态，
+  原允许列表 5 个标已验证、其余待验证；代理类标注第三方源单选；主题改为官方 5 个
+  luci-theme（原 Argon/Aurora/Glass 非官方已去掉）；光猫仍用 495 包目录。
+  编译保持关闭，未触发真编译。
