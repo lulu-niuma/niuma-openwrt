@@ -30,8 +30,9 @@ async function main(){
   assert.equal(node('inventory-results').children.length,0);
   assert.match(html,/每天 2 次/);
   for(const id of ['site-nav','nav-burger','theme-toggle','theme-label','repos'])assert(html.includes('id="'+id+'"'),id);
-  for(const href of ['#devices','#packages','#catalog','#rules','#records','#repos','#pilot-account'])assert(html.includes('href="'+href+'"'),href);
+  for(const href of ['#categories','#cat-x86','#cat-pon','#catalog','#rules','#records','#repos','#pilot-account'])assert(html.includes('href="'+href+'"'),href);
   assert.match(html,/<html lang="zh-CN" data-theme="light">/);assert.match(html,/niuma-theme.*:"light"/);assert.doesNotMatch(html,/niuma-theme"\)\|\|"dark"/);assert.match(html,/data-theme="dark"/);assert.match(html,/prefers-reduced-motion/);
+  for(const t of ['const CATEGORIES=','x86 / 64 软路由','"pon"','光猫','代理插件（只装一个）','配置摘要','编译提交未开放，管理员真编译待调度凭据','defaultProxy:"passwall2"','pon-pkg-search','docs/CATEGORIES.md'])assert(html.includes(t),t);
   console.log('PASS: real inventory and filtering, three live status paths, retained baseline audit, quota text; mocked HTTP/DOM, not browser E2E');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
