@@ -10,7 +10,7 @@ function node(id){
 }
 const ids=[50816924245,50819566336,50834093692];
 const fetched=[];
-const context={document:{querySelectorAll(){return []},getElementById(id){assert(html.includes('id="'+id+'"'));return node(id)},createElement(){return {textContent:''}}},fetch:async url=>{
+const context={document:{querySelectorAll(){return []},getElementById(id){assert(html.includes('id="'+id+'"'));return node(id)},createElement(){return {textContent:'',children:[],appendChild(x){this.children.push(x)},addEventListener(){}}},createTextNode(t){return {textContent:t}}},fetch:async url=>{
   if(url.startsWith('./'))return {ok:true,json:async()=>data};
   const id=Number(url.split('/').pop());assert(ids.includes(id));fetched.push(id);
   return {ok:true,json:async()=>({id,status:id===ids[0]?'completed':id===ids[1]?'in_progress':'pending',conclusion:id===ids[0]?'success':null})};
