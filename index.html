@@ -5,36 +5,93 @@
 <meta name="description" content="牛马 OpenWrt 固件编译平台：选择设备与插件，通过 GitHub Actions 编译测试固件。">
 <title>牛马 OpenWrt · 固件编译平台</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2d;--line:#26364d;--muted:#9fb0c5;--text:#eef5ff;--accent:#6ee7b7;--blue:#7dd3fc;--warn:#fbbf24}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#18334a 0,transparent 60%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1000px;margin:auto;padding:32px 18px 64px}.hero{padding:24px 0 28px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:13px}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:720px;margin:12px 0 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);font-size:12px;margin:8px 6px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.card{min-width:0;overflow-wrap:anywhere;background:linear-gradient(180deg,#142237,var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 32px #0003}.card h2{font-size:22px;margin:0 0 8px}.muted{color:var(--muted)}.status{display:inline-block;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;background:#173d35;color:var(--accent)}.status.pending{background:#3b2f17;color:var(--warn)}
-label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}input{accent-color:#6ee7b7;width:17px;height:17px}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#06241b;border:0;border-radius:10px;padding:11px 15px;font-weight:800;text-decoration:none;cursor:pointer;margin-top:12px}button.secondary,.button.secondary{background:#243a55;color:var(--text);border:1px solid #38516f}.actions{display:flex;gap:10px;flex-wrap:wrap}.section{margin-top:24px}.section h2{font-size:23px}.notice{border-left:3px solid var(--warn);padding:10px 14px;background:#30271655;border-radius:0 10px 10px 0;color:#f7dfaa}.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#07101d;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-wrap:anywhere}.small{font-size:13px}.footer{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;color:var(--muted);font-size:13px}a{color:var(--blue)}.inventory-search{width:100%;min-width:0;max-width:100%;height:auto;padding:10px;background:#07101d;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit}.inventory-results{max-height:320px;overflow:auto;padding:0;margin:10px 0;list-style:none}.inventory-results li{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}@media(max-width:480px){main{padding:22px 14px 48px}.checks{grid-template-columns:1fr}.card{padding:16px}}
+:root{color-scheme:light;--bg:#f4f7fb;--card:#fff;--ink:#12233a;--muted:#54687f;--line:#dbe4ef;--teal:#0b7a5c;--teal-bg:#e2f4ec;--blue:#0b5cad;--amber:#8a5a00;--amber-bg:#fdf0d3;--navy:#0d2138;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue)}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #2f9e7e;outline-offset:2px;border-radius:6px}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(13,33,56,.96);color:#fff;backdrop-filter:blur(6px)}
+.topbar-in{max-width:1080px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;letter-spacing:.02em;color:#fff;text-decoration:none}
+.brand span{color:#5ee0b8}
+.nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.nav a{color:#cfe0f2;text-decoration:none;padding:6px 2px}.nav a:hover{color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#173d35;color:#7bf0c4;border:1px solid #256b57;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#34d399}
+.hero{background:linear-gradient(135deg,#0d2138 0%,#123a5e 60%,#0b5c4a 130%);color:#fff}
+.hero-in{max-width:1080px;margin:auto;padding:52px 18px 44px}
+.eyebrow{color:#5ee0b8;font-weight:700;letter-spacing:.14em;font-size:12px}
+.hero h1{font-size:clamp(34px,6vw,54px);line-height:1.1;margin:14px 0 12px}
+.hero p{color:#c9d9ec;max-width:680px;margin:0;font-size:17px}
+.hero-tags{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{border:1px solid #ffffff3d;border-radius:999px;padding:5px 12px;font-size:13px;color:#e6f0fa;background:#ffffff14}
+main{max-width:1080px;margin:auto;padding:26px 18px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 2px 10px #12233a0d;min-width:0;overflow-wrap:anywhere}
+.card h2{font-size:22px;margin:0 0 6px}.card h3{font-size:17px;margin:20px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.section{margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:22px}
+.status{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;background:var(--teal-bg);color:var(--teal);margin:4px 4px 4px 0}
+.status.pending{background:var(--amber-bg);color:var(--amber)}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--teal);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{background:#096a4f;text-decoration:none}
+button.secondary,.button.secondary{background:#eef3f9;color:var(--ink);border:1px solid var(--line)}
+button.secondary:hover,.button.secondary:hover{background:#e2ebf5}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#pilot-account{border:2px solid #bfe6d8;background:linear-gradient(180deg,#f2fbf7,#fff)}
 #pilot-account[hidden],#pilot-account [hidden]{display:none!important}
+#pilot-account-status{font-size:17px;font-weight:600;color:var(--ink)}
+.spec{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.spec li{padding-left:22px;position:relative;color:var(--muted)}
+.spec li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+.device-icon{font-size:30px;line-height:1}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.checks label{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:48px;background:#fbfcfe}
+.checks label:hover{border-color:#9fc7b8}
+.checks label:has(input:checked){border-color:var(--teal);background:var(--teal-bg)}
+.checks input{accent-color:var(--teal);width:19px;height:19px;flex:none}
+.mono{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#0d2138;color:#a7f3d0;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+.inventory-search{width:100%;min-height:48px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit}
+.inventory-results{max-height:340px;overflow:auto;padding:0;margin:12px 0;list-style:none}
+.inventory-results li{border-bottom:1px solid var(--line);padding:9px 2px;overflow-wrap:anywhere;font-size:14px}
+.notice{border-left:4px solid #d99a06;background:#fff8e6;border-radius:0 12px 12px 0;padding:12px 16px;color:#5c4300}
+.rules{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.rules li{border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--muted);background:#fbfcfe}
+.records{list-style:none;padding:0;margin:10px 0}
+.records li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:11px 2px}
+.footer{border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--muted);font-size:13px}
+@media(max-width:560px){.hero-in{padding:36px 16px 32px}main{padding:18px 12px 44px}.card{padding:18px}.nav{display:none}.actions .button,.actions button{flex:1}}
 </style>
 </head>
-<body><main>
-<header class="hero">
+<body>
+<div class="topbar"><div class="topbar-in">
+<a class="brand" href="./">牛马 <span>OpenWrt</span></a>
+<span class="badge">后端已上线 · 编译提交未开放</span>
+<nav class="nav"><a href="#pilot-account">登录</a><a href="#devices">设备</a><a href="#catalog">软件包目录</a><a href="#rules">编译规则</a><a href="#records">编译记录</a></nav>
+</div></div>
+<header class="hero"><div class="hero-in">
 <div class="eyebrow">NIUMA · OPEN SOURCE FIRMWARE BUILDER</div>
-<h1>牛马 OpenWrt</h1>
-<p>统一管理设备、插件与编译任务。先从 x86/64 和 TYFZA1 开始，后续逐步接入更多 OpenWrt 设备。</p>
-<span class="tag">公开源码</span><span class="tag">GitHub Actions 标准 Runner</span><span class="tag">管理员手动触发</span>
-</header>
+<h1>选设备、挑插件，<br>云端编译你的固件</h1>
+<p>统一管理设备、插件与编译任务。先从 x86/64 软路由和天邑 TYFZA1 光猫开始，后续逐步接入更多 OpenWrt 设备。</p>
+<div class="hero-tags"><span class="tag">公开源码</span><span class="tag">GitHub Actions 免费标准 Runner</span><span class="tag">管理员手动触发</span><span class="tag">普通用户每天 2 次（计划）</span></div>
+</div></header>
+<main>
 <section class="card" id="pilot-account">
 <h2>用户登录</h2>
-<p id="pilot-account-status" role="status" class="muted">登录试点准备中：后端尚未上线，编译提交未开放</p>
-<div class="actions"><a class="button" id="pilot-login" href="/api/login" hidden>GitHub 登录</a><button type="button" class="secondary" id="pilot-logout" hidden>退出登录</button></div>
-<p class="small muted">普通用户每天计划 2 次新编译；当前仅登录试点，编译提交暂未开放。</p>
+<p id="pilot-account-status" role="status" class="muted">正在确认登录状态…后端已上线，登录待 CDN 规则放行；编译提交未开放</p>
+<div class="actions"><a class="button" id="pilot-login" href="/api/login" hidden>使用 GitHub 登录</a><button type="button" class="secondary" id="pilot-logout" hidden>退出登录</button></div>
+<p class="small muted">普通用户每天计划 2 次新编译（北京时间零点重置）；当前为登录试点，编译提交暂未开放。</p>
 <div id="pilot-trial" hidden><h3>TYFZA1 管理员单次编译试点</h3><p class="small muted" id="pilot-trial-status" role="status"></p><button type="button" id="pilot-trial-submit" hidden disabled>确认提交一次编译</button> <button type="button" class="secondary" id="pilot-trial-result-refresh" hidden>查询实际编译结果</button><div id="pilot-trial-result" role="status"></div><p class="small muted">仅限预先批准的测试变体。提交不等于编译成功；结果不确定时不要重试，先核对任务记录。</p></div>
 <div id="pilot-history" hidden><h3>我的编译记录</h3><button type="button" class="secondary" id="pilot-history-refresh">刷新记录</button><p class="small muted" id="pilot-history-status" role="status"></p><ul id="pilot-history-list" class="inventory-results"></ul><p class="small muted">已提交仅表示 GitHub 已接收任务，不代表编译成功。请在对应运行页面查看实际编译结果及可下载产物；产物限期保存，过期或未生成时运行页面无下载，本平台不保证产物仍可用。</p></div>
 </section>
-<div class="grid">
+<div class="grid" id="devices">
 <section class="card">
-<h2>x86 / 64 软路由</h2><p class="muted">官方 OpenWrt 25.12.6 ImageBuilder。适用于通用 x86/64 测试设备，不适用于 TYFZA1。</p>
+<div class="device-icon" aria-hidden="true">🖥️</div>
+<h2>x86 / 64 软路由</h2><p class="muted">官方 OpenWrt 25.12.6 ImageBuilder，适用于通用 x86/64 测试设备，不适用于 TYFZA1。</p>
 <span class="status">首次编译通过</span>
-<p class="small muted">已验证基础镜像与诊断插件组合、QEMU BIOS/ext4 启动和虚拟机内部 LuCI。宿主转发返回 403，真实硬件尚未验收。</p>
-<div class="section">
-<strong>选择附加软件包</strong>
+<ul class="spec"><li>基础镜像与诊断插件组合已验证</li><li>QEMU BIOS/ext4 启动、虚拟机内 LuCI 已验证</li><li>真实硬件尚未验收</li></ul>
+<h3>选择附加软件包</h3>
 <div class="checks" id="packages">
 <label><input type="checkbox" value="htop"> htop · 资源监控</label>
 <label><input type="checkbox" value="iperf3"> iperf3 · 网络测速</label>
@@ -48,13 +105,13 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <a class="button secondary" href="https://github.com/lulu-niuma/niuma-openwrt/actions/workflows/build-x86.yml" target="_blank" rel="noopener">打开 x86 编译</a>
 </div>
 <p class="small muted">在 Actions 中选择 custom，并将复制的包名粘贴到 extra_packages。只允许上面列出的软件包。</p>
-</div>
 </section>
 <section class="card">
-<h2>天邑 TYFZA1 2.5G 光猫</h2><p class="muted">使用 PonWRT 专用 RTL9617C 驱动、PON/ONU 组件与双 PE 硬件加速，不使用通用 x86 镜像。</p>
-<span class="status">原版已通过离线验收</span> <span class="status">定制版离线验收通过</span>
-<p class="small muted">原版升级包 30.30 MB，已盘点 495 个 APK（含内核模块和依赖）。PassWall 1 + Xray-core 定制升级包 40.19 MB，已通过离线检查。专用 ImageBuilder 已通过独立快速打包和自选软件包离线验收，长期资源库读取实测通过，不再依赖原始临时 Artifact。<a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50867530188">长期资源验收</a>。<a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480">验收记录</a></p>
-<ul class="small muted"><li>底层驱动和原厂校准数据保持不动</li><li>build_only 模式，不发布正式 Release</li><li>未通过真机启动、光口和网络验收前不建议刷入</li></ul>
+<div class="device-icon" aria-hidden="true">📡</div>
+<h2>天邑 TYFZA1 2.5G 光猫</h2><p class="muted">PonWRT 专用 RTL9617C 驱动、PON/ONU 组件与双 PE 硬件加速，不使用通用 x86 镜像。</p>
+<span class="status">原版离线验收通过</span><span class="status">定制版离线验收通过</span>
+<ul class="spec"><li>原版升级包 30.30 MB，已盘点 495 个 APK</li><li>PassWall 1 + Xray-core 定制包 40.19 MB</li><li>底层驱动与原厂校准数据保持不动</li><li>未真机验收前不建议刷入</li></ul>
+<p class="small muted">专用 ImageBuilder 已通过独立快速打包与自选软件包离线验收，长期资源库读取实测通过。<a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50867530188">长期资源验收</a> · <a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50831695480">验收记录</a></p>
 <div class="actions">
 <a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/actions/workflows/build-release.yml" target="_blank" rel="noopener">打开 TYFZA1 编译</a>
 <a class="button secondary" href="https://github.com/lulu-niuma/niuma-ponwrt/tree/work/tyfza1-passwall1-xray/configs" target="_blank" rel="noopener">查看测试配置</a>
@@ -69,7 +126,7 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <p class="small muted">源码测试分支：work/tyfza1-passwall1-xray。仅在需重新生成 ImageBuilder 时使用源码编译。</p>
 </section>
 </div>
-<section class="section card">
+<section class="section card" id="catalog">
 <h2>TYFZA1 已编译软件包目录</h2>
 <p class="muted">真实原版构建产物中的 495 个 APK 文件，包含内核模块及依赖。仅供查阅，不能据此认定已支持自选安装。</p>
 <label for="inventory-filter">搜索包名或分类</label>
@@ -78,25 +135,25 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 <ul id="inventory-results" class="inventory-results small"></ul>
 <a href="./catalog/tyfza1-baseline-packages.json">查看完整软件包目录 JSON</a>
 </section>
-<section class="section card">
+<section class="section card" id="rules">
 <h2>编译规则</h2>
 <div class="notice">编译产物不等于可刷机固件。不同设备的 CPU 架构、Flash 布局、引导器、驱动和校准数据不同，严禁跨设备刷写。</div>
-<ul class="muted"><li>初期只允许仓库管理员手动触发，不接受匿名公共编译任务。</li><li>源码、APK、快速打包和测试全部使用 GitHub 标准托管 Runner，不启用付费或家庭主机 Runner。</li><li>普通用户计划每天 2 次，北京时间零点重置；缓存下载不扣次数。额度原型已实现，正式用户提交尚未开放，VIP 收费未开放。</li><li>不在网页中保存 GitHub Token；编译由 GitHub Actions 执行，受 GitHub 排队与使用规则约束。<a href="./catalog/build-policy.json">查看完整规则</a>。</li><li>第三方插件先固定上游 commit，再做依赖、容量和运行测试。</li><li>每周检查 OpenWrt 与 PassWall 上游更新；发现新版本只发待处理 Issue，不自动覆盖固件。<a href="https://github.com/lulu-niuma/niuma-openwrt/issues/1">当前 OpenWrt 更新审查单 #1</a>。</li><li>测试产物先作为短期 Artifact 保存，不自动覆盖正式 Release。</li></ul>
+<ul class="rules"><li>初期只允许仓库管理员手动触发，不接受匿名公共编译任务。</li><li>源码、APK、快速打包和测试全部使用 GitHub 标准托管 Runner，不启用付费或家庭主机 Runner。</li><li>普通用户计划每天 2 次，北京时间零点重置；缓存下载不扣次数。额度原型已实现，正式用户提交尚未开放，VIP 收费未开放。</li><li>不在网页中保存 GitHub Token；编译由 GitHub Actions 执行，受 GitHub 排队与使用规则约束。<a href="./catalog/build-policy.json">查看完整规则</a></li><li>第三方插件先固定上游 commit，再做依赖、容量和运行测试。</li><li>每周检查 OpenWrt 与 PassWall 上游更新；发现新版本只发待处理 Issue，不自动覆盖固件。<a href="https://github.com/lulu-niuma/niuma-openwrt/issues/1">当前 OpenWrt 更新审查单 #1</a></li><li>测试产物先作为短期 Artifact 保存，不自动覆盖正式 Release。</li></ul>
 </section>
-<section class="section card">
+<section class="section card" id="records">
 <h2>最近编译记录</h2>
-<ul class="small">
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816638499">x86 诊断版：编译成功</a></li>
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50817756902">x86 自选插件：编译成功（htop、iperf3、curl、DDNS）</a></li>
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820869602">x86 tcpdump：编译成功</a></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线</a>：<span id="run-50816924245" class="status">上次核对：编译成功，离线验收通过</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray</a>：<span id="run-50819566336" class="status">上次核对：离线验收通过</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692">TYFZA1 专用 ImageBuilder 导出</a>：<span id="run-50834093692" class="status">上次核对：导出成功，快速打包已验收</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502">TYFZA1 独立快速打包验收</a>：<span class="status">通过，550 项关键文件一致</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575">TYFZA1 自选软件包测试</a>：<span class="status">通过，移除 tcpdump</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325">ImageBuilder 配置预检</a>：<span class="status">通过</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256">TYFZA1 软件包配置预检</a>：<span class="status">通过</span></li>
-<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575">独立配置产物复核</a>：<span class="status">通过</span></li>
+<ul class="records small">
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816638499">x86 诊断版</a><span class="status">编译成功</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50817756902">x86 自选插件（htop、iperf3、curl、DDNS）</a><span class="status">编译成功</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50820869602">x86 tcpdump</a><span class="status">编译成功</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">TYFZA1 原版基线</a><span id="run-50816924245" class="status">上次核对：编译成功，离线验收通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">TYFZA1 PassWall 1 + Xray</a><span id="run-50819566336" class="status">上次核对：离线验收通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692">TYFZA1 专用 ImageBuilder 导出</a><span id="run-50834093692" class="status">上次核对：导出成功，快速打包已验收</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50861088502">TYFZA1 独立快速打包验收</a><span class="status">通过，550 项关键文件一致</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50862220575">TYFZA1 自选软件包测试</a><span class="status">通过，移除 tcpdump</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50832100325">ImageBuilder 配置预检</a><span class="status">通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50825112256">TYFZA1 软件包配置预检</a><span class="status">通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50825915575">独立配置产物复核</a><span class="status">通过</span></li>
 <li><a href="https://github.com/lulu-niuma/niuma-openwrt/issues/1">上游更新审查：OpenWrt 有新提交</a></li>
 </ul>
 <button class="secondary" id="refresh-builds" type="button">刷新光猫编译状态</button>
@@ -104,13 +161,13 @@ label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}inpu
 </section>
 <section class="section">
 <h2>项目仓库</h2>
-<div class="grid">
+<div class="grid" style="margin-top:14px">
 <div class="card"><strong><a href="https://github.com/lulu-niuma/niuma-openwrt">niuma-openwrt</a></strong><p class="small muted">统一编译平台、设备目录、插件目录、x86 ImageBuilder。</p></div>
 <div class="card"><strong><a href="https://github.com/lulu-niuma/niuma-ponwrt">niuma-ponwrt</a></strong><p class="small muted">TYFZA1 专用 PonWRT 源码与独立编译流程。</p></div>
 </div>
 <p class="small muted"><a href="./catalog/devices.json">设备目录 JSON</a> · <a href="./catalog/plugins.json">插件目录 JSON</a> · <a href="./catalog/builds.json">编译记录 JSON</a></p>
 </section>
-<footer class="footer">NiuMa OpenWrt · 开源项目。当前为早期测试平台，设备支持与插件状态以目录和编译记录为准。</footer>
+<footer class="footer">牛马 OpenWrt · 开源项目。当前为早期测试平台，设备支持与插件状态以目录和编译记录为准。<!-- redesign-20261223 --></footer>
 </main>
 <script>
 const boxes=[...document.querySelectorAll('#packages input')],out=document.getElementById('package-list');

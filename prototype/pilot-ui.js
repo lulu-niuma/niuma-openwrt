@@ -241,7 +241,7 @@
       // show the panel honestly instead of hiding progress, with no login.
       clearHistory();
       clearTrial();
-      status.textContent = "登录试点准备中：后端尚未上线，编译提交未开放";
+      status.textContent = "登录接口暂不可用：后端已上线，登录待 CDN 规则放行；编译提交未开放";
       login.hidden = true;
       logout.hidden = true;
       panel.hidden = false;

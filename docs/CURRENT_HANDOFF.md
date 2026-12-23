@@ -153,3 +153,10 @@
 - 预检 preflight-ok；niuma-pilot 服务已 enable 并 active。启动时修复两处部署问题：单元 Group=niuma-pilot-proxy 组不存在（已建组并将 www、niuma-pilot 加入），代码目录组权限与服务主组不一致（已加 SupplementaryGroups=niuma-pilot drop-in）。
 - 源站验证（--resolve 到 127.0.0.1）：/api/health 返回 {"status":"ok"}，/api/me 未登录返回 {"authenticated":false,"role":null}，首页 200。编译提交保持关闭（NIUMA_ENABLE_BUILDS=0），未触发编译。
 - 经 Cloudflare CDN：首页 200；/api/* 仍被 Bot 挑战拦截（403 Just a moment，未达源站），需所有者在 Cloudflare 面板为 /api/* 设置不缓存、跳过 Bot 挑战、透传 Cookie 后，再做浏览器真实登录验收（登录、刷新、退出、角色）。
+
+## 网页重设计（2026-12-23 晚，所有者要求）
+
+- index.html 重设计为清爽浅色、手机优先：顶部导航栏（站名+状态徽章）、Hero、醒目登录卡片、x86/TYFZA1 双设备卡片（选包改可点选卡片网格，勾选/复制逻辑不变）、495 包目录搜索、编译规则卡片网格、最近记录列表行、页脚仓库链接。CSS 内联、系统字体、无外部 CDN 资源，部署白名单不变（无新增文件）。
+- 功能契约不变：pilot-account 等全部 id、pilot-ui.js 行为、选包与快速打包参数、目录搜索、状态刷新均保留；本地 node prototype/test_pilot_ui.cjs 与 test_platform.cjs 通过。
+- 诚实文案更新：后端已上线，登录接口被 CDN 挡时显示“登录接口暂不可用：后端已上线，登录待 CDN 规则放行；编译提交未开放”（pilot-ui.js 与测试同步），不再写“后端尚未上线”。
+- 编译提交保持关闭；Cloudflare /api/* 规则仍待所有者设置，之后做浏览器真实登录验收。

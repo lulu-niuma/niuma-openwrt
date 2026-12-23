@@ -56,14 +56,14 @@ function fixture(pathname="/",protocol="https:") {
     const pages=fixture(pathname);pages.unavailable();await connect(pages.ctx);
     assert.equal(pages.nodes.get("pilot-account").hidden,false);
     assert.equal(pages.nodes.get("pilot-account-status").textContent,
-      "登录试点准备中：后端尚未上线，编译提交未开放");
+      "登录接口暂不可用：后端已上线，登录待 CDN 规则放行；编译提交未开放");
     assert.equal(pages.nodes.get("pilot-login").hidden,true);
     assert.equal(pages.nodes.get("pilot-logout").hidden,true);
     assert.equal(pages.nodes.get("pilot-history").hidden,true);
   }
   const bad=fixture();bad.invalid();await connect(bad.ctx);
   assert.equal(bad.nodes.get("pilot-account").hidden,false);
-  assert.match(bad.nodes.get("pilot-account-status").textContent,/后端尚未上线/);
+  assert.match(bad.nodes.get("pilot-account-status").textContent,/登录待 CDN 规则放行/);
   assert.equal(bad.nodes.get("pilot-login").hidden,true);
   const anon=fixture();await connect(anon.ctx);assert.equal(anon.nodes.get("pilot-account").hidden,false);assert.equal(anon.nodes.get("pilot-login").hidden,false);assert.equal(anon.nodes.get("pilot-logout").hidden,true);
   for(const role of ["normal","admin"]){
