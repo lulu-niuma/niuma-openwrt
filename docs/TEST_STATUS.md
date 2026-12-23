@@ -63,3 +63,11 @@
 
 - 部署对象 main 5755900，域名 op.tingfz.com（Cloudflare CDN）。源站 curl：HTTP 首页 200、HTTPS（证书校验）首页 200、/api/health 502（后端未启动，符合预期）；经 CDN 首页 200 且登录区块文案为准备中；经 CDN /api/health 403（Cloudflare Bot 挑战，未达源站）。
 - 预检以服务账户运行：仅 missing OAuth Client ID/Secret 两项；gunicorn 27.0.1；nginx -t 通过；systemd 单元 disabled/inactive。未做真实登录验收，未触发编译。
+
+## 2026-12-23 晚生产后端启动验证
+
+- 环境：所有者宝塔 VPS，域名 op.tingfz.com（Cloudflare CDN Full Strict），main 5755900 部署代码。
+- 预检 preflight-ok；systemd niuma-pilot enabled/active。
+- 源站 curl：/api/health 200 {"status":"ok"}；/api/me 200 未登录态；首页 200。
+- 经 CDN：首页 200；/api/health 与 /api/me 403 Cloudflare Bot 挑战（未达源站），待所有者加 /api/* 例外规则。
+- 未覆盖：浏览器真实 GitHub 登录、刷新/退出/角色验收；编译提交关闭，未触发编译。

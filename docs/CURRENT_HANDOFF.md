@@ -146,3 +146,10 @@
 - 源站 Let's Encrypt 证书已签发（acme.sh webroot，至 2027-03-23，自动续期 reload nginx）。源站 HTTPS 首页 200、经 CDN 首页 200，登录区块诚实显示准备中。
 - OAuth 应用尚未创建：预检仅报 missing:NIUMA_OAUTH_CLIENT_ID 与 missing:NIUMA_OAUTH_CLIENT_SECRET，后端保持未启动，/api/health 源站 502；经 CDN 的 /api/* 请求被 Cloudflare Bot 挑战拦截（403 cf-mitigated: challenge），需所有者在 Cloudflare 面板为 /api/* 设置不缓存且跳过 Bot 挑战/透传 Cookie。
 - 下一步：所有者创建 GitHub OAuth App（回调 https://op.tingfz.com/api/login/callback），经安全渠道填入 Client ID/Secret 后预检通过再启动服务做真实登录验收；编译提交保持关闭。
+
+## 2026-12-23 晚 OAuth 配置与后端启动
+
+- 所有者已创建 GitHub OAuth App（回调 https://op.tingfz.com/api/login/callback），Client ID/Secret 已填入服务器 /etc/niuma-pilot/pilot.env（root:niuma-pilot 0640，不进仓库）。
+- 预检 preflight-ok；niuma-pilot 服务已 enable 并 active。启动时修复两处部署问题：单元 Group=niuma-pilot-proxy 组不存在（已建组并将 www、niuma-pilot 加入），代码目录组权限与服务主组不一致（已加 SupplementaryGroups=niuma-pilot drop-in）。
+- 源站验证（--resolve 到 127.0.0.1）：/api/health 返回 {"status":"ok"}，/api/me 未登录返回 {"authenticated":false,"role":null}，首页 200。编译提交保持关闭（NIUMA_ENABLE_BUILDS=0），未触发编译。
+- 经 Cloudflare CDN：首页 200；/api/* 仍被 Bot 挑战拦截（403 Just a moment，未达源站），需所有者在 Cloudflare 面板为 /api/* 设置不缓存、跳过 Bot 挑战、透传 Cookie 后，再做浏览器真实登录验收（登录、刷新、退出、角色）。
