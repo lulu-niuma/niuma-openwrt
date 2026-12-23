@@ -139,3 +139,10 @@
 按 docs/ROADMAP.md 执行。每轮先读最新 head 和本文件，完成后更新本文件的最新提交、实际测试、剩余事项与唯一写入者。原有 docs/BUILD_PIPELINE.md 是历史记录，后面的验收条目覆盖前面的旧状态；不要把早期“编译中”当作当前未完成事项。
 
 禁止重复已有阶段，禁止在公开文档写入真实凭据或无关仓库的信息。
+
+## 宝塔 VPS 部署（2026-12-23）
+
+- 所有者指定域名 op.tingfz.com（Cloudflare CDN 代理，Full Strict），承载为所有者宝塔 VPS（Debian 13）。已部署 main 5755900：宝塔 nginx vhost 同源静态站（index.html、prototype/pilot-ui.js、catalog/*.json 白名单）、/opt/niuma-openwrt 代码、专用账户 niuma-pilot、venv gunicorn 27.0.1、systemd 单元已安装未启用未启动、/etc/niuma-pilot/pilot.env 已写 NIUMA_ORIGIN/NIUMA_ADMIN_IDS/NIUMA_STATE_DIR/NIUMA_ENABLE_BUILDS=0。
+- 源站 Let's Encrypt 证书已签发（acme.sh webroot，至 2027-03-23，自动续期 reload nginx）。源站 HTTPS 首页 200、经 CDN 首页 200，登录区块诚实显示准备中。
+- OAuth 应用尚未创建：预检仅报 missing:NIUMA_OAUTH_CLIENT_ID 与 missing:NIUMA_OAUTH_CLIENT_SECRET，后端保持未启动，/api/health 源站 502；经 CDN 的 /api/* 请求被 Cloudflare Bot 挑战拦截（403 cf-mitigated: challenge），需所有者在 Cloudflare 面板为 /api/* 设置不缓存且跳过 Bot 挑战/透传 Cookie。
+- 下一步：所有者创建 GitHub OAuth App（回调 https://op.tingfz.com/api/login/callback），经安全渠道填入 Client ID/Secret 后预检通过再启动服务做真实登录验收；编译提交保持关闭。

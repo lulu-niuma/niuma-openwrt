@@ -58,3 +58,8 @@
 - 独立锁凭证/管理员接线：[50923173353](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50923173353) success，96 项 Python + Node + HTTPS + 实际 Linux 权限。
 - 网页管理员入口：[50923859595](https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50923859595) success，97 项 Python + Node + HTTPS + 权限 smoke。
 - 本轮只读历史资源核对：50867530188 / 50873452062 两个 job success，固件产物 17465693211 / 17470340318 元数据存在；后者 expires 2026-12-28T18:51:04Z，SHA256 ZIP digest d0e4223efba4ae4112a7842b4e5ab39beb200064ab12ce857848c0db44aacdaa。未下载或验字节，不能证明当前用户可下载；新结果查询回归以本轮 CI 为准。
+
+## 宝塔 VPS 部署验证（2026-12-23）
+
+- 部署对象 main 5755900，域名 op.tingfz.com（Cloudflare CDN）。源站 curl：HTTP 首页 200、HTTPS（证书校验）首页 200、/api/health 502（后端未启动，符合预期）；经 CDN 首页 200 且登录区块文案为准备中；经 CDN /api/health 403（Cloudflare Bot 挑战，未达源站）。
+- 预检以服务账户运行：仅 missing OAuth Client ID/Secret 两项；gunicorn 27.0.1；nginx -t 通过；systemd 单元 disabled/inactive。未做真实登录验收，未触发编译。
