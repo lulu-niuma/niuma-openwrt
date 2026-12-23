@@ -185,3 +185,16 @@
 - 登录/管理员/默认浅色主题切换/目录/规则/记录/仓库保留，旧 id 保留；
   编译按钮诚实禁用（编译提交未开放，管理员真编译待调度凭据），
   NIUMA_ENABLE_BUILDS=0 与 POST /api/builds 禁用不变，未触发真编译。
+
+## 站点规划与安全/性能（2026-12-24，所有者追加要求）
+
+- 所有者要求：规划好、好看、占用低、流畅、无安全风险、防 AI 扫抄。
+  规划见 docs/SITE_PLAN.md；index.html 约 44KB（gzip 约 15KB），
+  无外部资源，495 包搜索+上限 60 条渲染，后端单 worker 不变。
+- robots.txt 禁 AI 爬虫（GPTBot/ClaudeBot/CCBot 等）+ meta noai；
+  前端零秘密、核心逻辑在后端，不做代码混淆充数（外观可仿，
+  壁垒在后端编译/额度/数据，已如实说明）。
+- nginx（仅 op.tingfz.com，改前备份、nginx -t 后 reload）：CSP 内联
+  脚本 sha256 hash 白名单、nosniff、X-Frame-Options DENY、
+  Referrer-Policy no-referrer、HTML no-cache、/api/login 与 /api/
+  limit_req、敏感路径 404。改内联脚本后须重算 CSP hash。
