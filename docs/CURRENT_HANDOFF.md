@@ -230,3 +230,9 @@
   原允许列表 5 个标已验证、其余待验证；代理类标注第三方源单选；主题改为官方 5 个
   luci-theme（原 Argon/Aurora/Glass 非官方已去掉）；光猫仍用 495 包目录。
   编译保持关闭，未触发真编译。
+
+
+## 2026-12-24 紧急修复（CDN 拦截子资源）
+- 根因：Cloudflare Bot 挑战拦截外部脚本 prototype/pilot-ui.js 与 catalog JSON fetch（源站日志无子资源请求），登录卡无限“正在确认”、官方插件目录不显示。上一轮只验源站 curl 属漏检。
+- 修复：pilot-ui.js、官方插件目录、光猫 495 包名全部内联进 index.html（66KB，gzip 约 20KB）；/api/* 请求加 8 秒超时兜底，失败显示明确重试文案。以后改 pilot-ui.js 须同步 index.html 内联副本并重算 CSP hash。
+- 验证：jsdom 浏览器级 DOM 测试，api 正常时显示管理员、插件 130 个渲染 80 条；api 被拦时登录卡显示失败文案、插件仍渲染。

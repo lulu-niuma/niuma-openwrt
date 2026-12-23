@@ -41,7 +41,9 @@ async function main(){
   assert(official.version==='25.12.6');assert(official.groups.reduce((n,g)=>n+g.items.length,0)>=120);
   assert.match(node('x86-pkg-status').textContent,/官方插件/);
   for(const t of ['第三方源','OpenWrt 官方 25.12.6','x86-pkg-search','待验证'])assert(html.includes(t),t);
-  assert(html.length<30000,'page stays light: '+html.length);
+  assert(html.length<80000,'page stays light (data+login inlined, CDN blocks subresources): '+html.length);
+  assert(!html.includes('<script src='),'no external script: CDN bot challenge blocks it');
+  assert(!html.includes("fetch('./catalog"),'no catalog fetch: CDN bot challenge blocks it');
   console.log('PASS: simple one-line page, catalog search in pon panel, live status paths, quota text; mocked HTTP/DOM, not browser E2E');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

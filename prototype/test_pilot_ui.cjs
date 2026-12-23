@@ -56,15 +56,15 @@ function fixture(pathname="/",protocol="https:") {
     const pages=fixture(pathname);pages.unavailable();await connect(pages.ctx);
     assert.equal(pages.nodes.get("pilot-account").hidden,false);
     assert.equal(pages.nodes.get("pilot-account-status").textContent,
-      "登录接口暂不可用：后端已上线，登录待 CDN 规则放行；编译提交未开放");
+      "登录状态确认失败（接口超时或被拦截），请刷新页面重试；编译提交未开放");
     assert.equal(pages.nodes.get("pilot-login").hidden,true);
     assert.equal(pages.nodes.get("pilot-logout").hidden,true);
     assert.equal(pages.nodes.get("pilot-history").hidden,true);
   }
   const bad=fixture();bad.invalid();await connect(bad.ctx);
   assert.equal(bad.nodes.get("pilot-account").hidden,false);
-  assert.match(bad.nodes.get("pilot-account-status").textContent,/登录待 CDN 规则放行/);
-  assert.equal(bad.nodes.get("pilot-login").hidden,true);
+  assert.match(bad.nodes.get("pilot-account-status").textContent,/登录状态确认失败/);
+  assert.equal(bad.nodes.get("pilot-login").hidden,false);
   const anon=fixture();await connect(anon.ctx);assert.equal(anon.nodes.get("pilot-account").hidden,false);assert.equal(anon.nodes.get("pilot-login").hidden,false);assert.equal(anon.nodes.get("pilot-logout").hidden,true);
   for(const role of ["normal","admin"]){
     const f=fixture();f.login(role);await connect(f.ctx);assert.equal(f.nodes.get("pilot-login").hidden,true);assert.equal(f.nodes.get("pilot-logout").hidden,false);

@@ -14,6 +14,8 @@
     const historyList = document.getElementById("pilot-history-list");
     const historyRefresh = document.getElementById("pilot-history-refresh");
     const options = {credentials:"same-origin", cache:"no-store", redirect:"error"};
+    const rawFetch = fetch;
+    fetch = (u,o) => Promise.race([rawFetch(u,o), new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000))]);
     let generation = 0;
     const trial = document.getElementById("pilot-trial");
     const trialStatus = document.getElementById("pilot-trial-status");
@@ -241,8 +243,8 @@
       // show the panel honestly instead of hiding progress, with no login.
       clearHistory();
       clearTrial();
-      status.textContent = "登录接口暂不可用：后端已上线，登录待 CDN 规则放行；编译提交未开放";
-      login.hidden = true;
+      status.textContent = "登录状态确认失败（接口超时或被拦截），请刷新页面重试；编译提交未开放";
+      login.hidden = location.pathname !== "/";
       logout.hidden = true;
       panel.hidden = false;
       return;
