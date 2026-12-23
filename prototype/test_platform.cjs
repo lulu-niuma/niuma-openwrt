@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('prototype/app.html','utf8');
+const gate=fs.readFileSync('index.html','utf8');
 const data=JSON.parse(fs.readFileSync('catalog/tyfza1-baseline-packages.json','utf8'));
 const official=JSON.parse(fs.readFileSync('catalog/official-plugins.json','utf8'));
 const nodes=new Map();
@@ -44,6 +45,10 @@ async function main(){
   assert(html.length<80000,'page stays light (data+login inlined, CDN blocks subresources): '+html.length);
   assert(!html.includes('<script src='),'no external script: CDN bot challenge blocks it');
   assert(!html.includes("fetch('./catalog"),'no catalog fetch: CDN bot challenge blocks it');
-  console.log('PASS: simple one-line page, catalog search in pon panel, live status paths, quota text; mocked HTTP/DOM, not browser E2E');
+  for(const t of ['PassWall','OpenClash','Nikki','HomeProxy','SSR-Plus','科学上网','cat-tabs','x86-pkg-search','495'])assert(!gate.includes(t),'gate hides '+t);
+  for(const t of ['使用 GitHub 登录','选设备','挑插件','云端编译','每天计划 2 次','编译提交未开放','gate-login','/api/app','prefers-reduced-motion'])assert(gate.includes(t),'gate has '+t);
+  assert(!gate.includes('<script src='),'gate no external script');
+  assert(gate.length<20000,'gate stays light: '+gate.length);
+  console.log('PASS: login-gate homepage hides custom content, app page simple one-line, catalog search in pon panel, live status paths, quota text; mocked HTTP/DOM, not browser E2E');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

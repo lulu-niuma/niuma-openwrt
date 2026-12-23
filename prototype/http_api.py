@@ -1,7 +1,10 @@
 """Same-origin WSGI boundary for the owner-only pilot. No deployment by itself."""
+import base64
+import hashlib
 import json
 import time
 import re
+from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from datetime import datetime, timezone
 
@@ -30,7 +33,22 @@ def unique_json(pairs):
     return obj
 
 class Application:
-    def __init__(self,login,build_service,origin,*,clock=time.time):
+    def __init__(self,login,build_service,origin,*,clock=time.time,app_html=None):
+        # Custom-build page is served only after login (GET /api/app) so its
+        # content never appears in the public homepage source.
+        if app_html is None:
+            candidate=Path(__file__).resolve().with_name("app.html")
+            app_html=candidate.read_bytes() if candidate.is_file() else None
+        self.app_html=app_html
+        hashes=[]
+        if app_html:
+            for script in re.findall(rb"<script>(.*?)</script>",app_html,re.S):
+                digest=base64.b64encode(hashlib.sha256(script).digest()).decode()
+                hashes.append("'sha256-"+digest+"'")
+        self.app_csp=("default-src 'self'; script-src 'self' "+" ".join(hashes)+
+                      "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                      "connect-src 'self' https://api.github.com; font-src 'self'; "
+                      "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
         u=urlsplit(origin)
         if u.scheme!="https" or not u.hostname or u.username or u.password or u.path or u.query or u.fragment:
             raise ValueError("Exact HTTPS origin required")
@@ -49,6 +67,12 @@ class Application:
             headers.extend([("Content-Type","application/json; charset=utf-8"),("Content-Length",str(len(body)))])
             headers.extend(extra)
             start_response(status,headers)
+            return [body]
+        def reply_html(body):
+            headers=[("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),
+                     ("X-Content-Type-Options","nosniff"),("Content-Security-Policy",self.app_csp),
+                     ("Content-Type","text/html; charset=utf-8"),("Content-Length",str(len(body)))]
+            start_response("200 OK",headers)
             return [body]
         method,path=env.get("REQUEST_METHOD"),env.get("PATH_INFO")
         # The reverse proxy must terminate TLS and enforce the configured Host.
@@ -75,6 +99,14 @@ class Application:
             if method=="GET" and path=="/api/me":
                 identity=self.login.identity(session,now)
                 return reply("200 OK",{"authenticated":bool(identity),"role":identity[1] if identity else None})
+            if method=="GET" and path=="/api/app":
+                if env.get("QUERY_STRING"):
+                    return reply("400 Bad Request",{"error":"invalid-request"})
+                if not self.login.identity(session,now):
+                    return reply("401 Unauthorized",{"state":"unauthenticated"})
+                if not self.app_html:
+                    return reply("404 Not Found",{"error":"not-found"})
+                return reply_html(self.app_html)
             if method=="GET" and path=="/api/quota":
                 result=self.service.quota(session,now=datetime.fromtimestamp(now,timezone.utc))
                 if result is None:

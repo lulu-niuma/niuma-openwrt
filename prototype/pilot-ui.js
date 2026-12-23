@@ -3,7 +3,7 @@
   "use strict";
   async function connect({location, document, fetch}) {
     if (location.protocol !== "https:" ||
-        !["/", "/niuma-openwrt", "/niuma-openwrt/"].includes(location.pathname)) return;
+        !["/", "/api/app", "/niuma-openwrt", "/niuma-openwrt/"].includes(location.pathname)) return;
     const panel = document.getElementById("pilot-account");
     const status = document.getElementById("pilot-account-status");
     const login = document.getElementById("pilot-login");
@@ -37,7 +37,7 @@
       resultBusy = false;
     }
     async function refreshTrial() {
-      if (!trial || !trialStatus || !trialSubmit || location.pathname !== "/") return;
+      if (!trial || !trialStatus || !trialSubmit || !["/", "/api/app"].includes(location.pathname)) return;
       const current = ++trialGeneration;
       try {
         const res = await fetch("/api/admin-trial",options);
@@ -202,6 +202,7 @@
         : "尚未登录";
       login.hidden = me.authenticated;
       logout.hidden = !me.authenticated;
+      if (!me.authenticated && location.pathname === "/api/app" && location.replace) location.replace("/");
       panel.hidden = false;
       clearHistory();
       clearTrial();
@@ -244,7 +245,7 @@
       clearHistory();
       clearTrial();
       status.textContent = "登录状态确认失败（接口超时或被拦截），请刷新页面重试；编译提交未开放";
-      login.hidden = location.pathname !== "/";
+      login.hidden = !["/", "/api/app"].includes(location.pathname);
       logout.hidden = true;
       panel.hidden = false;
       return;
@@ -257,6 +258,7 @@
       try {
         const response = await fetch("/api/logout", {...options, method:"POST"});
         if (!response.ok) throw new Error("Logout failed");
+        if (location.replace) { location.replace("/"); return; }
         await refresh();
       } catch (_) {
         status.textContent = "退出或状态确认失败，请刷新页面重试。";

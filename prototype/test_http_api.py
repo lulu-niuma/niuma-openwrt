@@ -44,7 +44,11 @@ class HttpTests(unittest.TestCase):
         def start(status,headers):
             response.update(status=int(status.split()[0]),headers=headers)
         raw=b"".join(self.app(env,start))
-        response["body"]=json.loads(raw) if raw else None
+        response["raw"]=raw
+        try:
+            response["body"]=json.loads(raw) if raw else None
+        except ValueError:
+            response["body"]=None
         return response
     def test_login_and_cookie_flags(self):
         r=self.request("/api/login")
@@ -72,6 +76,17 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("/api/builds",method="POST",cookies=c+"; "+c,body=b'{}')["status"],401)
         self.assertEqual(self.request("/api/builds",method="POST",cookies=c,body=b'{}',content_type="text/plain")["status"],415)
         self.assertEqual(self.service.calls,[])
+    def test_app_page_requires_login(self):
+        r=self.request("/api/app")
+        self.assertEqual(r["status"],401)
+        self.assertNotIn(b"PassWall",r["raw"])
+        r=self.request("/api/app",cookies=SESSION+"="+TOKEN)
+        self.assertEqual(r["status"],200)
+        self.assertIn(b"login-gate-app",r["raw"])
+        self.assertIn(b"PassWall",r["raw"])
+        csp=[v for k,v in r["headers"] if k=="Content-Security-Policy"][0]
+        self.assertIn("sha256-",csp)
+        self.assertEqual(self.request("/api/app",query="x=1",cookies=SESSION+"="+TOKEN)["status"],400)
     def test_logout(self):
         c=SESSION+"="+TOKEN
         self.assertTrue(self.request("/api/me",cookies=c)["body"]["authenticated"])

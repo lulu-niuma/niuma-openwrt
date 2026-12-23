@@ -115,5 +115,14 @@ function fixture(pathname="/",protocol="https:") {
   assert.match(locked.nodes.get("pilot-trial-status").textContent,/未就绪/);
   const normal=fixture();normal.login();normal.trial();await connect(normal.ctx);
   assert.equal(normal.nodes.get("pilot-trial").hidden,true);assert.equal(normal.posts(),0);
+  // Login-gate app page: served at /api/app, logout and expiry return home.
+  const app=fixture("/api/app");app.login("admin");app.trial();
+  const replaced=[];app.ctx.location.replace=u=>replaced.push(u);
+  await connect(app.ctx);
+  assert.equal(app.nodes.get("pilot-trial").hidden,false);
+  await app.nodes.get("pilot-logout").click();
+  assert.deepEqual(replaced,["/"]);
+  const expired=fixture("/api/app");const gone=[];expired.ctx.location.replace=u=>gone.push(u);
+  await connect(expired.ctx);assert.deepEqual(gone,["/"]);
   console.log("PASS: pilot UI login, quota, private history, validated run links, logout and Pages isolation (mocked)");
 })().catch(e=>{console.error(e);process.exitCode=1;});

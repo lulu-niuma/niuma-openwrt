@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noai, noimageai">
+<meta name="description" content="牛马 OpenWrt：选设备、挑插件，云端编译固件。">
+<script>try{var t=localStorage.getItem("niuma-theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<title>牛马 OpenWrt · 固件编译</title>
+<style>
+:root{color-scheme:light;--bg:#f6f8fa;--card:#fff;--ink:#16283c;--muted:#54687e;--line:#dbe4ee;--accent:#0b7a5c;--accent2:#0b5cad;--accent-ink:#fff;--soft:#e6f3ec;--warn-bg:#fdf3d8;--warn:#7a4d00;--link:#0b5cad;--nav:rgba(255,255,255,.9);--shadow:0 6px 24px rgba(22,40,60,.08)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0a1220;--card:#111c2e;--ink:#e8f0fa;--muted:#a3b6cb;--line:#243750;--accent:#2dd4bf;--accent2:#38bdf8;--accent-ink:#04211c;--soft:#123128;--warn-bg:#33270c;--warn:#fbbf24;--link:#7dd3fc;--nav:rgba(10,18,32,.9);--shadow:0 6px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:880px;margin:auto;padding:0 16px}
+.topbar{position:sticky;top:0;z-index:50;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:8px;min-height:56px}
+.brand{font-weight:800;color:var(--ink);white-space:nowrap}.brand:hover{text-decoration:none}
+.brand b{color:var(--accent)}
+nav{margin-left:auto;display:flex;align-items:center;gap:2px}
+nav a{color:var(--muted);padding:8px 10px;border-radius:999px;font-size:14px;font-weight:600}
+nav a:hover{color:var(--ink);text-decoration:none;background:var(--soft)}
+nav a.login{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink)}
+.theme-btn{min-height:40px;padding:7px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+header{padding:40px 0 8px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px}
+h1 .g{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0}
+.pill{display:inline-block;margin-top:14px;background:var(--soft);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+main{padding:18px 0 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-top:16px;min-width:0;overflow-wrap:anywhere}
+.card h2{font-size:18px;margin:0 0 4px}
+.muted{color:var(--muted)}.small{font-size:13px}
+#pilot-account[hidden],#pilot-account [hidden]{display:none!important}
+button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary,.button.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.cat-tab{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:18px;min-height:44px}
+.cat-tab .n{font-size:19px;font-weight:800;display:block}
+.cat-tab .d{color:var(--muted);font-size:13px;font-weight:500;display:block;margin-top:2px}
+.cat-tab[aria-selected="true"]{border-color:var(--accent);background:var(--soft)}
+.cat-panel[hidden]{display:none!important}
+.block{margin-top:22px}
+.block h3{font-size:16px;margin:0 0 8px}
+.device-line{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px}
+select,input[type=text],input[type=password],input[type=number],input[type=search]{min-height:46px;padding:10px 13px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;width:100%}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{border:1px solid var(--line);border-radius:999px;padding:9px 15px;cursor:pointer;font-weight:600;background:var(--card)}
+.pills label:has(input:checked){border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.pills input{position:absolute;opacity:0}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;margin-top:10px}
+.checks label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer;background:var(--card);font-size:14px}
+.checks label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.checks input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:10px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.switch{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.switch input{accent-color:var(--accent);width:19px;height:19px}
+.err{color:#c0392b;font-size:13px;font-weight:700}html[data-theme="dark"] .err{color:#fda4af}
+.notice{background:var(--warn-bg);color:var(--ink);border-radius:12px;padding:12px 15px;font-size:14px;margin-top:12px}
+.mono{font:13px/1.6 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
+.bar{position:sticky;bottom:12px;margin-top:24px;background:var(--nav);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar .count{font-weight:800;margin-right:auto}
+.records{list-style:none;padding:0;margin:8px 0}
+.records li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.status{background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.status.pending{background:var(--warn-bg);color:var(--warn)}
+footer{border-top:1px solid var(--line);margin-top:28px;padding:18px 0 8px;color:var(--muted);font-size:13px}
+@media(max-width:560px){.cats{grid-template-columns:1fr}nav a{padding:8px 7px}header{padding-top:28px}.bar button{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap topbar-in">
+<a class="brand" href="/">🐂 牛马 <b>OpenWrt</b></a>
+<nav aria-label="主导航">
+<a href="#custom">定制</a><a href="#records">记录</a><a href="#repos">仓库</a>
+<button class="theme-btn" id="theme-toggle" type="button" aria-label="切换深色浅色主题"><span id="theme-label">深色</span></button>
+<a class="login" href="#pilot-account">登录</a>
+</nav>
+</div></div>
+<header class="wrap">
+<h1>挑插件，<span class="g">编译你的固件</span></h1>
+<p class="sub">先从 x86/64 软路由和光猫开始。选好配置，云端编译，不用自己搭环境。</p>
+<span class="pill">● 后端已上线 · 编译提交未开放</span>
+</header>
+<main class="wrap">
+<section class="card" id="pilot-account">
+<h2>登录</h2>
+<p id="pilot-account-status" role="status" class="muted">正在确认登录状态…</p>
+<div class="actions"><a class="button" id="pilot-login" href="/api/login" hidden>使用 GitHub 登录</a><button type="button" class="secondary" id="pilot-logout" hidden>退出登录</button></div>
+<p class="small muted">普通用户每天计划 2 次新编译（北京时间零点重置）；现在是登录试点，编译提交暂未开放。</p>
+<div id="pilot-trial" hidden><h3>光猫管理员单次编译试点</h3><p class="small muted" id="pilot-trial-status" role="status"></p><button type="button" id="pilot-trial-submit" hidden disabled>确认提交一次编译</button> <button type="button" class="secondary" id="pilot-trial-result-refresh" hidden>查询实际编译结果</button><div id="pilot-trial-result" role="status"></div><p class="small muted">仅限预先批准的测试配置。提交不等于编译成功；结果不确定时不要重试，先看任务记录。</p></div>
+<div id="pilot-history" hidden><h3>我的编译记录</h3><button type="button" class="secondary" id="pilot-history-refresh">刷新记录</button><p class="small muted" id="pilot-history-status" role="status"></p><ul id="pilot-history-list" class="records"></ul><p class="small muted">已提交只是 GitHub 收到了任务，不代表编译成功。产物限期保存，过期就没得下。</p></div>
+</section>
+
+<section class="card" id="custom">
+<h2>定制固件</h2>
+<p class="muted small">选个分类，挑插件，看一眼摘要就行。以后加新分类，这里多一张卡。</p>
+<div class="cats" id="cat-tabs" role="tablist" aria-label="设备分类"></div>
+<div id="cat-panels"></div>
+<noscript><p class="notice">需要启用 JavaScript 才能定制。</p></noscript>
+</section>
+
+<section class="card" id="records">
+<details>
+<summary>最近编译记录</summary>
+<ul class="records">
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50816638499">x86 诊断版</a><span class="status">编译成功</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/50817756902">x86 自选插件</a><span class="status">编译成功</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50816924245">光猫原版基线</a><span id="run-50816924245" class="status">上次核对：编译成功，离线验收通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50819566336">光猫 PassWall + Xray</a><span id="run-50819566336" class="status">上次核对：离线验收通过</span></li>
+<li><a href="https://github.com/lulu-niuma/niuma-ponwrt/actions/runs/50834093692">光猫快速打包导出</a><span id="run-50834093692" class="status">上次核对：导出成功</span></li>
+</ul>
+<button class="secondary" id="refresh-builds" type="button">刷新光猫编译状态</button>
+<p class="small muted" id="build-refresh-result" role="status" aria-live="polite">上次核对结果。编译成功不等于能刷机，还要真机验收。</p>
+</details>
+<details>
+<summary>规则（简单说）</summary>
+<p class="small muted">现在只允许管理员手动触发；普通用户计划每天 2 次，正式开放后再说。编译在 GitHub 上跑，不用家庭主机。不同设备的固件不能混刷。完整规则见仓库文档</p>
+</details>
+</section>
+
+<footer id="repos">
+<p><a href="https://github.com/lulu-niuma/niuma-openwrt">niuma-openwrt</a>（平台与 x86） · <a href="https://github.com/lulu-niuma/niuma-ponwrt">niuma-ponwrt</a>（光猫专用）</p>
+<p>牛马 OpenWrt · 开源项目，早期测试中。<!-- login-gate-app-20261224 --></p>
+</footer>
+</main>
+<script>
+/* 分类配置：加新分类只往 CATEGORIES 加一条，页面自动多一张卡。见 docs/CATEGORIES.md */
+const PROXY=[["none","不用"],["passwall","PassWall"],["passwall2","PassWall2"],["openclash","OpenClash"],["nikki","Nikki"],["homeproxy","HomeProxy"],["ssr-plus","SSR-Plus"]];
+const THEMES=["Bootstrap","Material","Footstrap","OpenWrt","OpenWrt-2020"];/* 官方 luci-theme-* */
+const CATEGORIES=[
+ {id:"x86",name:"x86 / 64 软路由",icon:"🖥️",desc:"通用软路由，官方镜像",
+  devices:[{id:"generic-x86-64",name:"通用 x86/64",note:"EFI / Legacy"}],
+  packages:[["htop","htop 资源监控"],["iperf3","iperf3 测速"],["curl","curl 网络工具"],["tcpdump","tcpdump 抓包"],["luci-app-ddns","DDNS 动态域名"]],
+  source:"allowlist",proxy:"none",efi:true,overlay:true,pon:false,
+  note:"插件来自 OpenWrt 官方 25.12.6 索引；已验证的只有原允许列表 5 个，其余待真编译验证。"},
+ {id:"pon",name:"光猫",icon:"📡",desc:"PON 光猫，专用固件",
+  devices:[{id:"tyfza1-2p5g",name:"天邑 TYFZA1 2.5G",note:"制式以旧光猫参数为准"}],
+  packages:[],source:"catalog495",proxy:"passwall2",efi:false,overlay:false,pon:true,
+  note:"测试产物需 GitHub 登录、限期保存，未真机验收，不是正式升级包。"}
+];
+const esc=t=>String(t).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(cat){
+ const pkgs=cat.source==="allowlist"
+  ?'<p class="small muted">下面是 OpenWrt 官方 25.12.6 插件列表（待验证=真编译未开、还没实测能编）。</p><input id="x86-pkg-search" type="search" placeholder="搜插件：ddns、samba、docker…" disabled aria-label="搜索插件"><p class="small muted" id="x86-pkg-status" role="status">正在读取官方插件目录…</p><div id="x86-plugins"></div><div class="mono" id="package-list">未选择附加软件包</div><div class="actions"><button id="copy" type="button" class="secondary">复制已选包名</button></div>'
+  :'<input id="pon-pkg-search" type="search" placeholder="从 495 个已编译包里搜：samba、tcpdump…" disabled aria-label="搜索软件包"><p class="small muted" id="pon-pkg-status" role="status">正在读取软件包目录…</p><div class="checks" id="pon-packages"></div>';
+ const pon=cat.pon?'<div class="notice">光猫参数（制式、LOID、VLAN、宽带账号）必须从旧光猫抄，不要猜，填错上不了网。</div>'
+  +'<div class="grid"><div class="field"><label for="tyfza1-variant">快速打包（管理员测试）</label><select id="tyfza1-variant"><option value="original">PassWall + Xray，保留 tcpdump</option><option value="without-tcpdump">PassWall + Xray，不含 tcpdump</option></select></div></div>'
+  +'<div class="actions"><button id="tyfza1-copy" type="button" class="secondary">复制快速打包参数</button><a class="button secondary" href="https://github.com/lulu-niuma/niuma-openwrt/actions/workflows/repack-tyfza1.yml" target="_blank" rel="noopener">打开快速打包</a></div>'
+  +'<p class="small muted" id="tyfza1-copy-status" role="status">普通用户提交仍未开放。</p>':"";
+ const extra=(cat.efi?'<div class="field"><label for="'+cat.id+'-boot">镜像类型</label><select id="'+cat.id+'-boot"><option>EFI</option><option>Legacy</option></select></div>':"")
+  +(cat.overlay?'<div class="field"><label for="'+cat.id+'-overlay">根目录容量 (MB)</label><input id="'+cat.id+'-overlay" type="number" min="128" step="128" value="1024"></div>':"");
+ const devSearch=cat.devices.length>1?'<input id="'+cat.id+'-device-search" type="search" placeholder="搜型号" aria-label="搜索型号">':"";
+ return '<section class="cat-panel" id="cat-'+cat.id+'" role="tabpanel" aria-label="'+esc(cat.name)+'">'
+  +'<div class="device-line"><span>设备：</span>'+devSearch+'<select id="'+cat.id+'-device" style="width:auto;flex:1;min-width:200px">'+cat.devices.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'（'+esc(d.note)+'）</option>').join("")+'</select></div>'
+  +'<div class="block"><h3>插件</h3><p class="small muted">代理插件官方没有，是第三方源，只装一个，多了会冲突。</p><div class="pills">'+PROXY.map(p=>'<label><input type="radio" name="'+cat.id+'-proxy" value="'+p[0]+'"'+(p[0]===cat.proxy?" checked":"")+'>'+p[1]+'</label>').join("")+'</div>'
+  +pkgs
+  +'<div style="margin-top:12px"><input id="'+cat.id+'-custom" type="text" placeholder="还要别的包？包名打这里，空格隔开，如 luci-app-samba4" aria-label="自定义包名"><p class="err" id="'+cat.id+'-custom-err" role="alert"></p></div></div>'
+  +'<details><summary>更多设置</summary><div class="grid">'
+  +'<div class="field"><label for="'+cat.id+'-lan-ip">后台地址</label><input id="'+cat.id+'-lan-ip" type="text" value="192.168.1.1"><p class="err" id="'+cat.id+'-lan-ip-err" role="alert"></p></div>'
+  +'<div class="field"><label for="'+cat.id+'-lan-pass">后台密码（不填用默认）</label><input id="'+cat.id+'-lan-pass" type="password" autocomplete="off"></div>'
+  +'<div class="field"><label for="'+cat.id+'-theme">界面主题</label><select id="'+cat.id+'-theme">'+THEMES.map(t=>'<option>'+t+'</option>').join("")+'</select></div>'
+  +extra
+  +'<label class="switch"><input type="checkbox" id="'+cat.id+'-ipv6" checked> 开 IPv6</label>'
+  +'<label class="switch"><input type="checkbox" id="'+cat.id+'-bypass"> 旁路由模式</label></div>'
+  +'<p class="small muted">旁路由：要关主路由 DHCP，或把上网设备网关改成本机地址。</p>'+pon+'</details>'
+  +'<details><summary>配置摘要</summary><div class="mono" id="'+cat.id+'-summary" role="status"></div><p class="small muted">'+esc(cat.note)+'</p></details>'
+  +'<div class="bar"><span class="count" id="'+cat.id+'-count"></span><button type="button" class="secondary" id="'+cat.id+'-copy-config">复制配置</button><button type="button" disabled title="编译提交未开放">开始编译（未开放）</button></div>'
+  +'<p class="small muted">编译提交未开放，管理员真编译待调度凭据；这里只是选配置，不会提交任务。</p>'
+  +'</section>';
+}
+const tabs=document.getElementById("cat-tabs"),panels=document.getElementById("cat-panels");
+tabs.innerHTML=CATEGORIES.map((c,i)=>'<button type="button" class="cat-tab" role="tab" id="tab-'+c.id+'" aria-controls="cat-'+c.id+'" aria-selected="'+(i===0)+'"><span class="n">'+c.icon+" "+esc(c.name)+'</span><span class="d">'+esc(c.desc)+'</span></button>').join("");
+panels.innerHTML=CATEGORIES.map(render).join("");
+function activate(id){CATEGORIES.forEach(c=>{document.getElementById("cat-"+c.id).hidden=c.id!==id;document.getElementById("tab-"+c.id).setAttribute("aria-selected",String(c.id===id));});}
+tabs.addEventListener("click",e=>{const b=e.target.closest(".cat-tab");if(b)activate(b.id.slice(4));});
+activate((location.hash.startsWith("#cat-")&&CATEGORIES.some(c=>c.id===location.hash.slice(5)))?location.hash.slice(5):CATEGORIES[0].id);
+const PKG_RE=/^[A-Za-z0-9][A-Za-z0-9._+-]*$/,IP_RE=/^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+function collect(cat){
+ const panel=document.getElementById("cat-"+cat.id),dev=document.getElementById(cat.id+"-device");
+ const picked=[...panel.querySelectorAll('.checks input[type=checkbox]:checked')].map(x=>x.value);
+ const raw=document.getElementById(cat.id+"-custom").value.trim(),custom=raw?raw.split(/\s+/):[];
+ const bad=custom.filter(x=>!PKG_RE.test(x));
+ document.getElementById(cat.id+"-custom-err").textContent=bad.length?"包名格式不对："+bad.join(" "):"";
+ const ip=document.getElementById(cat.id+"-lan-ip").value.trim();
+ document.getElementById(cat.id+"-lan-ip-err").textContent=IP_RE.test(ip)?"":"后台地址不对，填 IPv4";
+ const proxy=panel.querySelector('input[name="'+cat.id+'-proxy"]:checked');
+ const all=[...new Set([...picked,...(cat.id==='x86'?window.__x86Chosen||[]:[]),...custom.filter(x=>PKG_RE.test(x))])];
+ const lines=["分类："+cat.name,"设备："+dev.options[dev.selectedIndex].text,"软件包："+(all.join(" ")||"（无）"),"代理插件："+(proxy?proxy.value:"none"),"后台："+ip+" / 密码："+(document.getElementById(cat.id+"-lan-pass").value?"已设置（不显示）":"默认"),"主题："+document.getElementById(cat.id+"-theme").value,"IPv6："+(document.getElementById(cat.id+"-ipv6").checked?"开":"关")+" · 旁路由："+(document.getElementById(cat.id+"-bypass").checked?"开":"关")];
+ if(cat.efi)lines.push("镜像："+document.getElementById(cat.id+"-boot").value);
+ if(cat.overlay)lines.push("根目录："+document.getElementById(cat.id+"-overlay").value+" MB");
+ if(cat.pon)lines.push("快速打包："+document.getElementById("tyfza1-variant").value);
+ document.getElementById(cat.id+"-count").textContent="已选 "+all.length+" 个包";
+ return lines.join("\n");
+}
+CATEGORIES.forEach(cat=>{
+ const panel=document.getElementById("cat-"+cat.id),update=()=>{document.getElementById(cat.id+"-summary").textContent=collect(cat);};
+ panel.addEventListener("change",update);panel.addEventListener("input",update);update();
+ const s=document.getElementById(cat.id+"-device-search");
+ if(s)s.addEventListener("input",()=>{const q=s.value.trim().toLowerCase(),sel=document.getElementById(cat.id+"-device");[...sel.options].forEach(o=>{o.hidden=!!q&&!o.text.toLowerCase().includes(q);});const f=[...sel.options].find(o=>!o.hidden);if(f)sel.value=f.value;update();});
+ document.getElementById(cat.id+"-copy-config").addEventListener("click",async()=>{const t=collect(cat),el=document.getElementById(cat.id+"-summary");try{await navigator.clipboard.writeText(t);el.textContent=t+"\n（已复制）";}catch(e){el.textContent=t+"\n（请手动复制）";}});
+});
+window.__niumaCategories=CATEGORIES;
+</script>
+<script>
+const out=document.getElementById('package-list'),x86Chosen=new Set();
+function renderPkgs(){const v=[...x86Chosen];out.textContent=v.length?v.join(' '):'未选择附加软件包';}
+document.getElementById('copy').addEventListener('click',async()=>{const v=[...x86Chosen].join(' ');if(!v){out.textContent='请先选择至少一个软件包';return;}try{await navigator.clipboard.writeText(v);out.textContent='已复制：'+v;}catch(e){out.textContent='请手动复制：'+v;}});
+document.getElementById('tyfza1-copy').addEventListener('click',async()=>{
+ const variant=document.getElementById('tyfza1-variant').value,status=document.getElementById('tyfza1-copy-status');
+ if(!['original','without-tcpdump'].includes(variant)){status.textContent='请选择已验证的配置';return;}
+ const v='source_run=50834093692\nsource_commit=e5c239339401db0de052757d65fccc63f0744dc7\nvariant='+variant;
+ try{await navigator.clipboard.writeText(v);status.textContent='已复制参数';}catch(e){status.textContent='请手动复制参数：'+v;}
+});
+const trackedRuns=[50816924245,50819566336,50834093692];
+const refreshButton=document.getElementById('refresh-builds'),refreshResult=document.getElementById('build-refresh-result');
+function describeRun(run){
+ if(run.status==='completed'){const d={success:'编译成功，待验收',failure:'编译失败',cancelled:'已取消',timed_out:'超时',skipped:'已跳过',action_required:'需要处理'};return{label:d[run.conclusion]||'已结束（待核对）',success:run.conclusion==='success'};}
+ return{label:({queued:'排队中',pending:'等待中',waiting:'等待中',requested:'已请求',in_progress:'编译中'})[run.status]||'状态待核对',success:false};
+}
+async function refreshBuilds(){
+ refreshButton.disabled=true;refreshResult.textContent='正在读取 GitHub…';
+ try{
+  const results=await Promise.allSettled(trackedRuns.map(async id=>{
+   const r=await fetch('https://api.github.com/repos/lulu-niuma/niuma-ponwrt/actions/runs/'+id,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const data=await r.json();if(data.id!==id||typeof data.status!=='string')throw new Error('bad');
+   const st=describeRun(data);
+   if(data.status==='completed'&&data.conclusion==='success')st.label=id===50834093692?'导出成功，快速打包已验收':'编译成功，离线验收通过';
+   const el=document.getElementById('run-'+id);el.textContent=st.label;el.className='status'+(st.success?'':' pending');
+  }));
+  refreshResult.textContent=results.some(x=>x.status==='rejected')?'没读到最新状态，上面是上次核对结果。':'已更新：'+new Date().toLocaleString('zh-CN')+'。编译成功不等于能刷机。';
+ }finally{refreshButton.disabled=false;}
+}
+refreshButton.addEventListener('click',refreshBuilds);refreshBuilds();
+async function loadCatalog(){
+ const search=document.getElementById('pon-pkg-search'),box=document.getElementById('pon-packages'),status=document.getElementById('pon-pkg-status');
+ try{
+  const names=["apk-mbedtls-3.0.5-r4.apk","attr-2.5.2-r3.apk","audio-support-2.apk","base-files-1~79bc56c.apk","batctl-default-2026.3-r1.apk","block-mount-2026.07.25~2aa16407-r1.apk","blockd-2026.07.25~2aa16407-r1.apk","busybox-1.38.0-r3.apk","ca-bundle-20260816-r1.apk","cgi-io-2026.07.21~31cb3c89-r1.apk","chat-2.5.3-r2.apk","comgt-0.32-r38.apk","comgt-ncm-0.32-r38.apk","dnsmasq-full-2.93-r4.apk","dropbear-2026.94-r2.apk","firewall4-2025.03.17~b6e51575-r2.apk","fstools-2026.07.25~2aa16407-r1.apk","fwtool-2025.10.03~04cd252e-r1.apk","getrandom-2025.10.30~6f78fa49-r1.apk","hostapd-common-2026.08.07~831364bf-r4.apk","input-support-2.apk","ip-full-6.18.0-r2.apk","ip6tables-mod-nat-1.8.10-r3.apk","ip6tables-nft-1.8.10-r3.apk","iptables-mod-conntrack-extra-1.8.10-r3.apk","iptables-mod-extra-1.8.10-r3.apk","iptables-mod-ipopt-1.8.10-r3.apk","iptables-mod-ipsec-1.8.10-r3.apk","iptables-mod-nat-extra-1.8.10-r3.apk","iptables-mod-nflog-1.8.10-r3.apk","iptables-mod-socket-1.8.10-r3.apk","iptables-mod-tproxy-1.8.10-r3.apk","iptables-nft-1.8.10-r3.apk","iw-6.17-r1.apk","jansson4-2.15.0-r1.apk","jshn-2026.07.21~e7608b69-r1.apk","jsonfilter-2026.03.16~b9034210-r1.apk","kernel-6.18.55~1b186edf348f4ad21a18f50670e347c7-r1.apk","kmod-appletalk-6.18.55-r1.apk","kmod-arptables-6.18.55-r1.apk","kmod-asn1-decoder-6.18.55-r1.apk","kmod-atm-6.18.55-r1.apk","kmod-batman-adv-6.18.55.2026.3-r1.apk","kmod-bluetooth-6.18.55-r1.apk","kmod-bonding-6.18.55-r1.apk","kmod-br-netfilter-6.18.55-r1.apk","kmod-cdrom-6.18.55-r1.apk","kmod-crypto-acompress-6.18.55-r1.apk","kmod-crypto-aead-6.18.55-r1.apk","kmod-crypto-authenc-6.18.55-r1.apk","kmod-crypto-blake2b-6.18.55-r1.apk","kmod-crypto-cbc-6.18.55-r1.apk","kmod-crypto-ccm-6.18.55-r1.apk","kmod-crypto-chacha20poly1305-6.18.55-r1.apk","kmod-crypto-cmac-6.18.55-r1.apk","kmod-crypto-crc32-6.18.55-r1.apk","kmod-crypto-crc32c-6.18.55-r1.apk","kmod-crypto-ctr-6.18.55-r1.apk","kmod-crypto-cts-6.18.55-r1.apk","kmod-crypto-deflate-6.18.55-r1.apk","kmod-crypto-des-6.18.55-r1.apk","kmod-crypto-ecb-6.18.55-r1.apk","kmod-crypto-ecdh-6.18.55-r1.apk","kmod-crypto-echainiv-6.18.55-r1.apk","kmod-crypto-fcrypt-6.18.55-r1.apk","kmod-crypto-gcm-6.18.55-r1.apk","kmod-crypto-geniv-6.18.55-r1.apk","kmod-crypto-gf128-6.18.55-r1.apk","kmod-crypto-ghash-6.18.55-r1.apk","kmod-crypto-hash-6.18.55-r1.apk","kmod-crypto-hmac-6.18.55-r1.apk","kmod-crypto-kpp-6.18.55-r1.apk","kmod-crypto-lib-chacha20-6.18.55-r1.apk","kmod-crypto-lib-chacha20poly1305-6.18.55-r1.apk","kmod-crypto-lib-curve25519-6.18.55-r1.apk","kmod-crypto-lib-poly1305-6.18.55-r1.apk","kmod-crypto-manager-6.18.55-r1.apk","kmod-crypto-md5-6.18.55-r1.apk","kmod-crypto-null-6.18.55-r1.apk","kmod-crypto-pcbc-6.18.55-r1.apk","kmod-crypto-rng-6.18.55-r1.apk","kmod-crypto-seqiv-6.18.55-r1.apk","kmod-crypto-sha1-6.18.55-r1.apk","kmod-crypto-sha256-6.18.55-r1.apk","kmod-crypto-sha3-6.18.55-r1.apk","kmod-crypto-sha512-6.18.55-r1.apk","kmod-crypto-user-6.18.55-r1.apk","kmod-crypto-xcbc-6.18.55-r1.apk","kmod-crypto-xxhash-6.18.55-r1.apk","kmod-cryptodev-6.18.55.1.14-r2.apk","kmod-dax-6.18.55-r1.apk","kmod-dm-6.18.55-r1.apk","kmod-dnsresolver-6.18.55-r1.apk","kmod-dummy-6.18.55-r1.apk","kmod-ebtables-6.18.55-r1.apk","kmod-fs-afs-6.18.55-r1.apk","kmod-fs-autofs4-6.18.55-r1.apk","kmod-fs-btrfs-6.18.55-r1.apk","kmod-fs-cifs-6.18.55-r1.apk","kmod-fs-exfat-6.18.55-r1.apk","kmod-fs-exportfs-6.18.55-r1.apk","kmod-fs-ext4-6.18.55-r1.apk","kmod-fs-f2fs-6.18.55-r1.apk","kmod-fs-hfsplus-6.18.55-r1.apk","kmod-fs-isofs-6.18.55-r1.apk","kmod-fs-ksmbd-6.18.55-r1.apk","kmod-fs-netfs-6.18.55-r1.apk","kmod-fs-nfs-6.18.55-r1.apk","kmod-fs-nfs-common-6.18.55-r1.apk","kmod-fs-nfs-common-rpcsec-6.18.55-r1.apk","kmod-fs-nfs-v4-6.18.55-r1.apk","kmod-fs-nfsd-6.18.55-r1.apk","kmod-fs-ntfs3-6.18.55-r1.apk","kmod-fs-smbfs-common-6.18.55-r1.apk","kmod-fs-squashfs-6.18.55-r1.apk","kmod-fs-vfat-6.18.55-r1.apk","kmod-fs-xfs-6.18.55-r1.apk","kmod-fuse-6.18.55-r1.apk","kmod-gpio-button-hotplug-6.18.55-r7.apk","kmod-gre-6.18.55-r1.apk","kmod-gre6-6.18.55-r1.apk","kmod-hci-uart-6.18.55-r1.apk","kmod-hid-6.18.55-r1.apk","kmod-hid-generic-6.18.55-r1.apk","kmod-hwmon-core-6.18.55-r1.apk","kmod-i2c-core-6.18.55-r1.apk","kmod-ifb-6.18.55-r1.apk","kmod-inet-diag-6.18.55-r1.apk","kmod-input-core-6.18.55-r1.apk","kmod-input-evdev-6.18.55-r1.apk","kmod-ip-vti-6.18.55-r1.apk","kmod-ip6-tunnel-6.18.55-r1.apk","kmod-ip6-vti-6.18.55-r1.apk","kmod-ip6tables-6.18.55-r1.apk","kmod-ip6tables-extra-6.18.55-r1.apk","kmod-ipip-6.18.55-r1.apk","kmod-ipsec-6.18.55-r1.apk","kmod-ipsec4-6.18.55-r1.apk","kmod-ipsec6-6.18.55-r1.apk","kmod-ipt-account-6.18.55.3.30-r1.apk","kmod-ipt-asn-6.18.55.3.30-r1.apk","kmod-ipt-chaos-6.18.55.3.30-r1.apk","kmod-ipt-condition-6.18.55.3.30-r1.apk","kmod-ipt-conntrack-6.18.55-r1.apk","kmod-ipt-conntrack-extra-6.18.55-r1.apk","kmod-ipt-core-6.18.55-r1.apk","kmod-ipt-delude-6.18.55.3.30-r1.apk","kmod-ipt-dhcpmac-6.18.55.3.30-r1.apk","kmod-ipt-dnetmap-6.18.55.3.30-r1.apk","kmod-ipt-extra-6.18.55-r1.apk","kmod-ipt-fuzzy-6.18.55.3.30-r1.apk","kmod-ipt-geoip-6.18.55.3.30-r1.apk","kmod-ipt-iface-6.18.55.3.30-r1.apk","kmod-ipt-ipmark-6.18.55.3.30-r1.apk","kmod-ipt-ipopt-6.18.55-r1.apk","kmod-ipt-ipp2p-6.18.55.3.30-r1.apk","kmod-ipt-iprange-6.18.55-r1.apk","kmod-ipt-ipsec-6.18.55-r1.apk","kmod-ipt-ipset-6.18.55-r1.apk","kmod-ipt-ipv4options-6.18.55.3.30-r1.apk","kmod-ipt-length2-6.18.55.3.30-r1.apk","kmod-ipt-logmark-6.18.55.3.30-r1.apk","kmod-ipt-lscan-6.18.55.3.30-r1.apk","kmod-ipt-lua-6.18.55.3.30-r1.apk","kmod-ipt-nat-6.18.55-r1.apk","kmod-ipt-nat-extra-6.18.55-r1.apk","kmod-ipt-nat6-6.18.55-r1.apk","kmod-ipt-nflog-6.18.55-r1.apk","kmod-ipt-offload-6.18.55-r1.apk","kmod-ipt-physdev-6.18.55-r1.apk","kmod-ipt-proto-6.18.55.3.30-r1.apk","kmod-ipt-psd-6.18.55.3.30-r1.apk","kmod-ipt-quota2-6.18.55.3.30-r1.apk","kmod-ipt-raw-6.18.55-r1.apk","kmod-ipt-socket-6.18.55-r1.apk","kmod-ipt-sysrq-6.18.55.3.30-r1.apk","kmod-ipt-tarpit-6.18.55.3.30-r1.apk","kmod-ipt-tproxy-6.18.55-r1.apk","kmod-iptables-6.18.55-r1.apk","kmod-iptunnel-6.18.55-r1.apk","kmod-iptunnel4-6.18.55-r1.apk","kmod-iptunnel6-6.18.55-r1.apk","kmod-ipvlan-6.18.55-r1.apk","kmod-iscsi-initiator-6.18.55-r1.apk","kmod-keys-encrypted-6.18.55-r1.apk","kmod-keys-trusted-6.18.55-r1.apk","kmod-l2tp-6.18.55-r1.apk","kmod-l2tp-eth-6.18.55-r1.apk","kmod-l2tp-ip-6.18.55-r1.apk","kmod-leds-uleds-6.18.55-r1.apk","kmod-lib-crc-ccitt-6.18.55-r1.apk","kmod-lib-crc16-6.18.55-r1.apk","kmod-lib-lzo-6.18.55-r1.apk","kmod-lib-raid6-6.18.55-r1.apk","kmod-lib-textsearch-6.18.55-r1.apk","kmod-lib-xor-6.18.55-r1.apk","kmod-lib-xxhash-6.18.55-r1.apk","kmod-lib-zlib-deflate-6.18.55-r1.apk","kmod-lib-zlib-inflate-6.18.55-r1.apk","kmod-lib-zstd-6.18.55-r1.apk","kmod-libphy-6.18.55-r1.apk","kmod-loop-6.18.55-r1.apk","kmod-macvlan-6.18.55-r1.apk","kmod-md-mod-6.18.55-r1.apk","kmod-md-raid0-6.18.55-r1.apk","kmod-md-raid1-6.18.55-r1.apk","kmod-md-raid10-6.18.55-r1.apk","kmod-mdio-devres-6.18.55-r1.apk","kmod-mdio-netlink-6.18.55.1.3.2-r1.apk","kmod-mii-6.18.55-r1.apk","kmod-mpls-6.18.55-r1.apk","kmod-mppe-6.18.55-r1.apk","kmod-nat46-6.18.55.2025.11.04~adb2f72e-r1.apk","kmod-nbd-6.18.55-r1.apk","kmod-net-selftests-6.18.55-r1.apk","kmod-netatop-6.18.55.3.1-r1.apk","kmod-netlink-diag-6.18.55-r1.apk","kmod-nf-conncount-6.18.55-r1.apk","kmod-nf-conntrack-6.18.55-r1.apk","kmod-nf-conntrack-netlink-6.18.55-r1.apk","kmod-nf-dup-inet-6.18.55-r1.apk","kmod-nf-flow-6.18.55-r1.apk","kmod-nf-ipt-6.18.55-r1.apk","kmod-nf-ipt6-6.18.55-r1.apk","kmod-nf-ipvs-6.18.55-r1.apk","kmod-nf-log-6.18.55-r1.apk","kmod-nf-log6-6.18.55-r1.apk","kmod-nf-nat-6.18.55-r1.apk","kmod-nf-nat6-6.18.55-r1.apk","kmod-nf-nathelper-6.18.55-r1.apk","kmod-nf-nathelper-amanda-6.18.55-r1.apk","kmod-nf-nathelper-broadcast-6.18.55-r1.apk","kmod-nf-nathelper-extra-6.18.55-r1.apk","kmod-nf-nathelper-h323-6.18.55-r1.apk","kmod-nf-nathelper-irc-6.18.55-r1.apk","kmod-nf-nathelper-netbios-6.18.55-r1.apk","kmod-nf-nathelper-pptp-6.18.55-r1.apk","kmod-nf-nathelper-rtsp-6.18.55.3.30-r1.apk","kmod-nf-nathelper-sane-6.18.55-r1.apk","kmod-nf-nathelper-sip-6.18.55-r1.apk","kmod-nf-nathelper-snmp-6.18.55-r1.apk","kmod-nf-nathelper-tftp-6.18.55-r1.apk","kmod-nf-reject-6.18.55-r1.apk","kmod-nf-reject6-6.18.55-r1.apk","kmod-nf-socket-6.18.55-r1.apk","kmod-nf-tproxy-6.18.55-r1.apk","kmod-nfnetlink-6.18.55-r1.apk","kmod-nfnetlink-log-6.18.55-r1.apk","kmod-nfnetlink-queue-6.18.55-r1.apk","kmod-nft-arp-6.18.55-r1.apk","kmod-nft-bridge-6.18.55-r1.apk","kmod-nft-compat-6.18.55-r1.apk","kmod-nft-connlimit-6.18.55-r1.apk","kmod-nft-core-6.18.55-r1.apk","kmod-nft-dup-inet-6.18.55-r1.apk","kmod-nft-fib-6.18.55-r1.apk","kmod-nft-nat-6.18.55-r1.apk","kmod-nft-netdev-6.18.55-r1.apk","kmod-nft-offload-6.18.55-r1.apk","kmod-nft-queue-6.18.55-r1.apk","kmod-nft-socket-6.18.55-r1.apk","kmod-nft-tproxy-6.18.55-r1.apk","kmod-nft-xfrm-6.18.55-r1.apk","kmod-nls-base-6.18.55-r1.apk","kmod-nls-cp437-6.18.55-r1.apk","kmod-nls-iso8859-1-6.18.55-r1.apk","kmod-nls-ucs2-utils-6.18.55-r1.apk","kmod-nls-utf8-6.18.55-r1.apk","kmod-nsh-6.18.55-r1.apk","kmod-oid-registry-6.18.55-r1.apk","kmod-openvswitch-6.18.55.2.17.9-r3.apk","kmod-ovpn-backports-6.18.55.7.2.0.2026082800-r1.apk","kmod-pf-ring-6.18.55.9.2.0-r1.apk","kmod-phy-ax88796b-6.18.55-r1.apk","kmod-phy-realtek-6.18.55-r1.apk","kmod-phylink-6.18.55-r1.apk","kmod-ppp-6.18.55-r1.apk","kmod-pppoa-6.18.55-r1.apk","kmod-pppoe-6.18.55-r1.apk","kmod-pppol2tp-6.18.55-r1.apk","kmod-pppox-6.18.55-r1.apk","kmod-pptp-6.18.55-r1.apk","kmod-random-core-6.18.55-r1.apk","kmod-regmap-core-6.18.55-r1.apk","kmod-rtl-ax-ap-6.18.55-r1.apk","kmod-rxrpc-6.18.55-r1.apk","kmod-sched-6.18.55-r1.apk","kmod-sched-act-sample-6.18.55-r1.apk","kmod-sched-act-vlan-6.18.55-r1.apk","kmod-sched-bpf-6.18.55-r1.apk","kmod-sched-cake-6.18.55-r1.apk","kmod-sched-connmark-6.18.55-r1.apk","kmod-sched-core-6.18.55-r1.apk","kmod-sched-ctinfo-6.18.55-r1.apk","kmod-sched-flower-6.18.55-r1.apk","kmod-scsi-core-6.18.55-r1.apk","kmod-scsi-generic-6.18.55-r1.apk","kmod-sctp-6.18.55-r1.apk","kmod-sit-6.18.55-r1.apk","kmod-slhc-6.18.55-r1.apk","kmod-solos-pci-6.18.55-r1.apk","kmod-sound-core-6.18.55-r1.apk","kmod-spi-dev-6.18.55-r1.apk","kmod-team-6.18.55-r1.apk","kmod-team-mode-activebackup-6.18.55-r1.apk","kmod-team-mode-broadcast-6.18.55-r1.apk","kmod-team-mode-loadbalance-6.18.55-r1.apk","kmod-team-mode-random-6.18.55-r1.apk","kmod-team-mode-roundrobin-6.18.55-r1.apk","kmod-tpm-6.18.55-r1.apk","kmod-tun-6.18.55-r1.apk","kmod-tyfza1-usb-led-6.18.55-r1.apk","kmod-udptunnel4-6.18.55-r1.apk","kmod-udptunnel6-6.18.55-r1.apk","kmod-usb-acm-6.18.55-r1.apk","kmod-usb-common-6.18.55-r1.apk","kmod-usb-core-6.18.55-r1.apk","kmod-usb-hid-6.18.55-r1.apk","kmod-usb-ledtrig-usbport-6.18.55-r1.apk","kmod-usb-net-6.18.55-r1.apk","kmod-usb-net-asix-6.18.55-r1.apk","kmod-usb-net-asix-ax88179-6.18.55-r1.apk","kmod-usb-net-cdc-ether-6.18.55-r1.apk","kmod-usb-net-cdc-mbim-6.18.55-r1.apk","kmod-usb-net-cdc-ncm-6.18.55-r1.apk","kmod-usb-net-huawei-cdc-ncm-6.18.55-r1.apk","kmod-usb-net-ipheth-6.18.55-r1.apk","kmod-usb-net-qmi-wwan-6.18.55-r1.apk","kmod-usb-net-rndis-6.18.55-r1.apk","kmod-usb-net-rtl8152-6.18.55-r1.apk","kmod-usb-serial-6.18.55-r1.apk","kmod-usb-serial-ch341-6.18.55-r1.apk","kmod-usb-serial-cp210x-6.18.55-r1.apk","kmod-usb-serial-ftdi-6.18.55-r1.apk","kmod-usb-serial-option-6.18.55-r1.apk","kmod-usb-serial-pl2303-6.18.55-r1.apk","kmod-usb-serial-wwan-6.18.55-r1.apk","kmod-usb-storage-6.18.55-r1.apk","kmod-usb-storage-uas-6.18.55-r1.apk","kmod-usb-wdm-6.18.55-r1.apk","kmod-usb-xhci-hcd-6.18.55-r1.apk","kmod-usb3-6.18.55-r1.apk","kmod-usbip-6.18.55-r1.apk","kmod-usbip-client-6.18.55-r1.apk","kmod-usbip-server-6.18.55-r1.apk","kmod-veth-6.18.55-r1.apk","kmod-vxlan-6.18.55-r1.apk","kmod-wireguard-6.18.55-r1.apk","kmod-xfrm-interface-6.18.55-r1.apk","kmod-zram-6.18.55-r1.apk","libatomic1-14.4.0-r5.apk","libattr-2.5.2-r3.apk","libblobmsg-json20260721-2026.07.21~e7608b69-r1.apk","libbpf1-1.7.0-r1.apk","libc-1.2.6-r5.apk","libcap-2.69-r1.apk","libelf1-0.196-r1.apk","libgcc1-14.4.0-r5.apk","libgmp10-6.3.0-r2.apk","libgnutls-3.8.10-r2.apk","libip4tc2-1.8.10-r3.apk","libip6tc2-1.8.10-r3.apk","libiptext-nft0-1.8.10-r3.apk","libiptext0-1.8.10-r3.apk","libiptext6-0-1.8.10-r3.apk","libiwinfo-data-2026.05.26~66bdd1a0-r1.apk","libiwinfo20230701-2026.05.26~66bdd1a0-r1.apk","libjson-c5-0.18-r1.apk","libjson-script20260721-2026.07.21~e7608b69-r1.apk","liblua5.1.5-5.1.5-r11.apk","liblucihttp-lua-2023.03.15~9b5b683f-r1.apk","liblucihttp-ucode-2023.03.15~9b5b683f-r1.apk","liblucihttp0-2023.03.15~9b5b683f-r1.apk","libmbedtls21-3.6.7-r1.apk","libmnl0-1.0.5-r2.apk","libncurses6-6.6.20260801-r2.apk","libnetfilter-conntrack3-1.1.0-r1.apk","libnettle8-3.10.2-r1.apk","libnfnetlink0-1.0.2-r1.apk","libnftnl11-1.3.1-r1.apk","libnl-tiny1-2025.12.02~40493a65-r1.apk","libopenssl3-3.5.9-r1.apk","libpcap1-1.10.7-r1.apk","libpopt0-1.19-r1.apk","libpthread-1.2.6-r5.apk","libreadline8-8.3-r1.apk","librt-1.2.6-r5.apk","libstdcpp6-14.4.0-r5.apk","libtasn1-4.19.0-r2.apk","libtirpc-1.3.7-r2.apk","libubox20260721-2026.07.21~e7608b69-r1.apk","libubus-lua-2026.09.25~414c60a2-r1.apk","libubus20260925-2026.09.25~414c60a2-r1.apk","libuci20250120-2025.12.02~66127cd7-r1.apk","libuclient20201210-2026.06.07~daad21fa-r1.apk","libucode20230711-2026.07.09~b885dd0f-r1.apk","libudebug-2026.09.25~6726e98a.apk","liburing-2.14-r1.apk","libustream-mbedtls20201210-2026.03.01~99f1c0db-r1.apk","libuuid1-2.42.2-r1.apk","libuv1-1.48.0-r1.apk","libwebsockets-full-4.5.8-r1.apk","libxtables12-1.8.10-r3.apk","logd-2025.10.30~6f78fa49-r1.apk","lua-5.1.5-r11.apk","luci-26.280.51432~86d1549.apk","luci-app-firewall-26.280.51432~86d1549.apk","luci-app-package-manager-26.280.51432~86d1549.apk","luci-app-samba4-26.280.51432~86d1549.apk","luci-app-tyfza1-pon-0.8.4","luci-base-26.280.51432~86d1549.apk","luci-compat-26.280.51432~86d1549.apk","luci-i18n-argon-config-zh-cn-3.0.0-r20261016.apk","luci-i18n-base-zh-cn-26.280.51432~86d1549.apk","luci-i18n-firewall-zh-cn-26.280.51432~86d1549.apk","luci-i18n-package-manager-zh-cn-26.280.51432~86d1549.apk","luci-i18n-samba4-zh-cn-26.280.51432~86d1549.apk","luci-lib-base-26.280.51432~86d1549.apk","luci-lib-ip-26.280.51432~86d1549.apk","luci-lib-jsonc-26.280.51432~86d1549.apk","luci-lib-nixio-26.280.51432~86d1549.apk","luci-lib-uqr-26.280.51432~86d1549.apk","luci-light-26.280.51432~86d1549.apk","luci-lua-runtime-26.280.51432~86d1549.apk","luci-mod-admin-full-26.280.51432~86d1549.apk","luci-mod-network-26.280.51432~86d1549.apk","luci-mod-status-26.280.51432~86d1549.apk","luci-mod-system-26.280.51432~86d1549.apk","luci-proto-ipv6-26.280.51432~86d1549.apk","luci-proto-ppp-26.280.51432~86d1549.apk","luci-theme-argon-3.0.0-r20261016.apk","luci-theme-bootstrap-26.280.51432~86d1549.apk","mtd-29.apk","nand-utils-2.3.1-r1.apk","netifd-2026.09.11~06d06c86-r1.apk","nftables-json-1.1.6-r4.apk","odhcp6c-2026.06.27~10a52220-r3.apk","odhcpd-ipv6only-2026.06.28~68f38269-r2.apk","openssh-sftp-server-10.5","openwrt-keyring-2025.12.10~f0670054-r1.apk","ppp-2.5.3-r2.apk","ppp-mod-pppoe-2.5.3-r2.apk","procd-2026.09.27~675942be-r1.apk","procd-seccomp-2026.09.27~675942be-r1.apk","procd-ujail-2026.09.27~675942be-r1.apk","qosify-2026.06.22~beeb87ec-r1.apk","r8152-firmware-20260910-r2.apk","rpcd-2026.10.04~d99f703e-r1.apk","rpcd-mod-file-2026.10.04~d99f703e-r1.apk","rpcd-mod-iwinfo-2026.10.04~d99f703e-r1.apk","rpcd-mod-luci-20240305-r1.apk","rpcd-mod-rrdns-20170710.apk","rpcd-mod-ucode-2026.10.04~d99f703e-r1.apk","samba4-libs-4.24.5-r2.apk","samba4-server-4.24.5-r2.apk","tc-tiny-6.18.0-r2.apk","tcpdump-4.99.7-r1.apk","terminfo-6.6.20260801-r2.apk","ttyd-1.7.7-r2.apk","tyfza1-pon-control-0.8.4","tyfza1-storage-1-r2.apk","ubi-utils-2.3.1-r1.apk","uboot-envtools-2026.07-r5.apk","ubox-2025.10.30~6f78fa49-r1.apk","ubus-2026.09.25~414c60a2-r1.apk","ubusd-2026.09.25~414c60a2-r1.apk","uci-2025.12.02~66127cd7-r1.apk","uclient-fetch-2026.06.07~daad21fa-r1.apk","ucode-2026.07.09~b885dd0f-r1.apk","ucode-mod-digest-2026.07.09~b885dd0f-r1.apk","ucode-mod-fs-2026.07.09~b885dd0f-r1.apk","ucode-mod-html-1.apk","ucode-mod-log-2026.07.09~b885dd0f-r1.apk","ucode-mod-lua-1.apk","ucode-mod-math-2026.07.09~b885dd0f-r1.apk","ucode-mod-nl80211-2026.07.09~b885dd0f-r1.apk","ucode-mod-rtnl-2026.07.09~b885dd0f-r1.apk","ucode-mod-ubus-2026.07.09~b885dd0f-r1.apk","ucode-mod-uci-2026.07.09~b885dd0f-r1.apk","ucode-mod-uloop-2026.07.09~b885dd0f-r1.apk","uhttpd-2026.08.24~373145f7-r1.apk","uhttpd-mod-ubus-2026.08.24~373145f7-r1.apk","umbim-2025.10.04~2939b7d0-r1.apk","uqmi-2025.07.30~7914da43-r2.apk","urandom-seed-3.apk","urngd-2025.10.03~f17e33d9-r1.apk","usign-2025.10.03~c4c72b1b-r1.apk","wifi-scripts-1.0-r2.apk","wireless-regdb-2026.09.03-r1.apk","wpad-mbedtls-2026.08.07~831364bf-r4.apk","wsdd2-2023.12.21~b676d8ac-r2.apk","wwan-2019.04.29-r7.apk","xtables-legacy-1.8.10-r3.apk","xtables-nft-1.8.10-r3.apk","zlib-2.3.3-r2.apk"],chosen=new Set();
+  const draw=()=>{
+   const q=search.value.trim().toLowerCase(),hit=names.filter(n=>n.toLowerCase().includes(q));
+   box.replaceChildren();
+   for(const n of hit.slice(0,60)){
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.value=n;input.checked=chosen.has(n);
+    input.addEventListener('change',()=>{input.checked?chosen.add(n):chosen.delete(n);document.getElementById('cat-pon').dispatchEvent(new Event('change',{bubbles:true}));});
+    label.appendChild(input);label.appendChild(document.createTextNode(' '+n));box.appendChild(label);
+   }
+   status.textContent='495 个包里匹配 '+hit.length+' 个，已选 '+chosen.size+' 个'+(hit.length>60?'（只显示前 60 个，缩小搜索）':'');
+  };
+  search.disabled=false;search.addEventListener('input',draw);draw();
+ }catch(e){status.textContent='包目录没读到，可看页脚完整目录。';}
+}
+async function loadOfficial(){
+ const search=document.getElementById('x86-pkg-search'),box=document.getElementById('x86-plugins'),status=document.getElementById('x86-pkg-status');
+ try{
+  const data={"version":"25.12.6","groups":[{"group":"网络","items":[{"pkg":"luci-app-mwan3","zh":"多拨负载均衡","source":"官方","status":"待验证"},{"pkg":"luci-app-sqm","zh":"SQM 流量整形","source":"官方","status":"待验证"},{"pkg":"luci-app-qos","zh":"QoS 限速","source":"官方","status":"待验证"},{"pkg":"luci-app-pbr","zh":"pbr","source":"官方","status":"待验证"},{"pkg":"luci-app-upnp","zh":"UPnP 自动端口","source":"官方","status":"待验证"},{"pkg":"luci-app-wol","zh":"网络唤醒","source":"官方","status":"待验证"},{"pkg":"luci-app-usteer","zh":"usteer","source":"官方","status":"待验证"},{"pkg":"luci-app-dawn","zh":"dawn","source":"官方","status":"待验证"},{"pkg":"luci-app-travelmate","zh":"travelmate","source":"官方","status":"待验证"},{"pkg":"luci-app-wifischedule","zh":"WiFi 定时开关","source":"官方","status":"待验证"},{"pkg":"luci-app-wifihistory","zh":"wifihistory","source":"官方","status":"待验证"},{"pkg":"luci-app-bcp38","zh":"bcp38","source":"官方","status":"待验证"},{"pkg":"luci-app-natmap","zh":"natmap","source":"官方","status":"待验证"},{"pkg":"luci-app-udpxy","zh":"IPTV 组播转单播","source":"官方","status":"待验证"},{"pkg":"luci-app-omcproxy","zh":"组播代理","source":"官方","status":"待验证"},{"pkg":"luci-app-ledtrig-rssi","zh":"ledtrig-rssi","source":"官方","status":"待验证"},{"pkg":"luci-app-ledtrig-switch","zh":"ledtrig-switch","source":"官方","status":"待验证"},{"pkg":"luci-app-ledtrig-usbport","zh":"ledtrig-usbport","source":"官方","status":"待验证"},{"pkg":"luci-app-babeld","zh":"babeld","source":"官方","status":"待验证"},{"pkg":"luci-app-bmx7","zh":"bmx7","source":"官方","status":"待验证"},{"pkg":"luci-app-olsr","zh":"olsr","source":"官方","status":"待验证"},{"pkg":"luci-app-olsr-services","zh":"olsr-services","source":"官方","status":"待验证"},{"pkg":"luci-app-olsr-viz","zh":"olsr-viz","source":"官方","status":"待验证"},{"pkg":"luci-app-keepalived","zh":"keepalived","source":"官方","status":"待验证"},{"pkg":"luci-app-eoip","zh":"eoip","source":"官方","status":"待验证"},{"pkg":"luci-app-lldpd","zh":"lldpd","source":"官方","status":"待验证"}]},{"group":"DDNS 与去广告","items":[{"pkg":"luci-app-ddns","zh":"DDNS 动态域名","source":"官方","status":"已验证"},{"pkg":"luci-app-adblock","zh":"广告过滤","source":"官方","status":"待验证"},{"pkg":"luci-app-adblock-fast","zh":"广告过滤（快速）","source":"官方","status":"待验证"},{"pkg":"luci-app-adguardhome","zh":"AdGuard Home 去广告","source":"官方","status":"待验证"},{"pkg":"luci-app-smartdns","zh":"SmartDNS","source":"官方","status":"待验证"},{"pkg":"luci-app-https-dns-proxy","zh":"HTTPS DNS 代理","source":"官方","status":"待验证"},{"pkg":"luci-app-nextdns","zh":"NextDNS","source":"官方","status":"待验证"},{"pkg":"luci-app-unbound","zh":"Unbound DNS","source":"官方","status":"待验证"},{"pkg":"luci-app-banip","zh":"IP 黑名单防护","source":"官方","status":"待验证"}]},{"group":"文件与下载","items":[{"pkg":"luci-app-samba4","zh":"Samba 文件共享","source":"官方","status":"待验证"},{"pkg":"luci-app-ksmbd","zh":"KSMBD 文件共享","source":"官方","status":"待验证"},{"pkg":"luci-app-aria2","zh":"Aria2 下载","source":"官方","status":"待验证"},{"pkg":"luci-app-transmission","zh":"Transmission 下载","source":"官方","status":"待验证"},{"pkg":"luci-app-filebrowser","zh":"文件浏览器","source":"官方","status":"待验证"},{"pkg":"luci-app-filemanager","zh":"文件管理","source":"官方","status":"待验证"},{"pkg":"luci-app-openlist","zh":"OpenList 网盘","source":"官方","status":"待验证"},{"pkg":"luci-app-minidlna","zh":"DLNA 媒体服务","source":"官方","status":"待验证"},{"pkg":"luci-app-hd-idle","zh":"硬盘休眠","source":"官方","status":"待验证"},{"pkg":"luci-app-p910nd","zh":"打印服务","source":"官方","status":"待验证"}]},{"group":"VPN 与穿透","items":[{"pkg":"luci-app-openvpn","zh":"OpenVPN","source":"官方","status":"待验证"},{"pkg":"luci-app-softether","zh":"SoftEther VPN","source":"官方","status":"待验证"},{"pkg":"luci-app-ocserv","zh":"OpenConnect VPN","source":"官方","status":"待验证"},{"pkg":"luci-app-libreswan","zh":"libreswan","source":"官方","status":"待验证"},{"pkg":"luci-app-strongswan-swanctl","zh":"strongswan-swanctl","source":"官方","status":"待验证"},{"pkg":"luci-app-tailscale-community","zh":"Tailscale 组网","source":"官方","status":"待验证"},{"pkg":"luci-app-frpc","zh":"FRP 内网穿透客户端","source":"官方","status":"待验证"},{"pkg":"luci-app-frps","zh":"FRP 内网穿透服务端","source":"官方","status":"待验证"},{"pkg":"luci-app-cloudflared","zh":"Cloudflare 隧道","source":"官方","status":"待验证"},{"pkg":"luci-app-v2raya","zh":"v2rayA","source":"官方","status":"待验证"},{"pkg":"luci-app-tor","zh":"Tor","source":"官方","status":"待验证"},{"pkg":"luci-app-privoxy","zh":"Privoxy 代理","source":"官方","status":"待验证"},{"pkg":"luci-app-tinyproxy","zh":"Tinyproxy 代理","source":"官方","status":"待验证"},{"pkg":"luci-app-squid","zh":"Squid 代理","source":"官方","status":"待验证"},{"pkg":"luci-app-sshtunnel","zh":"sshtunnel","source":"官方","status":"待验证"},{"pkg":"luci-app-pagekitec","zh":"pagekitec","source":"官方","status":"待验证"},{"pkg":"luci-app-xfrpc","zh":"xfrpc","source":"官方","status":"待验证"},{"pkg":"luci-app-antiblock","zh":"antiblock","source":"官方","status":"待验证"}]},{"group":"监控工具","items":[{"pkg":"luci-app-statistics","zh":"系统统计图表","source":"官方","status":"待验证"},{"pkg":"luci-app-nlbwmon","zh":"流量统计","source":"官方","status":"待验证"},{"pkg":"luci-app-vnstat2","zh":"流量统计 vnStat","source":"官方","status":"待验证"},{"pkg":"luci-app-ttyd","zh":"网页终端","source":"官方","status":"待验证"},{"pkg":"luci-app-watchcat","zh":"断网自动重启","source":"官方","status":"待验证"},{"pkg":"luci-app-advanced-reboot","zh":"高级重启","source":"官方","status":"待验证"},{"pkg":"luci-app-attendedsysupgrade","zh":"在线升级","source":"官方","status":"待验证"},{"pkg":"luci-app-package-manager","zh":"软件包管理","source":"官方","status":"待验证"},{"pkg":"luci-app-firewall","zh":"防火墙","source":"官方","status":"待验证"},{"pkg":"luci-app-acl","zh":"acl","source":"官方","status":"待验证"},{"pkg":"luci-app-acme","zh":"ACME 证书","source":"官方","status":"待验证"},{"pkg":"luci-app-chrony","zh":"NTP 时间同步","source":"官方","status":"待验证"},{"pkg":"luci-app-commands","zh":"自定义命令","source":"官方","status":"待验证"},{"pkg":"luci-app-snmpd","zh":"SNMP 监控","source":"官方","status":"待验证"},{"pkg":"luci-app-nut","zh":"UPS 监控","source":"官方","status":"待验证"},{"pkg":"luci-app-librespeed","zh":"测速服务","source":"官方","status":"待验证"},{"pkg":"luci-app-apinger","zh":"apinger","source":"官方","status":"待验证"},{"pkg":"luci-app-irqbalance","zh":"irqbalance","source":"官方","status":"待验证"},{"pkg":"luci-app-email","zh":"email","source":"官方","status":"待验证"},{"pkg":"luci-app-csshnpd","zh":"csshnpd","source":"官方","status":"待验证"},{"pkg":"luci-app-fwknopd","zh":"fwknopd","source":"官方","status":"待验证"},{"pkg":"luci-app-crowdsec-firewall-bouncer","zh":"crowdsec-firewall-bouncer","source":"官方","status":"待验证"},{"pkg":"luci-app-clamav","zh":"clamav","source":"官方","status":"待验证"}]},{"group":"Docker 与服务","items":[{"pkg":"luci-app-dockerman","zh":"Docker 管理","source":"官方","status":"待验证"},{"pkg":"luci-app-lxc","zh":"LXC 容器","source":"官方","status":"待验证"},{"pkg":"luci-app-mosquitto","zh":"MQTT 服务","source":"官方","status":"待验证"},{"pkg":"luci-app-uhttpd","zh":"Web 服务器设置","source":"官方","status":"待验证"},{"pkg":"luci-app-radicale3","zh":"radicale3","source":"官方","status":"待验证"},{"pkg":"luci-app-rustdesk-server","zh":"RustDesk 远程桌面","source":"官方","status":"待验证"},{"pkg":"luci-app-weechat","zh":"weechat","source":"官方","status":"待验证"},{"pkg":"luci-app-openwisp","zh":"openwisp","source":"官方","status":"待验证"},{"pkg":"luci-app-coovachilli","zh":"coovachilli","source":"官方","status":"待验证"},{"pkg":"luci-app-rp-pppoe-server","zh":"rp-pppoe-server","source":"官方","status":"待验证"},{"pkg":"luci-app-ser2net","zh":"ser2net","source":"官方","status":"待验证"},{"pkg":"luci-app-xinetd","zh":"xinetd","source":"官方","status":"待验证"},{"pkg":"luci-app-ustreamer","zh":"ustreamer","source":"官方","status":"待验证"},{"pkg":"luci-app-dump1090","zh":"dump1090","source":"官方","status":"待验证"},{"pkg":"luci-app-lorawan-basicstation","zh":"lorawan-basicstation","source":"官方","status":"待验证"},{"pkg":"luci-app-dcwapd","zh":"dcwapd","source":"官方","status":"待验证"}]},{"group":"其他官方插件","items":[{"pkg":"luci-app-cjdns","zh":"cjdns","source":"官方","status":"待验证"}]},{"group":"常用工具","items":[{"pkg":"htop","zh":"htop 资源监控","source":"官方","status":"已验证"},{"pkg":"iperf3","zh":"iperf3 测速","source":"官方","status":"已验证"},{"pkg":"curl","zh":"curl 网络工具","source":"官方","status":"已验证"},{"pkg":"tcpdump","zh":"tcpdump 抓包","source":"官方","status":"已验证"},{"pkg":"nano","zh":"nano 编辑器","source":"官方","status":"待验证"},{"pkg":"vim","zh":"vim 编辑器","source":"官方","status":"待验证"},{"pkg":"bash","zh":"bash","source":"官方","status":"待验证"},{"pkg":"git","zh":"git","source":"官方","status":"待验证"},{"pkg":"python3","zh":"Python 3","source":"官方","status":"待验证"},{"pkg":"docker","zh":"Docker","source":"官方","status":"待验证"},{"pkg":"docker-compose","zh":"Docker Compose","source":"官方","status":"待验证"},{"pkg":"wireguard-tools","zh":"WireGuard 工具","source":"官方","status":"待验证"},{"pkg":"bind-dig","zh":"dig DNS 查询","source":"官方","status":"待验证"},{"pkg":"ethtool","zh":"网卡工具","source":"官方","status":"待验证"},{"pkg":"iftop","zh":"iftop 流量监控","source":"官方","status":"待验证"},{"pkg":"nload","zh":"nload 流量监控","source":"官方","status":"待验证"},{"pkg":"jq","zh":"jq JSON 工具","source":"官方","status":"待验证"},{"pkg":"rsync","zh":"rsync 同步","source":"官方","status":"待验证"},{"pkg":"openssh-sftp-server","zh":"SFTP 服务","source":"官方","status":"待验证"},{"pkg":"usbutils","zh":"USB 工具","source":"官方","status":"待验证"},{"pkg":"pciutils","zh":"PCI 工具","source":"官方","status":"待验证"},{"pkg":"luci-i18n-base-zh-cn","zh":"中文语言包","source":"官方","status":"待验证"}]},{"group":"主题","items":[{"pkg":"luci-theme-bootstrap","zh":"bootstrap 主题","source":"官方","status":"待验证"},{"pkg":"luci-theme-footstrap","zh":"footstrap 主题","source":"官方","status":"待验证"},{"pkg":"luci-theme-material","zh":"material 主题","source":"官方","status":"待验证"},{"pkg":"luci-theme-openwrt","zh":"openwrt 主题","source":"官方","status":"待验证"},{"pkg":"luci-theme-openwrt-2020","zh":"openwrt-2020 主题","source":"官方","status":"待验证"}]}]};if(data.version!=='25.12.6'||!Array.isArray(data.groups))throw new Error('bad');
+  const total=data.groups.reduce((n,g)=>n+g.items.length,0);
+  const draw=()=>{
+   const q=search.value.trim().toLowerCase();box.replaceChildren();let shown=0,matched=0;
+   for(const g of data.groups){
+    const hit=g.items.filter(it=>!q||it.pkg.toLowerCase().includes(q)||it.zh.toLowerCase().includes(q));
+    matched+=hit.length;if(!hit.length||shown>=80)continue;
+    const h=document.createElement('p');h.className='small muted';h.textContent=g.group;box.appendChild(h);
+    const wrap=document.createElement('div');wrap.className='checks';
+    for(const it of hit.slice(0,80-shown)){
+     shown++;
+     const label=document.createElement('label'),input=document.createElement('input');
+     input.type='checkbox';input.value=it.pkg;input.checked=x86Chosen.has(it.pkg);
+     input.addEventListener('change',()=>{input.checked?x86Chosen.add(it.pkg):x86Chosen.delete(it.pkg);window.__x86Chosen=[...x86Chosen];renderPkgs();document.getElementById('cat-x86').dispatchEvent(new Event('change',{bubbles:true}));drawStatus();});
+     label.appendChild(input);label.appendChild(document.createTextNode(' '+it.zh+'（'+it.pkg+' · '+it.source+' · '+it.status+'）'));wrap.appendChild(label);
+    }
+    box.appendChild(wrap);
+   }
+   drawStatus(matched,shown);
+  };
+  const drawStatus=(matched,shown)=>{status.textContent='官方插件 '+total+' 个'+(matched!==undefined?'，匹配 '+matched+' 个'+(shown<matched?'（只显示前 '+shown+' 个，缩小搜索）':''):'')+'，已选 '+x86Chosen.size+' 个';};
+  search.disabled=false;search.addEventListener('input',draw);draw();
+ }catch(e){status.textContent='官方插件目录没读到，可用下面自定义包名。';}
+}
+loadOfficial();
+loadCatalog();
+(function(){
+ const label=document.getElementById('theme-label');
+ const sync=()=>{label.textContent=document.documentElement.dataset.theme==='light'?'深色':'浅色';};
+ sync();
+ document.getElementById('theme-toggle').addEventListener('click',()=>{
+  const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('niuma-theme',next)}catch(e){}
+  sync();
+ });
+})();
+</script>
+<script>
+/* pilot-ui.js 内联副本（源文件 prototype/pilot-ui.js，改动须同步）：外部脚本会被 CDN Bot 挑战拦截，故内联 */
+/* Same-origin account and explicitly approved one-run trial. No GitHub credentials in browser. */
+(function () {
+  "use strict";
+  async function connect({location, document, fetch}) {
+    if (location.protocol !== "https:" ||
+        !["/", "/api/app", "/niuma-openwrt", "/niuma-openwrt/"].includes(location.pathname)) return;
+    const panel = document.getElementById("pilot-account");
+    const status = document.getElementById("pilot-account-status");
+    const login = document.getElementById("pilot-login");
+    const logout = document.getElementById("pilot-logout");
+    if (!panel || !status || !login || !logout) return;
+    const history = document.getElementById("pilot-history");
+    const historyStatus = document.getElementById("pilot-history-status");
+    const historyList = document.getElementById("pilot-history-list");
+    const historyRefresh = document.getElementById("pilot-history-refresh");
+    const options = {credentials:"same-origin", cache:"no-store", redirect:"error"};
+    const rawFetch = fetch;
+    fetch = (u,o) => Promise.race([rawFetch(u,o), new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000))]);
+    let generation = 0;
+    const trial = document.getElementById("pilot-trial");
+    const trialStatus = document.getElementById("pilot-trial-status");
+    const trialSubmit = document.getElementById("pilot-trial-submit");
+    const resultPanel = document.getElementById("pilot-trial-result");
+    const resultRefresh = document.getElementById("pilot-trial-result-refresh");
+    let trialGeneration = 0, offer = null, attempted = false, resultBusy = false;
+    const trialStates = {unused:"尚未提交",reserved:"已预留，待管理员核实",
+      uncertain:"提交结果待核实，请勿重试",rejected:"未提交，请核对原因",
+      submitted:"GitHub 已接收，实际编译结果待查"};
+    function clearTrial() {
+      trialGeneration++;
+      offer = null;
+      if (trial) trial.hidden = true;
+      if (trialStatus) trialStatus.textContent = "";
+      if (trialSubmit) {trialSubmit.hidden = true; trialSubmit.disabled = true;}
+      if (resultPanel) resultPanel.replaceChildren();
+      if (resultRefresh) {resultRefresh.hidden = true; resultRefresh.disabled = false;}
+      resultBusy = false;
+    }
+    async function refreshTrial() {
+      if (!trial || !trialStatus || !trialSubmit || !["/", "/api/app"].includes(location.pathname)) return;
+      const current = ++trialGeneration;
+      try {
+        const res = await fetch("/api/admin-trial",options);
+        if (!res.ok || !/^application\/json(?:;|$)/i.test(res.headers.get("content-type") || "")) return;
+        const data = await res.json();
+        if (!data || typeof data.request_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(data.request_id)
+            || data.device !== "tyfza1-2p5g" || !["original","without-tcpdump"].includes(data.variant)
+            || typeof data.available !== "boolean" || !Object.prototype.hasOwnProperty.call(trialStates,data.state)
+            || (data.available && data.state !== "unused")) return;
+        if (current !== trialGeneration) return;
+        trial.hidden = false;
+        offer = data;
+        const variant = data.variant === "original" ? "保留 tcpdump" : "不含 tcpdump";
+        trialStatus.textContent = variant + " · " + trialStates[data.state] +
+          (data.state === "unused" && !data.available ? " · 编译锁未就绪" : "");
+        trialSubmit.hidden = !data.available || attempted;
+        trialSubmit.disabled = trialSubmit.hidden;
+        if (resultRefresh) resultRefresh.hidden = false;
+      } catch (_) { /* No offer means no submission. */ }
+    }
+    async function refreshResult() {
+      if (!offer || !resultPanel || !resultRefresh || resultBusy) return;
+      const current=trialGeneration;
+      resultBusy=true;
+      resultRefresh.disabled=true;
+      resultPanel.replaceChildren();
+      resultPanel.textContent="查询 GitHub 实际结果中";
+      const messages={"not-confirmed":"暂无已确认的任务",unknown:"任务来源或状态暂不可核实",
+        queued:"等待编译",running:"正在编译",failed:"编译未成功",
+        "success-no-artifact":"编译成功，但暂无已核实的固件产物",
+        expired:"编译成功，产物已过期","artifact-listed":"编译成功，GitHub 显示固件产物存在"};
+      try {
+        const res=await fetch("/api/admin-trial/result",options);
+        if (!res.ok || !/^application\/json(?:;|$)/i.test(res.headers.get("content-type")||"")) throw new Error("unknown");
+        const data=await res.json();
+        if (!data || !Object.prototype.hasOwnProperty.call(messages,data.state)
+            || (data.state==="not-confirmed" ? data.run_id!==null :
+                typeof data.run_id!=="string" || !/^[1-9]\d{0,18}$/.test(data.run_id))) throw new Error("unknown");
+        let artifact=data.artifact;
+        if (data.state==="artifact-listed") {
+          if (!artifact || typeof artifact.id!=="string" || !/^[1-9]\d{0,18}$/.test(artifact.id)
+              || artifact.name!=="tyfza1-repacked-test-only" || !Number.isSafeInteger(artifact.size_bytes) || artifact.size_bytes<=0
+              || typeof artifact.digest!=="string" || !/^sha256:[a-f0-9]{64}$/.test(artifact.digest)
+              || typeof artifact.expires_at!=="string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(artifact.expires_at)
+              || !Number.isFinite(Date.parse(artifact.expires_at))
+              || artifact.url!=="https://github.com/lulu-niuma/niuma-openwrt/actions/runs/"+data.run_id+"/artifacts/"+artifact.id)
+            throw new Error("invalid artifact");
+        } else if (artifact!==null) throw new Error("unexpected artifact");
+        if (current!==trialGeneration) return;
+        resultPanel.replaceChildren();
+        resultPanel.textContent=messages[data.state];
+        if (artifact) {
+          if (Date.parse(artifact.expires_at)<=Date.now()) {
+            resultPanel.textContent=messages.expired;return;
+          }
+          const link=document.createElement("a");
+          link.href=artifact.url;link.textContent=" 下载测试固件包（GitHub 登录）";
+          resultPanel.appendChild(link);
+          const detail=document.createElement("p");
+          detail.textContent="有效期至 "+artifact.expires_at+" · ZIP "+artifact.size_bytes+" 字节 · GitHub 记录 "+artifact.digest+
+            "；未独立核验下载字节，不代表真机可刷。";
+          resultPanel.appendChild(detail);
+        }
+      } catch (_) {
+        if (current===trialGeneration) resultPanel.textContent="暂无法核实编译结果，请稍后手动查询。";
+      } finally {
+        if (current===trialGeneration) {resultBusy=false;resultRefresh.disabled=false;}
+      }
+    }
+    if (resultRefresh) resultRefresh.addEventListener("click",refreshResult);
+    if (trialSubmit) trialSubmit.addEventListener("click", async () => {
+      if (!offer || !offer.available || attempted || trialSubmit.disabled) return;
+      const selected = offer;
+      const current = trialGeneration;
+      attempted = true;
+      trialSubmit.disabled = true;
+      trialSubmit.hidden = true;
+      trialStatus.textContent = "正在提交一次试点，请勿重复操作";
+      try {
+        const res = await fetch("/api/builds",{...options,method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({request_id:selected.request_id,payload:{
+            device:selected.device,profile:selected.variant,extra_packages:[]}})});
+        if (!/^application\/json(?:;|$)/i.test(res.headers.get("content-type") || "")) throw new Error("unknown");
+        const result = await res.json();
+        const messages = {submitted:"GitHub 已接收，实际编译结果待查",
+          duplicate:"已有请求，请核对历史记录，不会重复提交",
+          uncertain:"提交结果待核实，请勿重试", "not-claimed":"请求待核实，请勿重试",
+          disabled:"编译关闭，请联系管理员", "device-disabled":"编译锁未就绪，请联系管理员",
+          denied:"请求未获授权", unauthenticated:"登录已失效", rejected:"请求未提交，请核对原因",
+          conflict:"请求冲突，请勿重试"};
+        if (!result || !Object.prototype.hasOwnProperty.call(messages,result.state)) throw new Error("unknown");
+        if (current !== trialGeneration) return;
+        trialStatus.textContent = messages[result.state];
+      } catch (_) {
+        if (current !== trialGeneration) return;
+        trialStatus.textContent = "提交结果未知，请勿重试；先查询任务记录。";
+      }
+      if (current === trialGeneration) await refreshHistory();
+    });
+    function clearHistory() {
+      generation++;
+      if (history) history.hidden = true;
+      if (historyList) historyList.replaceChildren();
+      if (historyStatus) historyStatus.textContent = "";
+    }
+    async function refreshHistory() {
+      if (!history || !historyStatus || !historyList || !historyRefresh || history.hidden) return;
+      const current = ++generation;
+      historyRefresh.disabled = true;
+      historyList.replaceChildren();
+      historyStatus.textContent = "正在查询";
+      try {
+        const response = await fetch("/api/builds", options);
+        if (!response.ok || !/^application\/json(?:;|$)/i.test(response.headers.get("content-type") || ""))
+          throw new Error("Build history unavailable");
+        const data = await response.json();
+        const labels = {reserved:"已预留 · 尚未提交",uncertain:"提交结果待核实",rejected:"未提交",submitted:"已提交 · 待查实际编译结果"};
+        const downloadNote = "产物限期保存，过期或未生成时运行页面无下载；本平台不保证产物仍可用。";
+        if (data.limit !== 50 || !Array.isArray(data.requests) || data.requests.length > 50)
+          throw new Error("Invalid history");
+        const entries = data.requests.map(r => {
+          if (!/^[A-Za-z0-9_-]{1,128}$/.test(r.request_id) || typeof r.request_id !== "string" ||
+              typeof r.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.day) ||
+              !Object.prototype.hasOwnProperty.call(labels,r.state) ||
+              r.state_label !== labels[r.state] ||
+              (r.state === "submitted" ?
+                typeof r.run_id !== "string" || !/^[1-9]\d{0,18}$/.test(r.run_id) ||
+                r.run_url !== "https://github.com/lulu-niuma/niuma-openwrt/actions/runs/" + r.run_id ||
+                r.download_state !== "check-run-page" || r.download_note !== downloadNote :
+                r.run_id !== null || r.run_url !== null ||
+                r.download_state !== "unavailable" || r.download_note !== "暂无可下载产物。"))
+            throw new Error("Invalid history row");
+          const li = document.createElement("li");
+          li.textContent = r.day + " · " + r.request_id + " · " + r.state_label;
+          if (r.state === "submitted") {
+            const a = document.createElement("a");
+            a.href = r.run_url;
+            a.textContent = " 查看运行及产物";
+            li.appendChild(a);
+            const note = document.createElement("span");
+            note.textContent = "（" + r.download_note + "）";
+            li.appendChild(note);
+          }
+          return li;
+        });
+        if (current !== generation || history.hidden) return;
+        historyList.replaceChildren(...entries);
+        historyStatus.textContent = entries.length ? "最近 " + entries.length + " 条记录" : "暂无编译记录";
+      } catch (_) {
+        if (current === generation) historyStatus.textContent = "记录暂不可查询";
+      } finally {
+        if (current === generation) historyRefresh.disabled = false;
+      }
+    }
+    function render(me) {
+      if (!me || typeof me.authenticated !== "boolean" ||
+          (me.authenticated ? !["admin","normal"].includes(me.role) : me.role !== null))
+        throw new Error("Invalid account response");
+      status.textContent = me.authenticated
+        ? (me.role === "admin" ? "已登录 · 管理员" : "已登录 · 普通用户")
+        : "尚未登录";
+      login.hidden = me.authenticated;
+      logout.hidden = !me.authenticated;
+      if (!me.authenticated && location.pathname === "/api/app" && location.replace) location.replace("/");
+      panel.hidden = false;
+      clearHistory();
+      clearTrial();
+      if (me.authenticated && history && historyRefresh) {
+        history.hidden = false;
+        historyRefresh.disabled = false;
+      }
+    }
+    async function refresh() {
+      const response = await fetch("/api/me", options);
+      if (!response.ok || !/^application\/json(?:;|$)/i.test(response.headers.get("content-type") || ""))
+        throw new Error("Account API unavailable");
+      const me = await response.json();
+      render(me);
+      if (me.authenticated) {
+        try {
+          const quotaResponse = await fetch("/api/quota", options);
+          if (!quotaResponse.ok || !/^application\/json(?:;|$)/i.test(quotaResponse.headers.get("content-type") || ""))
+            throw new Error("Quota API unavailable");
+          const q = await quotaResponse.json();
+          if (q.timezone !== "Asia/Shanghai" || !/^\d{4}-\d{2}-\d{2}$/.test(q.day) ||
+              !Number.isSafeInteger(q.used) || q.used < 0 ||
+              typeof q.submission_enabled !== "boolean" ||
+              (me.role === "admin" ? q.limit !== null || q.remaining !== null :
+               q.limit !== 2 || q.remaining !== Math.max(0, q.limit-q.used)))
+            throw new Error("Invalid quota");
+          status.textContent += me.role === "admin" ? " · 今日已用 " + q.used + " 次（不限额）" :
+            " · 今日剩余 " + q.remaining + " / " + q.limit + " 次";
+          status.textContent += q.submission_enabled ? "" : " · 编译提交关闭";
+        } catch (_) {
+          status.textContent += " · 额度暂不可查询";
+        }
+        await refreshHistory();
+        if (me.role === "admin") await refreshTrial();
+      }
+    }
+    try { await refresh(); } catch (_) {
+      // Static hosting (e.g. GitHub Pages) has no same-origin backend yet:
+      // show the panel honestly instead of hiding progress, with no login.
+      clearHistory();
+      clearTrial();
+      status.textContent = "登录状态确认失败（接口超时或被拦截），请刷新页面重试；编译提交未开放";
+      login.hidden = !["/", "/api/app"].includes(location.pathname);
+      logout.hidden = true;
+      panel.hidden = false;
+      return;
+    }
+    if (historyRefresh) historyRefresh.addEventListener("click", refreshHistory);
+    logout.addEventListener("click", async () => {
+      clearHistory();
+      clearTrial();
+      logout.disabled = true;
+      try {
+        const response = await fetch("/api/logout", {...options, method:"POST"});
+        if (!response.ok) throw new Error("Logout failed");
+        if (location.replace) { location.replace("/"); return; }
+        await refresh();
+      } catch (_) {
+        status.textContent = "退出或状态确认失败，请刷新页面重试。";
+      } finally { logout.disabled = false; }
+    });
+  }
+  if (typeof module !== "undefined" && module.exports) module.exports = connect;
+  else connect({location:window.location, document:window.document, fetch:window.fetch.bind(window)});
+})();
+</script>
+</body>
+</html>
