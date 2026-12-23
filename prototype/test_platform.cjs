@@ -16,7 +16,7 @@ const context={document:{querySelectorAll(){return []},getElementById(id){assert
   return {ok:true,json:async()=>({id,status:id===ids[0]?'completed':id===ids[1]?'in_progress':'pending',conclusion:id===ids[0]?'success':null})};
 },console,navigator:{}};
 async function main(){
-  vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+  vm.runInNewContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('trackedRuns')),context);
   await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(fetched.sort(),ids.slice().sort());
   assert.equal(node('run-50816924245').textContent,'编译成功，离线验收通过');
@@ -29,6 +29,9 @@ async function main(){
   input.value='NO_SUCH_PACKAGE_123456';input.events.input();
   assert.equal(node('inventory-results').children.length,0);
   assert.match(html,/每天 2 次/);
+  for(const id of ['site-nav','nav-burger','theme-toggle','theme-label','repos'])assert(html.includes('id="'+id+'"'),id);
+  for(const href of ['#devices','#packages','#catalog','#rules','#records','#repos','#pilot-account'])assert(html.includes('href="'+href+'"'),href);
+  assert.match(html,/data-theme="light"/);assert.match(html,/niuma-theme/);assert.match(html,/prefers-reduced-motion/);
   console.log('PASS: real inventory and filtering, three live status paths, retained baseline audit, quota text; mocked HTTP/DOM, not browser E2E');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
