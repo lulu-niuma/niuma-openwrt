@@ -31,7 +31,7 @@ async function main(){
   assert.match(html,/每天 2 次/);
   for(const id of ['site-nav','nav-burger','theme-toggle','theme-label','repos'])assert(html.includes('id="'+id+'"'),id);
   for(const href of ['#devices','#packages','#catalog','#rules','#records','#repos','#pilot-account'])assert(html.includes('href="'+href+'"'),href);
-  assert.match(html,/data-theme="light"/);assert.match(html,/niuma-theme/);assert.match(html,/prefers-reduced-motion/);
+  assert.match(html,/<html lang="zh-CN" data-theme="light">/);assert.match(html,/niuma-theme.*:"light"/);assert.doesNotMatch(html,/niuma-theme"\)\|\|"dark"/);assert.match(html,/data-theme="dark"/);assert.match(html,/prefers-reduced-motion/);
   console.log('PASS: real inventory and filtering, three live status paths, retained baseline audit, quota text; mocked HTTP/DOM, not browser E2E');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
